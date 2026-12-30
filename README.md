@@ -1,50 +1,69 @@
 # ClairSanté
 
-A local-first, open-source healthcare documentation assistant designed for French healthcare workflows.
+A local-first, open-source clinical documentation and patient-information assistant designed for French healthcare workflows.
 
 **Project status:** architecture and documentation phase. No application code has been implemented.
 
 ## Mission
 
-Reduce the administrative burden of clinical documentation while keeping healthcare professionals in control of every clinical record.
+Reduce the administrative burden on healthcare professionals so they can spend more time with patients.
+
+ClairSanté aims to provide one coherent, structured and searchable patient-care experience across encounters, medication, prescriptions, tests, imaging, documents and approved hospital integrations.
+
+**Product principle: store comprehensively, display selectively.** The system should preserve complete, traceable information while keeping every screen and workflow focused and uncluttered.
 
 ## Principles
 
-- AI-generated content is a draft. A healthcare professional must review and approve it before it becomes a clinical document.
+- AI-generated content is a draft. An authorised healthcare professional must review and approve it before it becomes a final clinical document.
 - Local-first processing; no third-party AI service by default.
 - Replaceable AI models, providers and inference runtimes.
 - AI may recommend upgrades, but an authorised administrator must approve production activation.
 - Synthetic data only during development.
 - No invented clinical facts. Missing or uncertain information remains missing or explicitly uncertain.
+- One canonical patient record with linked encounters, medication, results, imaging and documents; avoid unnecessary duplication.
+- Preserve original documents and traceable versions of generated/approved documents.
+- Clutter-free UX across every module: show what matters for the current task, keep secondary detail accessible, and avoid unnecessary menus, alerts, copies and data entry.
 - Hospital integrations are managed by the backend, never directly by the Android client.
 - Build progressively; avoid unnecessary complexity.
 
 ## Initial workflow
 
 1. A professional deliberately starts an audio recording.
-2. The recording is safely closed and associated with an encounter.
+2. The recording is safely closed and associated with a patient and encounter.
 3. A speech model creates a transcript.
 4. The professional reviews and corrects the transcript.
-5. A language model drafts a structured consultation note from the reviewed source.
+5. A language model drafts a structured note from the reviewed source.
 6. The professional reviews, edits and explicitly approves the note.
-7. Only the approved document can enter a configured finalisation or export workflow.
+7. The approved version is retained with source and generation provenance and may enter a configured finalisation/export workflow.
 
 ## High-level technology direction
 
 - Android client: Kotlin and Jetpack Compose.
 - Core backend: Java and Spring Boot, exposing documented APIs.
 - AI service: Python, independently deployable.
+- Shared relational database: PostgreSQL.
+- Android local working storage: Room/SQLite.
+- Binary documents and attachments: encrypted object/file storage.
+- Medical imaging: integration with approved PACS/VNA/DICOM systems where available.
 - Local deployment: Windows and Linux are target environments.
-- Storage: SQLite may suit a single-user prototype; PostgreSQL is a likely choice for shared deployments.
 
-These are directions, not premature commitments to exact versions, models or runtimes.
+These are proposed directions, not premature commitments to exact versions, models or runtimes.
 
 ## Documentation
 
+### Product and experience
+- [Product requirements](docs/product/PRODUCT_REQUIREMENTS.md)
+- [UX and accessibility principles](docs/architecture/UX_AND_ACCESSIBILITY.md)
+
+### Architecture and data
 - [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
+- [Database and storage architecture](docs/architecture/DATABASE_ARCHITECTURE.md)
+- [Clinical data, documents and ingestion lifecycle](docs/architecture/CLINICAL_DATA_AND_DOCUMENT_LIFECYCLE.md)
 - [AI provider architecture](docs/architecture/AI_PROVIDER_ARCHITECTURE.md)
 - [Model evaluation, upgrades and versioning](docs/architecture/MODEL_LIFECYCLE_AND_VERSIONING.md)
 - [Initial architecture decisions](docs/architecture/ADR-001-INITIAL-ARCHITECTURE-DECISIONS.md)
+
+### Security and France
 - [Security and privacy](docs/security/SECURITY_AND_PRIVACY.md)
 - [French regulatory scope](docs/france-compliance/REGULATORY_SCOPE.md)
 
@@ -54,6 +73,8 @@ Never commit real patient data, recordings, transcripts, credentials, private ke
 
 ## Initial scope and non-goals
 
-The first product milestone is documentation assistance: recording, transcription, transcript review and consultation-note drafting. It is not initially intended to diagnose, recommend treatment, prescribe, triage patients or autonomously make clinical decisions.
+The first product milestone is documentation assistance: patient/encounter context, deliberate recording, transcription, transcript review, note drafting, professional approval and traceable document storage.
 
-Any expansion into clinical decision support requires a separate safety and regulatory assessment.
+The data architecture is intended to accommodate medication, prescriptions, tests, imaging, patient-facing documents and external records. Those workflows must be specified and implemented incrementally.
+
+ClairSanté is not initially intended to diagnose, recommend treatment, autonomously prescribe, triage patients or autonomously make clinical decisions. Any expansion requires a separate safety and regulatory assessment.
