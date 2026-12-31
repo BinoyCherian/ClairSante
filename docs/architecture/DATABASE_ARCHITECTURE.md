@@ -74,6 +74,9 @@ A Document is the logical identity; DocumentVersion is an immutable imported or 
 
 Keep original imports. OCR text and AI-extracted metadata are derivatives linked to the source version. Draft and issued versions are distinct. Checksums help detect identical bytes but do not prove clinical duplication.
 
+### Clinical notes and templates
+A ClinicalNote is a Document of type note, linked to its patient and encounter. Each DocumentVersion holds ordered NoteSection entries. NoteTemplate is versioned and defines the sections for a role or department. The first release needs only one template.
+
 ### Recording, transcript and AI provenance
 RecordingAgreement (patient, encounter, agreed or refused, recorded by, time), Recording, Transcript, TranscriptSegment (timing, speaker label), NoteSourceLink (draft section to transcript segments), AITask, AIGeneration, EvaluationRun, ModelRelease and UpgradeProposal.
 
@@ -144,6 +147,8 @@ Validate French national/sector profiles, terminology, identifiers and actual ho
 5. Medication, diagnostic and imaging domain modules with synthetic fixtures.
 6. Search, timeline projections and duplicate review.
 7. Offline synchronisation and external adapters as required by a validated pilot.
+
+The first release needs only what the recording-to-note workflow uses: user and role, patient and identifiers, encounter and participants, recording agreement, recording, transcript and segments, AI task and generation, note, sections, template, source links and audit.
 
 Do not implement every table or FHIR resource in the first sprint. Refine schemas using representative workflows and interoperability examples.
 

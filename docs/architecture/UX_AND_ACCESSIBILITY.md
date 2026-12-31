@@ -22,9 +22,17 @@ These rules apply to every module:
 
 ## 3. Navigation
 
-Prefer a small, stable navigation structure: Work/current tasks, Patient search/record, Encounters and Administration (authorised users only).
+Prefer a small, stable navigation structure: Today, Patients and Administration (authorised users only). Encounters are reached from Today and from the patient record.
 
 Do not create a permanent top-level menu item for every clinical data type. Medication, tests, imaging and documents should be accessible from patient and encounter context. Optional modules should not appear until enabled.
+
+### First workflow, screen by screen
+
+1. **Today:** encounters, plus notes being processed, failed or waiting for approval.
+2. **Encounter:** confirmed patient identity and one main action, Record. The recording agreement is asked here.
+3. **Recording:** visible indicator, timer, pause and stop. The professional can leave while processing runs.
+4. **Review:** the draft note. Tapping a sentence shows its source and plays the audio while it is retained; the full transcript is one tap away. Uncertain passages are marked. One button: Approve.
+5. **Done:** the approved note in the encounter, and a return to Today.
 
 ## 4. Patient overview
 
@@ -79,5 +87,7 @@ Show only actionable, relevant notifications. Group repeated failures and avoid 
 ## 15. Validation
 
 Test representative tasks with doctors, nurses and at least one other professional group. Measure time to find patient information and complete notes, repeated data entry, context switches, errors/corrections, accessibility and ability to distinguish drafts, approved records and imported originals.
+
+Proposed starting target, to be adjusted after measuring how long notes take today: a median of under 2 minutes of active review and approval for a 15-minute consultation. Speed only counts if errors and omissions in approved notes are also measured.
 
 A visually minimal screen is not sufficient if it hides important information or makes common tasks slower.

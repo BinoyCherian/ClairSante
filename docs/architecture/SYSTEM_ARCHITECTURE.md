@@ -81,7 +81,7 @@ PostgreSQL holds shared structured data, Room/SQLite holds the Android working c
 
 ### 3.5 Clinical domain modules
 
-The domain model is independent of vendor-specific hospital schemas and is defined in [Database and storage](DATABASE_ARCHITECTURE.md). Do not implement every domain at once. The initial workflow should prove patient/encounter context, recording, transcription, review, note drafting, approval and traceable document storage.
+The domain model is independent of vendor-specific hospital schemas and is defined in [Database and storage](DATABASE_ARCHITECTURE.md). Do not implement every domain at once. The initial workflow should prove patient/encounter context, recording, transcription, note drafting, review against the source, approval and traceable document storage.
 
 ### 3.6 Integration boundary
 
@@ -98,9 +98,9 @@ FHIR is an interoperability representation, not the internal database schema. DI
 3. The professional starts recording. The client writes encrypted audio locally, so that interruption or loss of network does not lose it.
 4. The client uploads the audio to the backend with an idempotency key. The local copy is deleted once the backend has verified the checksum.
 5. The backend creates a transcription task. The AI service returns a transcript with timed segments and, where supported, speaker labels.
-6. **Gate:** the professional reviews and corrects the transcript, including who said what. No note is drafted from an unreviewed transcript.
-7. The backend creates a drafting task from the reviewed transcript version. Each draft section links to its source segments.
-8. **Gate:** a professional who took part in the encounter reviews, edits and approves the draft. Approval applies to that exact version.
+6. The backend creates a drafting task from that transcript version without waiting for a separate review. Each draft section links to its source segments.
+7. The professional reviews the note with its source one tap away: the linked segments, their audio and the full transcript. They correct the note and, where needed, the transcript. A transcript correction marks the affected sections for checking and never silently overwrites the professional's edits.
+8. **Gate:** a professional who took part in the encounter approves the note. Approval applies to that exact version.
 9. Raw audio is deleted once no longer needed for transcription and this validation, under a configured rule that also covers abandoned drafts.
 10. Approved records may be exported or synchronised through configured integrations.
 

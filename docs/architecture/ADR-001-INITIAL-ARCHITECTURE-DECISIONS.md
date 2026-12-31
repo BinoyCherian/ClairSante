@@ -6,7 +6,7 @@
 
 ## Context
 
-ClairSanté is an open-source healthcare documentation assistant for French healthcare workflows. The initial workflow is audio recording, transcription, transcript review and consultation-note drafting.
+ClairSanté is an open-source healthcare documentation assistant for French healthcare workflows. The initial workflow is audio recording, transcription, consultation-note drafting and review.
 
 The project should be affordable to develop and deploy, work locally, support Android users and let hospitals connect approved internal systems. AI models and runtimes evolve quickly, so vendor lock-in must be avoided.
 

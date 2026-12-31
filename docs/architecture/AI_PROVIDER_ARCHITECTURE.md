@@ -20,7 +20,7 @@ Expose stable, versioned contracts for capabilities such as:
 
 - Speech-to-text: audio → transcript, segments and timing where available.
 - Language generation: controlled text generation for a defined task.
-- Clinical note drafting: reviewed source material → structured draft note.
+- Clinical note drafting: source material, such as a transcript → structured draft note.
 - Structured extraction: source material → validated fields.
 - Summarisation: source material → concise summary with source traceability.
 

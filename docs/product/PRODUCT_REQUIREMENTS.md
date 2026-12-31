@@ -94,7 +94,7 @@ Strong authentication and least privilege; patient/organisation isolation; encry
 
 ## 9. Initial release boundary
 
-Prove one end-to-end workflow: patient/encounter context, deliberate recording, transcription, review, note drafting, approval and traceable document storage.
+Prove one end-to-end workflow: patient/encounter context, deliberate recording, transcription, note drafting, review against the source, approval and traceable document storage.
 
 Design the data architecture to accommodate medication, tests, imaging and imported documents, but implement these modules incrementally after their workflows and safety requirements are specified.
 
