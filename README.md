@@ -2,7 +2,7 @@
 
 A local-first, open-source clinical documentation and patient-information assistant designed for French healthcare workflows.
 
-**Project status:** architecture and documentation phase. No application code has been implemented.
+**Project status:** early Android demo (`app/`) with keyword-based sorting; no AI or backend yet. Use made-up data only.
 
 ## Mission
 
