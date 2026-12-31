@@ -54,7 +54,7 @@ object NoteSorter {
     fun sentences(text: String): List<String> =
         text.split(Regex("(?<=[.!?])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
 
-    private fun normalise(value: String): String =
+    fun normalise(value: String): String =
         Normalizer.normalize(value.lowercase(), Normalizer.Form.NFD)
             .replace(Regex("\\p{M}"), "")
             .replace(Regex("(\\d)mg\\b"), "$1 mg")

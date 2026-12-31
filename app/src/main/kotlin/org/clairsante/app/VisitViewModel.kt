@@ -9,61 +9,78 @@ import androidx.lifecycle.AndroidViewModel
 
 data class Entry(val id: Int, val text: String, val section: Section)
 
-enum class Screen { PATIENTS, PATIENT, NOTE, CONFIRM }
+enum class Screen { RECORD, REVIEW, PATIENTS, PATIENT }
 
-/** The visit is held in memory until the doctor confirms and saves it. */
+data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
+    private fun items(kind: Kind) = visits.flatMap { it.items }.filter { it.kind == kind }
+    val allergies get() = items(Kind.ALLERGY)
+    val medications get() = items(Kind.MEDICATION)
+}
+
+/** The visit is held in memory until the doctor picks the patient and saves it. */
 class VisitViewModel(app: Application) : AndroidViewModel(app) {
     private val store = RecordStore(app)
     val entries = mutableStateListOf<Entry>()
     val items = mutableStateListOf<Item>()
     var agreed by mutableStateOf(false)
-    var screen by mutableStateOf(Screen.PATIENTS)
+    var screen by mutableStateOf(Screen.RECORD)
         private set
-    var patients by mutableStateOf(store.patients())
+    var records by mutableStateOf(load())
         private set
-    var patient by mutableStateOf<Patient?>(null)
+    /** The patient this visit will be saved to. Only ever set by the doctor. */
+    var selected by mutableStateOf<PatientRecord?>(null)
         private set
-    var history by mutableStateOf(emptyList<SavedVisit>())
+    /** The patient being read in the Patients module. */
+    var viewed by mutableStateOf<PatientRecord?>(null)
         private set
     private var nextId = 0
 
+    val heard: List<PatientRecord>
+        get() {
+            val ids = patientsHeard(records.map { it.patient }, entries.map { it.text }).map { it.id }
+            return ids.mapNotNull { id -> records.find { it.patient.id == id } }
+        }
+
     val canSave: Boolean
-        get() = items.all { it.confirmed && it.complete }
+        get() = selected != null && entries.isNotEmpty() && items.all { it.confirmed && it.complete }
 
-    fun addPatient(name: String, birthDate: String) {
-        if (name.isBlank()) return
+    fun search(query: String): List<PatientRecord> =
+        NoteSorter.normalise(query).let { wanted ->
+            records.filter { wanted in NoteSorter.normalise("${it.patient.name} ${it.patient.birthDate}") }
+        }
+
+    private fun load() = store.patients().map { PatientRecord(it, store.visits(it.id)) }
+
+    private fun create(name: String, birthDate: String): PatientRecord {
         val id = store.addPatient(name, birthDate)
-        patients = store.patients()
-        open(patients.first { it.id == id })
+        records = load()
+        return records.first { it.patient.id == id }
     }
 
-    fun open(chosen: Patient) {
-        discardVisit()
-        patient = chosen
-        history = store.visits(chosen.id)
+    fun addAndSelect(name: String, birthDate: String) {
+        if (name.isNotBlank()) selected = create(name, birthDate)
+    }
+
+    fun addAndView(name: String, birthDate: String) {
+        if (name.isNotBlank()) view(create(name, birthDate))
+    }
+
+    fun select(record: PatientRecord?) {
+        selected = record
+    }
+
+    fun view(record: PatientRecord) {
+        viewed = record
         screen = Screen.PATIENT
     }
 
-    fun startVisit() {
-        discardVisit()
-        screen = Screen.NOTE
-    }
-
-    fun showPatients() {
-        discardVisit()
-        patient = null
-        screen = Screen.PATIENTS
-    }
-
-    /** Leaves the visit without saving it. */
-    fun leaveVisit() {
-        discardVisit()
-        screen = Screen.PATIENT
+    fun show(target: Screen) {
+        screen = target
     }
 
     fun add(text: String) {
-        // Late speech results must not land in another screen or patient.
-        if (screen != Screen.NOTE) return
+        // Late speech results must not change a visit that is being checked.
+        if (screen != Screen.RECORD) return
         NoteSorter.sentences(text).forEach {
             entries.add(Entry(nextId++, it, NoteSorter.sectionFor(it)))
         }
@@ -84,7 +101,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         val manual = items.filter { it.source.isEmpty() }
         items.clear()
         items.addAll(entries.flatMap { Extractor.items(it.text) } + manual)
-        screen = Screen.CONFIRM
+        screen = Screen.REVIEW
     }
 
     fun edit(index: Int, field: Int, value: String) {
@@ -105,26 +122,27 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun save() {
-        val current = patient ?: return
-        if (!canSave || screen != Screen.CONFIRM) return
-        store.save(current.id, agreed, entries.toList(), items.toList())
-        open(current)
+        val patient = selected?.patient ?: return
+        if (!canSave || screen != Screen.REVIEW) return
+        store.save(patient.id, agreed, entries.toList(), items.toList())
+        records = load()
+        discard()
+        view(records.first { it.patient.id == patient.id })
+    }
+
+    fun discard() {
+        entries.clear()
+        items.clear()
+        agreed = false
+        selected = null
     }
 
     fun deleteAll() {
         store.deleteAll()
-        patients = emptyList()
-        showPatients()
-    }
-
-    fun backToNote() {
-        screen = Screen.NOTE
-    }
-
-    private fun discardVisit() {
-        entries.clear()
-        items.clear()
-        agreed = false
+        records = emptyList()
+        viewed = null
+        selected = null
+        screen = Screen.PATIENTS
     }
 
     override fun onCleared() = store.close()

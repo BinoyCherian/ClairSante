@@ -7,7 +7,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 
 class MainActivity : ComponentActivity() {
     private val visit: VisitViewModel by viewModels()
@@ -18,12 +26,34 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         dictation = Dictation(this) { visit.add(it) }
         setContent {
-            MaterialTheme {
-                when (visit.screen) {
-                    Screen.PATIENTS -> PatientsScreen(visit)
-                    Screen.PATIENT -> PatientScreen(visit)
-                    Screen.NOTE -> VisitScreen(visit, dictation, ::hasMicrophone)
-                    Screen.CONFIRM -> ConfirmScreen(visit)
+            ClairTheme {
+                Scaffold(
+                    bottomBar = {
+                        NavigationBar {
+                            val onVisit = visit.screen == Screen.RECORD || visit.screen == Screen.REVIEW
+                            NavigationBarItem(
+                                selected = onVisit,
+                                onClick = { if (!onVisit) visit.show(Screen.RECORD) },
+                                icon = { Text("●", color = RecordRed) },
+                                label = { Text("Visit") },
+                            )
+                            NavigationBarItem(
+                                selected = !onVisit,
+                                onClick = { dictation.release(); visit.show(Screen.PATIENTS) },
+                                icon = { Text("☰") },
+                                label = { Text("Patients") },
+                            )
+                        }
+                    },
+                ) { padding ->
+                    Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
+                        when (visit.screen) {
+                            Screen.RECORD -> RecordScreen(visit, dictation, ::hasMicrophone)
+                            Screen.REVIEW -> ReviewScreen(visit)
+                            Screen.PATIENTS -> PatientsScreen(visit)
+                            Screen.PATIENT -> PatientScreen(visit)
+                        }
+                    }
                 }
             }
         }
