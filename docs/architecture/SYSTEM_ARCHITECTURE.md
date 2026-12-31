@@ -59,6 +59,7 @@ Responsibilities:
 - Coordination with AI services through versioned contracts.
 - Hospital integration adapters.
 - Administration APIs for provider configuration and model-upgrade approval.
+- AI orchestration: task state, model registry, upgrade proposals, approval and activation. The AI service cannot change which configuration is active.
 
 Preferred direction: Java with Spring Boot and REST APIs described using OpenAPI. Begin as a modular monolith with clear module boundaries; extract services only when a real scaling or deployment need justifies it.
 
@@ -69,37 +70,18 @@ Responsibilities:
 - Controlled language-model tasks, including note drafting.
 - Structured extraction, classification and summarisation when enabled.
 - Model/provider health checks and capability reporting.
-- Benchmark execution and regression evaluation.
-- Upgrade proposal generation and controlled deployment coordination.
+- Benchmark execution and regression evaluation, returning reports to the backend.
+- Loading the exact model and configuration the backend specifies.
 
 Preferred direction: Python, independently deployable and communicating through documented APIs. Local AI processing is the default for the initial deployment. Remote providers must never be enabled implicitly.
 
 ### 3.4 Data and storage layer
 
-Use distinct logical storage responsibilities:
-- PostgreSQL for shared relational and structured data.
-- Room/SQLite for Android local drafts, queues and carefully scoped cached data.
-- Encrypted object/file storage for PDFs, scans, original imports, generated documents, audio where retention is approved and other attachments.
-- Existing approved PACS/VNA or DICOM service for large imaging payloads where available.
-- Separate audit and operational telemetry access policies.
-
-Do not store large audio/PDF/DICOM payloads in PostgreSQL by default. Keep document metadata and relationships in the relational store, with checksums and controlled object references. The detailed model is defined in DATABASE_ARCHITECTURE.md.
+PostgreSQL holds shared structured data, Room/SQLite holds the Android working cache, encrypted object storage holds binary files, and an approved PACS/VNA holds imaging. See [Database and storage](DATABASE_ARCHITECTURE.md).
 
 ### 3.5 Clinical domain modules
 
-The canonical domain model is independent of vendor-specific hospital schemas. Planned domains include:
-- Organisation and professional identity.
-- Patient identity and identifiers.
-- Encounters and participants.
-- Conditions, allergies and relevant history.
-- Medication requests, medication statements, administrations and dispense information as distinct concepts.
-- Diagnostic orders, observations/results and reports.
-- Imaging studies, reports and archive references.
-- Documents, immutable versions and binary objects.
-- Care plans, referrals and follow-up.
-- Recording, transcripts and AI provenance.
-
-Do not implement every domain at once. The initial workflow should prove patient/encounter context, recording, transcription, review, note drafting, approval and traceable document storage.
+The domain model is independent of vendor-specific hospital schemas and is defined in [Database and storage](DATABASE_ARCHITECTURE.md). Do not implement every domain at once. The initial workflow should prove patient/encounter context, recording, transcription, note drafting, review against the source, approval and traceable document storage.
 
 ### 3.6 Integration boundary
 
@@ -111,34 +93,28 @@ FHIR is an interoperability representation, not the internal database schema. DI
 
 ## 4. Patient and encounter-centred workflow
 
-1. The professional authenticates and selects/confirms the correct patient.
-2. The professional opens or joins the appropriate encounter.
-3. The workspace presents relevant patient context and the next task without overwhelming the user.
-4. The professional captures information by voice, keyboard, structured entry or approved import.
-5. AI may transcribe, classify or draft using only authorised source material.
-6. The professional reviews and corrects the output.
-7. Structured information and related documents are created only through explicit, validated workflows.
-8. The professional approves/signs where authorised.
-9. The system retains source links, versions, authorship, timestamps and provenance.
+1. The professional authenticates, selects and confirms the patient, and opens or joins the encounter.
+2. Before any recording, the professional informs the patient and records their agreement or refusal. Without a recorded agreement the client does not start the microphone; dictation by the professional without the patient, typing and structured entry remain available. How other people present agree is an open decision.
+3. The professional starts recording. The client writes encrypted audio locally, so that interruption or loss of network does not lose it.
+4. The client uploads the audio to the backend with an idempotency key. The local copy is deleted once the backend has verified the checksum.
+5. The backend creates a transcription task. The AI service returns a transcript with timed segments and, where supported, speaker labels.
+6. The backend creates a drafting task from that transcript version without waiting for a separate review. Each draft section links to its source segments.
+7. The professional reviews the note with its source one tap away: the linked segments, their audio and the full transcript. They correct the note and, where needed, the transcript. A transcript correction marks the affected sections for checking and never silently overwrites the professional's edits.
+8. **Gate:** a professional who took part in the encounter approves the note. Approval applies to that exact version.
+9. Raw audio is deleted once no longer needed for transcription and this validation, under a configured rule that also covers abandoned drafts.
 10. Approved records may be exported or synchronised through configured integrations.
+
+The machine transcript is not overwritten: corrections create a new version. AI may only use authorised source material.
 
 Medication requests, administrations, laboratory results, imaging studies and patient-facing documents are separate clinical concepts linked to patient and encounter context. A prescription document is linked to its structured medication request; a test result is linked to its order; an imaging report is linked to its study. Do not collapse distinct events into a generic note.
 
-## 5. Clutter-free interaction architecture
+### 4.1 AI task execution
 
-Clutter-free is a platform-wide requirement, not a cosmetic theme:
-- Keep global navigation small and task-oriented.
-- Do not create a permanent menu item for every data type.
-- Show relevant information based on role, permissions, patient, encounter and current task.
-- Use progressive disclosure for secondary detail.
-- Keep one canonical record and link it from timelines, summaries and documents.
-- Keep technical AI events out of the clinical timeline unless clinically meaningful.
-- Distinguish drafts, approved records, imported originals and superseded documents.
-- Avoid duplicate entry, empty placeholder records, unnecessary alerts and decorative dashboards.
-- Provide direct access to source records and never hide uncertainty or critical alerts.
-- Keep optional modules out of sight until enabled by the organisation.
+Transcription and drafting are asynchronous. The backend owns the task record and its states: `queued`, `running`, `succeeded`, `failed`, `cancelled`. It passes the AI service only the input needed for that task, applies timeouts and bounded retries, and accepts a result once per task. The AI service holds no authoritative state and does not access the application database. A restart of either service must not lose a task. A database-backed queue is sufficient at first; a message broker is not needed initially.
 
-See UX_AND_ACCESSIBILITY.md and PRODUCT_REQUIREMENTS.md.
+## 5. Clutter-free interaction
+
+Clutter-free is a platform-wide requirement. The rules are in [UX and accessibility](UX_AND_ACCESSIBILITY.md).
 
 ## 6. AI provider architecture
 
@@ -185,15 +161,7 @@ These are target profiles, not a claim that the current project is ready for cli
 
 ## 9. Security, privacy and regulatory constraints
 
-- No real patient data in development fixtures or public CI.
-- No patient information in public issues, pull requests or logs.
-- Least-privilege access and organisation/patient-level isolation.
-- Encryption in transit and at rest, including local caches and file storage.
-- Audit of access and clinically meaningful changes.
-- Retention/deletion rules for records, originals, derivatives, audio, logs and backups.
-- Local processing does not by itself establish compliance.
-- GDPR, medical confidentiality, HDS applicability, DPIA and medical-device classification must be assessed for each intended deployment and functionality.
-- Do not claim regulatory compliance or clinical validation from architecture documentation alone.
+See [Security and privacy](../security/SECURITY_AND_PRIVACY.md) and [French regulatory scope](../france-compliance/REGULATORY_SCOPE.md). Do not claim regulatory compliance or clinical validation from architecture documentation alone.
 
 ## 10. Constraints and non-goals
 
@@ -208,4 +176,4 @@ These are target profiles, not a claim that the current project is ready for cli
 
 ## 11. Open decisions
 
-Resolve with implementation evidence and hospital partners: French patient identity strategy; exact FHIR/HL7 profiles and terminology; medication/prescribing scope; PACS/VNA and DICOMweb capabilities; object storage and key management; audio/document retention; offline conflict rules; authentication/identity federation; deployment packaging; and HDS applicability for each deployment.
+Resolve with implementation evidence and hospital partners: how to qualify the INS through the INSi teleservice and handle unqualified identities; speaker separation for consultation audio; how the Android device discovers, pairs with and trusts a local backend (TLS certificates); agreement from accompanying persons, minors and patients unable to agree; whether transcripts belong to the patient file; exact FHIR/HL7 profiles and terminology; medication/prescribing scope; PACS/VNA and DICOMweb capabilities; object storage and key management; audio/document retention; offline conflict rules; authentication/identity federation; deployment packaging; and HDS applicability for each deployment.

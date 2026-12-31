@@ -35,6 +35,8 @@ A person may hold multiple professional roles or work across departments. Do not
 ### Patient identity
 Patient, PatientIdentifier (including assigning authority, type, validity and source), PatientContact, PatientAddress, PatientLink and MergeEvent.
 
+The French Identité Nationale de Santé (INS) is a PatientIdentifier with its own qualification status; only an identity verified as the INS referential requires is treated as qualified.
+
 Never merge patients automatically based only on approximate demographic matches. Matching and merging require defined rules, authorised review and an auditable process. External identifiers retain their assigning authority.
 
 ### Encounters and clinical events
@@ -58,10 +60,12 @@ ServiceRequest, Specimen, Observation, DiagnosticReport and optional ResultCompo
 
 Preserve original code/coding system, value, unit, reference range, interpretation, effective/issued time, performer, status and source where supplied. Do not silently convert units or discard original values.
 
+Corrected results remain traceable; never silently overwrite an issued result.
+
 ### Imaging
 ImagingStudy, ImagingSeries, ImagingInstance metadata, ImagingReport and ImagingArchiveReference.
 
-Retain study date, modality, body site, accession number, source facility and stable DICOM identifiers where supplied. Prefer approved PACS/VNA and DICOM/DICOMweb integration. Do not copy entire imaging studies into the core database by default. Authorise and audit image access.
+Retain study date, modality, body site, accession number, source facility and stable DICOM identifiers where supplied. Prefer approved PACS/VNA and DICOM/DICOMweb integration. Do not copy entire imaging studies into the core database by default. Authorise at patient level and audit image access. Never expose PACS credentials or unrestricted archive URLs to Android. Use DICOMweb only where the archive supports it, and keep radiology report versions linked to their study.
 
 ### Documents and binary objects
 Document, DocumentVersion, BinaryObject and DocumentRelationship.
@@ -70,8 +74,11 @@ A Document is the logical identity; DocumentVersion is an immutable imported or 
 
 Keep original imports. OCR text and AI-extracted metadata are derivatives linked to the source version. Draft and issued versions are distinct. Checksums help detect identical bytes but do not prove clinical duplication.
 
+### Clinical notes and templates
+A ClinicalNote is a Document of type note, linked to its patient and encounter. Each DocumentVersion holds ordered NoteSection entries. NoteTemplate is versioned and defines the sections for a role or department. The first release needs only one template.
+
 ### Recording, transcript and AI provenance
-Recording, Transcript, TranscriptSegment, AITask, AIGeneration, EvaluationRun, ModelRelease and UpgradeProposal.
+RecordingAgreement (patient, encounter, agreed or refused, recorded by, time), Recording, Transcript, TranscriptSegment (timing, speaker label), NoteSourceLink (draft section to transcript segments), AITask, AIGeneration, EvaluationRun, ModelRelease and UpgradeProposal.
 
 Keep operational telemetry separate from the clinical record. Do not create a clinical note for every internal AI step.
 
@@ -95,7 +102,9 @@ Define lifecycle states per data category. A document may be received, quarantin
 
 Validate file type and size; scan for malware; compute checksums; encrypt at rest; use authorised short-lived access or controlled streaming; avoid permanent object-store URLs in clients; preserve ingestion source; define retention and deletion for originals and derivatives. Backups and replicas must follow the same security policy.
 
-Audio retention must be explicitly configurable and justified. Do not assume recordings need indefinite retention after reviewed outputs exist.
+Raw audio is kept only as long as needed for transcription and the professional's validation, then deleted, including from queues, temporary files and backups according to a documented rule. Using it for anything else, such as evaluation or training, is a separate matter and not covered by the agreement to record for care.
+
+AI drafts and task logs follow their own retention rule. Keep generated results, including unused ones, and the professional's decision, with restricted access and outside the clinical timeline.
 
 ## 6. Clutter-free data architecture
 
@@ -138,6 +147,8 @@ Validate French national/sector profiles, terminology, identifiers and actual ho
 5. Medication, diagnostic and imaging domain modules with synthetic fixtures.
 6. Search, timeline projections and duplicate review.
 7. Offline synchronisation and external adapters as required by a validated pilot.
+
+The first release needs only what the recording-to-note workflow uses: user and role, patient and identifiers, encounter and participants, recording agreement, recording, transcript and segments, AI task and generation, note, sections, template, source links and audit.
 
 Do not implement every table or FHIR resource in the first sprint. Refine schemas using representative workflows and interoperability examples.
 

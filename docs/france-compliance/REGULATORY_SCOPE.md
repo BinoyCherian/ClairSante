@@ -15,7 +15,7 @@ The initial intended purpose is to assist healthcare professionals with document
 
 - Record a consultation when deliberately activated by the professional.
 - Transcribe the recording.
-- Let the professional review and correct the transcript.
+- Let the professional check the draft against the transcript and correct both.
 - Draft a consultation note from supplied source material.
 - Let the professional review, edit and approve the note.
 
@@ -81,7 +81,22 @@ For the initial workflow:
 
 Human review is an important safeguard but does not by itself establish regulatory compliance or clinical safety.
 
-## 8. Interoperability
+## 8. HAS-CNIL guidance on AI in care (November 2026)
+
+The HAS and CNIL guide [IA en contexte de soins](https://www.has-sante.fr/upload/docs/application/pdf/2026-11/dir2/ia_contexte_soins_has_cnil_guide.pdf) is directly relevant to the initial workflow. Design requirements taken from it, to be confirmed by qualified review:
+
+- Inform the patient and obtain a traceable agreement before recording their voice; written form is not systematically required (§5.2).
+- Keep raw recordings only as long as needed for transcription and validation (§5.2).
+- Results are reviewed before entering the patient record, by someone who took part in the consultation (§8.1.5).
+- Trace AI use: functional traces in the patient file, a mention in documents given to the patient, and application logs (§4.2, §8.2.1).
+- Content in the patient file follows medical-record retention rules (§9.1.4).
+- Third-party hosting of health data requires an HDS-certified host (§2.1.3).
+
+## 9. Patient identity (INS)
+
+Referencing health data with the Identité Nationale de Santé has been [mandatory since 1 January 2021](https://esante.gouv.fr/index%2ephp/produits-services/referentiel-ins). Real-patient use therefore needs INS handling under the INS referential and identity-vigilance rules; it is not an optional integration.
+
+## 10. Interoperability
 
 French healthcare deployments may involve national and local interoperability requirements, hospital information systems and sector-specific profiles.
 
@@ -89,7 +104,7 @@ Potential technologies include HL7 v2 and HL7 FHIR, but selecting a standard is 
 
 Do not assume a generic FHIR connector is compatible with every French hospital system.
 
-## 9. Pre-pilot assessment checklist
+## 11. Pre-pilot assessment checklist
 
 Before a pilot involving real data, the responsible organisation should document:
 
@@ -108,6 +123,6 @@ Before a pilot involving real data, the responsible organisation should document
 - Applicable MDR and AI Act assessment.
 - DPO, legal, security and clinical stakeholder approval.
 
-## 10. Development rule
+## 12. Development rule
 
 Until these assessments and approvals are complete, development, public demonstrations and CI use synthetic data only. Do not connect a development build to a live hospital system or real patient records.
