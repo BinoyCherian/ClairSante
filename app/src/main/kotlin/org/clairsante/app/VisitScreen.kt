@@ -61,8 +61,8 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
             ) {
                 dictation.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (dictation.partial.isNotEmpty()) Text(dictation.partial)
-                if (visit.approved) {
-                    Text("Note approved. Nothing was saved or sent.")
+                if (visit.saved) {
+                    Text("Saved on this phone.")
                     Button(onClick = { visit.newVisit() }) { Text("New visit") }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -91,8 +91,8 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
                     ) { Text(if (dictation.listening) "Stop" else "Rec", color = Color.White) }
                     TextButton(
                         enabled = visit.entries.isNotEmpty() && !dictation.listening,
-                        onClick = { dictation.release(); visit.approve() },
-                    ) { Text("Approve note") }
+                        onClick = { dictation.release(); visit.review() },
+                    ) { Text("Check and save") }
                 }
             }
         },
@@ -103,6 +103,7 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
         ) {
             item {
                 Text("Demo: use made-up patients only", style = MaterialTheme.typography.titleMedium)
+                TextButton(enabled = !dictation.listening, onClick = { visit.showRecords() }) { Text("Saved records") }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(false to "English", true to "Français").forEach { (value, name) ->
                         FilterChip(
@@ -148,7 +149,7 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
 private fun EntryRow(entry: Entry, visit: VisitViewModel) {
     var open by remember { mutableStateOf(false) }
     Column {
-        Text(entry.text, Modifier.fillMaxWidth().clickable(enabled = !visit.approved) { open = true }.padding(8.dp))
+        Text(entry.text, Modifier.fillMaxWidth().clickable(enabled = !visit.saved) { open = true }.padding(8.dp))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Section.entries.filter { it != entry.section }.forEach { target ->
                 DropdownMenuItem(

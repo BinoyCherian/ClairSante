@@ -18,7 +18,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         dictation = Dictation(this) { visit.add(it) }
         setContent {
-            MaterialTheme { VisitScreen(visit, dictation, ::hasMicrophone) }
+            MaterialTheme {
+                when (visit.screen) {
+                    Screen.NOTE -> VisitScreen(visit, dictation, ::hasMicrophone)
+                    Screen.CONFIRM -> ConfirmScreen(visit)
+                    Screen.RECORDS -> RecordsScreen(visit)
+                }
+            }
         }
     }
 
