@@ -46,9 +46,9 @@ object Extractor {
     private val anyDose = regex("\\d\\s*$UNIT(?![\\p{L}])")
     private val notAName = setOf("prends", "prend", "take", "takes", "taking", "dose", "puis", "then", "with", "avec", "environ", "about")
 
-    private val pressure = regex("(?:tension(?: artérielle)?|blood pressure)\\s*(?:is |à |de |: ?)?(\\d{1,3})\\s*(?:/|sur |over | )\\s*(\\d{1,3})(?![\\d.,])")
-    private val temperature = regex("(?:température|temperature)\\s*(?:is |à |de |: ?)?(\\d{2}(?:[.,]\\d)?)(?![\\d.,])")
-    private val pulse = regex("(?:pouls|pulse|heart rate)\\s*(?:is |à |de |: ?)?(\\d{2,3})(?![\\d.,])")
+    private val pressure = regex("(?:tension(?: artérielle)?|blood pressure)\\s*(?:is |à |de |: ?)?(\\d{1,3})\\s*(?:/|sur |over | )\\s*(\\d{1,3})(?!\\d|[.,]\\d)")
+    private val temperature = regex("(?:température|temperature)\\s*(?:is |à |de |: ?)?(\\d{2}(?:[.,]\\d)?)(?!\\d|[.,]\\d)")
+    private val pulse = regex("(?:pouls|pulse|heart rate)\\s*(?:is |à |de |: ?)?(\\d{2,3})(?!\\d|[.,]\\d)")
 
     fun items(sentence: String): List<Item> {
         val text = sentence.trim().replace('’', '\'')

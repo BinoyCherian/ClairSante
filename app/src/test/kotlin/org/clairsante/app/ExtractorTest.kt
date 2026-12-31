@@ -21,7 +21,7 @@ class ExtractorTest {
     }
 
     @Test fun observationsAreKeptAsSaid() {
-        assertEquals(listOf(listOf("Blood pressure", "14/9", "")), values("Tension 14/9, pas de dyspnée.".replace(", pas de dyspnée", "")))
+        assertEquals(listOf(listOf("Blood pressure", "14/9", "")), values("Tension 14/9."))
         assertEquals(listOf(listOf("Temperature", "38,5", "")), values("Température à 38,5."))
     }
 
