@@ -12,6 +12,14 @@ Reduce cognitive load and administrative time. Help professionals stay focused o
 
 Store complete, traceable information; reveal only what is relevant to the current user, role, patient, encounter and task. Important information must remain findable and must never be hidden merely to make a screen look simpler.
 
+These rules apply to every module:
+
+- Hide empty or irrelevant sections; missing data must not imply a negative finding.
+- Use consistent names, statuses, dates and units.
+- Avoid unnecessary confirmation steps and configuration options.
+- Do not ask professionals to configure AI, storage or integrations during clinical work.
+- Flag likely duplicates for review; never silently merge or delete clinical records.
+
 ## 3. Navigation
 
 Prefer a small, stable navigation structure: Work/current tasks, Patient search/record, Encounters and Administration (authorised users only).

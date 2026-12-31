@@ -60,10 +60,12 @@ ServiceRequest, Specimen, Observation, DiagnosticReport and optional ResultCompo
 
 Preserve original code/coding system, value, unit, reference range, interpretation, effective/issued time, performer, status and source where supplied. Do not silently convert units or discard original values.
 
+Corrected results remain traceable; never silently overwrite an issued result.
+
 ### Imaging
 ImagingStudy, ImagingSeries, ImagingInstance metadata, ImagingReport and ImagingArchiveReference.
 
-Retain study date, modality, body site, accession number, source facility and stable DICOM identifiers where supplied. Prefer approved PACS/VNA and DICOM/DICOMweb integration. Do not copy entire imaging studies into the core database by default. Authorise and audit image access.
+Retain study date, modality, body site, accession number, source facility and stable DICOM identifiers where supplied. Prefer approved PACS/VNA and DICOM/DICOMweb integration. Do not copy entire imaging studies into the core database by default. Authorise at patient level and audit image access. Never expose PACS credentials or unrestricted archive URLs to Android. Use DICOMweb only where the archive supports it, and keep radiology report versions linked to their study.
 
 ### Documents and binary objects
 Document, DocumentVersion, BinaryObject and DocumentRelationship.

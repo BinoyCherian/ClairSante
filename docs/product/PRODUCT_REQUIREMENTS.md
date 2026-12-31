@@ -74,26 +74,9 @@ Preserve original imports. AI classification and extraction are derivatives with
 
 Provide permission-aware search across patient records, encounters, medications, results, imaging metadata and documents. Search results must link to authoritative records and show source, date and status. AI-assisted retrieval must return supporting records, not unsupported summaries.
 
-## 5. Clutter-free requirements — every module
+## 5. Clutter-free requirements
 
-Apply these requirements to patient, encounter, medication, laboratory, imaging, document, AI, administration and integration modules:
-
-- Show the next relevant action and information needed for the current task first.
-- Use progressive disclosure; secondary detail is available on demand.
-- Maintain one canonical record for each real-world entity; reference it rather than creating copies.
-- Detect likely duplicates and request review; never silently merge or delete clinical records.
-- Do not create a clinical note/document for every internal AI operation. Keep technical task history separate.
-- Distinguish drafts, approved records, imported originals and technical logs.
-- Use consistent names, statuses, dates, units and navigation.
-- Hide empty or irrelevant sections by default; missing data must not imply a negative finding.
-- Avoid unnecessary notifications, badges, dashboards, menus, confirmation steps and configuration options.
-- Provide role- and department-appropriate defaults.
-- Summarise with direct links to source records; do not hide uncertainty or critical alerts.
-- Support keyboard, touch and voice workflows; minimise repeated data entry and context switching.
-- Keep optional modules out of sight until enabled.
-- Do not make professionals configure AI, storage or integrations during routine clinical work.
-
-Clutter-free does not mean deleting or permanently hiding clinically important information. It means presenting the right information at the right moment while preserving complete, permission-controlled access.
+Every module follows [UX and accessibility](../architecture/UX_AND_ACCESSIBILITY.md).
 
 ## 6. AI oversight
 

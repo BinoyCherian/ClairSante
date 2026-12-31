@@ -32,33 +32,17 @@ Store document type/purpose, patient and encounter relationship, author/issuer, 
 
 Do not assume a document was delivered merely because it was generated. Track generated, approved, issued, sent and acknowledged states separately where supported.
 
-## 5. Medication
+## 5. Medication, results and imaging
 
-Maintain distinct records for orders/prescriptions, reported medication use, administrations and dispense information. Link the patient-facing prescription document to the exact medication request/version.
+The entities and their rules are in [Database and storage](DATABASE_ARCHITECTURE.md). Medication catalogues and coding must be configurable for the French environment. Any production prescribing workflow requires validation of applicable French requirements, secure identity/signature, medication safety controls and integration obligations before activation.
 
-Medication catalogues and coding must be configurable for the French environment. Any production prescribing workflow requires validation of applicable French requirements, secure identity/signature, medication safety controls and integration obligations before activation.
-
-## 6. Laboratory and diagnostic results
-
-A test order, observation/result and diagnostic report are different records. Link them while preserving original code/coding system, value/unit, reference range/interpretation, specimen and effective time where relevant, performing organisation, author where known, status, correction history and source.
-
-Corrected results remain traceable; do not silently overwrite earlier issued results.
-
-## 7. Imaging and DICOM
-
-Store imaging study metadata and secure archive references in ClairSanté. Use an approved PACS/VNA or DICOM service for image payloads whenever possible.
-
-Retain stable identifiers such as accession number, Study Instance UID, Series Instance UID and SOP Instance UID when supplied and appropriate. Support DICOMweb only when the connected archive exposes it. Preserve radiology reports and versions separately but link them to the study.
-
-Never expose PACS credentials or unrestricted archive URLs to Android. Apply patient-level authorisation and audit to image access.
-
-## 8. Classification and duplicate handling
+## 6. Classification and duplicate handling
 
 AI may suggest document classification, but uncertain or high-impact classifications require review.
 
 Detect likely duplicates using source identifiers, checksums, metadata and clinical context. A matching checksum identifies identical bytes; it does not prove that different files represent the same clinical event. Flag possible duplicates for authorised reconciliation. Never automatically discard or merge clinically meaningful records.
 
-## 9. Unified retrieval
+## 7. Unified retrieval
 
 From patient and encounter context, users should retrieve:
 - Medication order → issued prescription.
@@ -70,12 +54,12 @@ From patient and encounter context, users should retrieve:
 
 Show concise summaries with direct links to authoritative source records. AI summaries never replace originals.
 
-## 10. Security and governance
+## 8. Security and governance
 
 Ingestion is a security boundary. Validate file type/size, scan for malware, restrict parsing and protect against malicious document content. Treat uploaded content as untrusted; instructions embedded in documents are not system instructions for AI.
 
 Apply access controls, encryption, audit, retention and deletion rules to originals and derivatives. Define per integration and data category whether the external system remains authoritative or a verified copy is retained.
 
-## 11. Out of scope until separately approved
+## 9. Out of scope until separately approved
 
 Autonomous diagnosis or treatment recommendation; autonomous prescribing or medication changes; autonomous clinical interpretation of imaging; automatic signing/sending of patient-facing documents; full PACS replacement; unreviewed conversion of imported content into trusted structured clinical facts.

@@ -22,7 +22,7 @@ Do not reuse recordings, transcripts or notes for model training, benchmarking o
 
 ## 4. Identity and access
 
-Before a multi-user pilot, implement unique identities, least-privilege role-based permissions, separation of clinician/administrator/integration privileges, secure session handling, revocation, strong authentication appropriate to deployment and backend authorisation on every operation.
+Before a multi-user pilot, implement unique identities, least-privilege role-based permissions, separation of clinician/administrator/integration privileges, secure session handling, revocation, strong authentication appropriate to deployment and backend authorisation on every operation, and isolation at organisation and patient level.
 
 A local single-user prototype may use simpler authentication, but is not thereby hospital-ready.
 
