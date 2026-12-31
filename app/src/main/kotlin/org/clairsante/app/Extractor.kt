@@ -1,12 +1,12 @@
 package org.clairsante.app
 
-enum class Kind(val title: String, val labels: List<String>) {
-    // The first labels are the fields; the doctor can edit each one.
-    ALLERGY("Allergy", listOf("Substance", "Status (present / none)")),
-    MEDICATION("Medication taken", listOf("Name", "Dose", "Unit", "How often / details")),
-    OBSERVATION("Observation", listOf("Type", "Value (as said)", "Unit")),
-    TEST("Test", listOf("Test name", "Result (empty if only ordered)", "Unit and reference range")),
-    IMAGING("Imaging", listOf("Exam", "Report summary (empty if only ordered)")),
+enum class Kind(val title: Int, val labels: List<Int>) {
+    // The labels are the fields; the doctor can edit each one.
+    ALLERGY(R.string.kind_allergy, listOf(R.string.substance, R.string.status)),
+    MEDICATION(R.string.kind_medication, listOf(R.string.name, R.string.dose, R.string.unit, R.string.details)),
+    OBSERVATION(R.string.kind_observation, listOf(R.string.obs_type, R.string.value, R.string.unit)),
+    TEST(R.string.kind_test, listOf(R.string.test_name, R.string.result, R.string.unit_range)),
+    IMAGING(R.string.kind_imaging, listOf(R.string.exam, R.string.report)),
 }
 
 /** A suggestion. Nothing is saved until the doctor has ticked it. */

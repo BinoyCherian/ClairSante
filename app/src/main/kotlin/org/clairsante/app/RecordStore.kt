@@ -10,7 +10,7 @@ data class Patient(val id: Long, val name: String, val birthDate: String)
 data class SavedVisit(val savedAt: Long, val recordingAgreed: Boolean, val note: List<String>, val items: List<Item>)
 
 /** Demo database on the phone. It is not encrypted: made-up data only. */
-class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpenHelper(context, name, null, 2) {
+class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpenHelper(context, name, null, 3) {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -24,6 +24,7 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
         db.execSQL("CREATE TABLE medication($ID, $VISIT, name TEXT NOT NULL, dose TEXT NOT NULL, unit TEXT NOT NULL, details TEXT NOT NULL, source TEXT NOT NULL)")
         db.execSQL("CREATE TABLE observation($ID, $VISIT, type TEXT NOT NULL, value TEXT NOT NULL, unit TEXT NOT NULL, source TEXT NOT NULL)")
         createResultTables(db)
+        createDraftTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -32,6 +33,28 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
             db.execSQL("ALTER TABLE visit ADD COLUMN recording_agreed INTEGER NOT NULL DEFAULT 0")
             createResultTables(db)
         }
+        if (oldVersion < 3) createDraftTable(db)
+    }
+
+    private fun createDraftTable(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE draft($ID, updated_at INTEGER NOT NULL, data TEXT NOT NULL)")
+    }
+
+    /** Creates or replaces an unfinished visit and returns its id. */
+    fun saveDraft(id: Long?, draft: Draft): Long {
+        val row = ContentValues()
+        id?.let { row.put("id", it) }
+        row.put("updated_at", System.currentTimeMillis())
+        row.put("data", draft.toJson())
+        return writableDatabase.insertWithOnConflict("draft", null, row, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun drafts(): List<SavedDraft> = rows("SELECT id, updated_at, data FROM draft ORDER BY updated_at DESC") {
+        SavedDraft(it.getLong(0), it.getLong(1), Draft.fromJson(it.getString(2)))
+    }
+
+    fun deleteDraft(id: Long) {
+        writableDatabase.delete("draft", "id = $id", null)
     }
 
     private fun createResultTables(db: SQLiteDatabase) {
@@ -46,7 +69,7 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
     }
 
     /** Saves the whole visit or nothing. */
-    fun save(patientId: Long, recordingAgreed: Boolean, note: List<Entry>, items: List<Item>) {
+    fun save(patientId: Long, recordingAgreed: Boolean, note: List<Entry>, items: List<Item>, draftId: Long? = null) {
         require(items.all { it.confirmed && it.complete }) { "Every item must be confirmed" }
         val db = writableDatabase
         db.beginTransaction()
@@ -57,12 +80,14 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
                 "saved_at" to System.currentTimeMillis(),
                 "recording_agreed" to if (recordingAgreed) 1L else 0L,
             )
-            note.forEach { db.add("note_sentence", "visit_id" to visit, "section" to it.section.name, "text" to it.text) }
+            note.forEach { db.add("note_sentence", "visit_id" to visit, "section" to it.section, "text" to it.text) }
             items.forEach { item ->
                 val columns = columns(item.kind)
                 val values = item.values.mapIndexed { i, value -> columns[i] to value.trim() }
                 db.add(table(item.kind), "visit_id" to visit, "source" to item.source, *values.toTypedArray())
             }
+            // The unfinished copy goes in the same transaction.
+            draftId?.let { db.delete("draft", "id = $it", null) }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -94,6 +119,7 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
 
     fun deleteAll() {
         writableDatabase.delete("patient", null, null)
+        writableDatabase.delete("draft", null, null)
     }
 
     private fun table(kind: Kind) = kind.name.lowercase()

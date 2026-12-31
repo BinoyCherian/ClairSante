@@ -1,5 +1,8 @@
 package org.clairsante.app
 
+import java.util.Date
+import java.text.DateFormat
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,7 +25,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -44,12 +46,13 @@ import androidx.compose.ui.unit.dp
 /** Home: speak first, choose the patient afterwards. */
 @Composable
 fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -> Boolean) {
-    var french by rememberSaveable { mutableStateOf(false) }
     var typing by rememberSaveable { mutableStateOf(false) }
     var typed by rememberSaveable { mutableStateOf("") }
     var askAgreement by remember { mutableStateOf(false) }
     var askDiscard by remember { mutableStateOf(false) }
-    val language = if (french) "fr-FR" else "en-US"
+    val language = speechTag(visit.speech)
+    val shown = currentLanguage()
+    var editing by remember { mutableStateOf<Entry?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (it) dictation.start(language)
     }
@@ -62,33 +65,44 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("New visit", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-                listOf(false to "EN", true to "FR").forEach { (value, name) ->
-                    FilterChip(
-                        selected = french == value,
-                        enabled = !dictation.listening,
-                        onClick = { french = value },
-                        label = { Text(name) },
-                    )
-                }
-            }
+            Text(stringResource(R.string.new_visit), style = MaterialTheme.typography.headlineMedium)
+            Text("${visit.profile.name(shown)} · ${languageName(visit.speech)}", style = MaterialTheme.typography.bodySmall)
             if (visit.entries.isEmpty()) {
                 Panel {
-                    Text("Tap the red button and talk through the visit.", style = MaterialTheme.typography.titleMedium)
-                    Text("Say the patient's name and you will be offered their record when you review.")
-                    Text("Demo: made-up patients only.", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.start_hint), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.name_hint))
+                    Text(stringResource(R.string.demo_only), style = MaterialTheme.typography.bodySmall)
+                }
+                if (visit.others.isNotEmpty()) {
+                    Text(stringResource(R.string.unfinished), style = MaterialTheme.typography.titleMedium)
+                    visit.others.forEach { saved ->
+                        Panel(DateFormat.getDateTimeInstance().format(Date(saved.updatedAt))) {
+                            saved.draft.entries.firstOrNull()?.let { Text(it.text, maxLines = 2) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { visit.resume(saved) }) { Text(stringResource(R.string.resume)) }
+                                TextButton(onClick = { visit.deleteDraft(saved) }) { Text(stringResource(R.string.delete)) }
+                            }
+                        }
+                    }
                 }
             }
-            // Empty headings stay hidden.
-            Section.entries.forEach { section ->
-                val lines = visit.entries.filter { it.section == section }
+            // Empty headings stay hidden. Headings from another profile count as unsorted.
+            val known = visit.profile.sections.map { it.id }.toSet()
+            val headings = visit.profile.sections.map { it.id to it.name(shown) } +
+                (Section.UNSORTED to stringResource(R.string.unsorted))
+            headings.forEach { (id, title) ->
+                val lines = visit.entries.filter {
+                    it.section == id || (id == Section.UNSORTED && it.section !in known && it.section != id)
+                }
                 if (lines.isNotEmpty()) {
-                    Panel(section.title) { lines.forEach { EntryRow(it, visit) } }
+                    Panel(title) { lines.forEach { EntryRow(it, visit, headings) { editing = it } } }
                 }
             }
             if (visit.entries.isNotEmpty()) {
-                TextButton(onClick = { askDiscard = true }) { Text("Discard visit") }
+                Row {
+                    TextButton(onClick = { dictation.release(); visit.setAside() }) { Text(stringResource(R.string.set_aside)) }
+                    TextButton(onClick = { askDiscard = true }) { Text(stringResource(R.string.discard_visit)) }
+                }
             }
         }
 
@@ -97,22 +111,22 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            dictation.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            dictation.problem?.let { (message, code) -> Text(stringResource(message, code), color = MaterialTheme.colorScheme.error) }
             if (dictation.partial.isNotEmpty()) Text(dictation.partial)
             if (typing) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = typed,
                         onValueChange = { typed = it },
-                        label = { Text("Type a sentence") },
+                        label = { Text(stringResource(R.string.type_sentence)) },
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(enabled = typed.isNotBlank(), onClick = { visit.add(typed); typed = "" }) { Text("Add") }
+                    TextButton(enabled = typed.isNotBlank(), onClick = { visit.add(typed); typed = "" }) { Text(stringResource(R.string.add)) }
                 }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    TextButton(onClick = { typing = !typing }) { Text(if (typing) "Hide" else "Type") }
+                    TextButton(onClick = { typing = !typing }) { Text(stringResource(if (typing) R.string.hide else R.string.type)) }
                 }
                 RecordButton(dictation.listening) {
                     when {
@@ -125,37 +139,41 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
                     Button(
                         enabled = visit.entries.isNotEmpty() && !dictation.listening && !dictation.finishing,
                         onClick = { dictation.release(); visit.review() },
-                    ) { Text("Review") }
+                    ) { Text(stringResource(R.string.review)) }
                 }
             }
             Text(
-                if (dictation.listening) "Listening… tap to stop" else "Tap to record",
+                stringResource(if (dictation.listening) R.string.listening else R.string.tap_to_record),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
     }
 
+    editing?.let { entry ->
+        EditDialog(entry, onSave = { visit.rewrite(entry, it); editing = null }, onDismiss = { editing = null })
+    }
+
     if (askDiscard) {
         AlertDialog(
             onDismissRequest = { askDiscard = false },
-            title = { Text("Discard this visit?") },
-            text = { Text("It has not been saved.") },
+            title = { Text(stringResource(R.string.discard_question)) },
+            text = { Text(stringResource(R.string.discard_text)) },
             confirmButton = {
-                TextButton(onClick = { askDiscard = false; dictation.release(); visit.discard() }) { Text("Discard") }
+                TextButton(onClick = { askDiscard = false; dictation.release(); visit.discard() }) { Text(stringResource(R.string.discard)) }
             },
-            dismissButton = { TextButton(onClick = { askDiscard = false }) { Text("Keep") } },
+            dismissButton = { TextButton(onClick = { askDiscard = false }) { Text(stringResource(R.string.keep)) } },
         )
     }
 
     if (askAgreement) {
         AlertDialog(
             onDismissRequest = { askAgreement = false },
-            title = { Text("Recording agreement") },
-            text = { Text("Has the patient been informed and agreed to be recorded?") },
+            title = { Text(stringResource(R.string.agreement_title)) },
+            text = { Text(stringResource(R.string.agreement_question)) },
             confirmButton = {
-                TextButton(onClick = { visit.agreed = true; askAgreement = false; record() }) { Text("Yes, agreed") }
+                TextButton(onClick = { visit.agree(); askAgreement = false; record() }) { Text(stringResource(R.string.agreed_yes)) }
             },
-            dismissButton = { TextButton(onClick = { askAgreement = false }) { Text("No") } },
+            dismissButton = { TextButton(onClick = { askAgreement = false }) { Text(stringResource(R.string.no)) } },
         )
     }
 }
@@ -163,12 +181,13 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
 /** A red circle to start; a square inside it to stop. */
 @Composable
 private fun RecordButton(listening: Boolean, onClick: () -> Unit) {
+    val label = stringResource(if (listening) R.string.stop else R.string.record)
     Button(
         onClick = onClick,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = RecordRed),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-        modifier = Modifier.size(84.dp).semantics { contentDescription = if (listening) "Stop" else "Record" },
+        modifier = Modifier.size(84.dp).semantics { contentDescription = label },
     ) {
         Box(
             Modifier.size(if (listening) 28.dp else 36.dp)
@@ -179,18 +198,31 @@ private fun RecordButton(listening: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun EntryRow(entry: Entry, visit: VisitViewModel) {
+private fun EntryRow(entry: Entry, visit: VisitViewModel, headings: List<Pair<String, String>>, onEdit: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column {
         Text(entry.text, Modifier.fillMaxWidth().clickable { open = true }.padding(vertical = 6.dp))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Section.entries.filter { it != entry.section }.forEach { target ->
+            DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, onClick = { open = false; onEdit() })
+            headings.filter { it.first != entry.section }.forEach { (id, title) ->
                 DropdownMenuItem(
-                    text = { Text("Move to: ${target.title}") },
-                    onClick = { visit.move(entry, target); open = false },
+                    text = { Text(stringResource(R.string.move_to, title)) },
+                    onClick = { visit.move(entry, id); open = false },
                 )
             }
-            DropdownMenuItem(text = { Text("Delete") }, onClick = { visit.delete(entry); open = false })
+            DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { visit.delete(entry); open = false })
         }
     }
+}
+
+@Composable
+private fun EditDialog(entry: Entry, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by remember(entry) { mutableStateOf(entry.text) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.edit_sentence)) },
+        text = { OutlinedTextField(value = text, onValueChange = { text = it }) },
+        confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

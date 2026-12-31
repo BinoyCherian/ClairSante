@@ -1,0 +1,466 @@
+{
+  "profiles": [
+    {
+      "id": "general",
+      "name": {
+        "en": "General medicine",
+        "fr": "Médecine générale",
+        "es": "Medicina general",
+        "de": "Allgemeinmedizin",
+        "it": "Medicina generale",
+        "nl": "Huisartsgeneeskunde",
+        "pt": "Medicina geral",
+        "pl": "Medycyna ogólna",
+        "ro": "Medicină generală",
+        "uk": "Загальна медицина",
+        "zh": "全科医学",
+        "ja": "総合診療",
+        "hi": "सामान्य चिकित्सा",
+        "ml": "ജനറൽ മെഡിസിൻ",
+        "ta": "பொது மருத்துவம்"
+      },
+      "items": [
+        "ALLERGY",
+        "MEDICATION",
+        "OBSERVATION",
+        "TEST",
+        "IMAGING"
+      ],
+      "sections": [
+        {
+          "id": "REASON",
+          "priority": 6,
+          "name": {
+            "en": "Reason for visit",
+            "fr": "Motif",
+            "es": "Motivo de consulta",
+            "de": "Besuchsgrund",
+            "it": "Motivo della visita",
+            "nl": "Reden van consult",
+            "pt": "Motivo da consulta",
+            "pl": "Powód wizyty",
+            "ro": "Motivul consultației",
+            "uk": "Причина звернення",
+            "zh": "就诊原因",
+            "ja": "受診理由",
+            "hi": "आने का कारण",
+            "ml": "വരാനുള്ള കാരണം",
+            "ta": "வந்ததற்கான காரணம்"
+          },
+          "keywords": [
+            "pain",
+            "cough",
+            "fever",
+            "complains",
+            "since",
+            "came",
+            "tired",
+            "douleur",
+            "toux",
+            "fievre",
+            "consulte",
+            "depuis",
+            "mal a",
+            "fatigue"
+          ]
+        },
+        {
+          "id": "HISTORY",
+          "priority": 2,
+          "name": {
+            "en": "History and allergies",
+            "fr": "Antécédents et allergies",
+            "es": "Antecedentes y alergias",
+            "de": "Vorgeschichte und Allergien",
+            "it": "Anamnesi e allergie",
+            "nl": "Voorgeschiedenis en allergieën",
+            "pt": "Antecedentes e alergias",
+            "pl": "Wywiad i alergie",
+            "ro": "Antecedente și alergii",
+            "uk": "Анамнез та алергії",
+            "zh": "病史和过敏",
+            "ja": "既往歴・アレルギー",
+            "hi": "पुराना इतिहास और एलर्जी",
+            "ml": "രോഗചരിത്രവും അലർജികളും",
+            "ta": "முந்தைய வரலாறும் ஒவ்வாமைகளும்"
+          },
+          "keywords": [
+            "allergic",
+            "allergy",
+            "history",
+            "years ago",
+            "surgery",
+            "allergique",
+            "allergie",
+            "antecedent",
+            "il y a des annees",
+            "opere"
+          ]
+        },
+        {
+          "id": "MEDICATION",
+          "priority": 3,
+          "name": {
+            "en": "Current medication",
+            "fr": "Traitement en cours",
+            "es": "Medicación actual",
+            "de": "Aktuelle Medikation",
+            "it": "Terapia in corso",
+            "nl": "Huidige medicatie",
+            "pt": "Medicação atual",
+            "pl": "Obecne leki",
+            "ro": "Medicație actuală",
+            "uk": "Поточні ліки",
+            "zh": "目前用药",
+            "ja": "現在の服薬",
+            "hi": "मौजूदा दवाएँ",
+            "ml": "ഇപ്പോഴത്തെ മരുന്നുകൾ",
+            "ta": "தற்போதைய மருந்துகள்"
+          },
+          "keywords": [
+            "takes",
+            "taking",
+            "i take",
+            "tablet",
+            "mg",
+            "medication",
+            "je prends",
+            "prend",
+            "comprime",
+            "traitement",
+            "medicament"
+          ]
+        },
+        {
+          "id": "EXAM",
+          "priority": 4,
+          "name": {
+            "en": "Examination",
+            "fr": "Examen",
+            "es": "Exploración",
+            "de": "Untersuchung",
+            "it": "Esame obiettivo",
+            "nl": "Onderzoek",
+            "pt": "Exame objetivo",
+            "pl": "Badanie",
+            "ro": "Examen clinic",
+            "uk": "Огляд",
+            "zh": "体格检查",
+            "ja": "診察所見",
+            "hi": "शारीरिक जाँच",
+            "ml": "ശരീര പരിശോധന",
+            "ta": "உடல் பரிசோதனை"
+          },
+          "keywords": [
+            "blood pressure",
+            "temperature",
+            "pulse",
+            "examination",
+            "lungs",
+            "heart sounds",
+            "tension",
+            "pouls",
+            "examen",
+            "auscultation",
+            "poumons"
+          ]
+        },
+        {
+          "id": "ASSESSMENT",
+          "priority": 5,
+          "name": {
+            "en": "Assessment",
+            "fr": "Conclusion",
+            "es": "Valoración",
+            "de": "Beurteilung",
+            "it": "Valutazione",
+            "nl": "Beoordeling",
+            "pt": "Avaliação",
+            "pl": "Rozpoznanie",
+            "ro": "Evaluare",
+            "uk": "Висновок",
+            "zh": "评估",
+            "ja": "評価",
+            "hi": "आकलन",
+            "ml": "വിലയിരുത്തൽ",
+            "ta": "மதிப்பீடு"
+          },
+          "keywords": [
+            "diagnosis",
+            "likely",
+            "consistent with",
+            "assessment",
+            "diagnostic",
+            "probable",
+            "evoque",
+            "en faveur"
+          ]
+        },
+        {
+          "id": "PLAN",
+          "priority": 1,
+          "name": {
+            "en": "Plan and follow-up",
+            "fr": "Plan et suivi",
+            "es": "Plan y seguimiento",
+            "de": "Plan und Nachsorge",
+            "it": "Piano e controlli",
+            "nl": "Beleid en controle",
+            "pt": "Plano e seguimento",
+            "pl": "Plan i kontrola",
+            "ro": "Plan și control",
+            "uk": "План і спостереження",
+            "zh": "计划和随访",
+            "ja": "方針とフォロー",
+            "hi": "योजना और फ़ॉलो-अप",
+            "ml": "ചികിത്സാ പദ്ധതിയും തുടർപരിശോധനയും",
+            "ta": "திட்டமும் தொடர் கண்காணிப்பும்"
+          },
+          "keywords": [
+            "follow up",
+            "come back",
+            "i will prescribe",
+            "prescribe",
+            "refer",
+            "we will",
+            "plan",
+            "revenir",
+            "je prescris",
+            "prescrire",
+            "controle",
+            "revoir",
+            "on va",
+            "ordonnance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dentistry",
+      "name": {
+        "en": "Dentistry",
+        "fr": "Dentisterie",
+        "es": "Odontología",
+        "de": "Zahnmedizin",
+        "it": "Odontoiatria",
+        "nl": "Tandheelkunde",
+        "pt": "Medicina dentária",
+        "pl": "Stomatologia",
+        "ro": "Stomatologie",
+        "uk": "Стоматологія",
+        "zh": "口腔科",
+        "ja": "歯科",
+        "hi": "दंत चिकित्सा",
+        "ml": "ദന്തചികിത്സ",
+        "ta": "பல் மருத்துவம்"
+      },
+      "items": [
+        "ALLERGY",
+        "MEDICATION",
+        "OBSERVATION",
+        "IMAGING"
+      ],
+      "sections": [
+        {
+          "id": "REASON",
+          "priority": 6,
+          "name": {
+            "en": "Reason for visit",
+            "fr": "Motif",
+            "es": "Motivo de consulta",
+            "de": "Besuchsgrund",
+            "it": "Motivo della visita",
+            "nl": "Reden van consult",
+            "pt": "Motivo da consulta",
+            "pl": "Powód wizyty",
+            "ro": "Motivul consultației",
+            "uk": "Причина звернення",
+            "zh": "就诊原因",
+            "ja": "受診理由",
+            "hi": "आने का कारण",
+            "ml": "വരാനുള്ള കാരണം",
+            "ta": "வந்ததற்கான காரணம்"
+          },
+          "keywords": [
+            "pain",
+            "toothache",
+            "sensitive",
+            "since",
+            "came",
+            "douleur",
+            "mal aux dents",
+            "sensible",
+            "consulte",
+            "depuis"
+          ]
+        },
+        {
+          "id": "HISTORY",
+          "priority": 2,
+          "name": {
+            "en": "History and allergies",
+            "fr": "Antécédents et allergies",
+            "es": "Antecedentes y alergias",
+            "de": "Vorgeschichte und Allergien",
+            "it": "Anamnesi e allergie",
+            "nl": "Voorgeschiedenis en allergieën",
+            "pt": "Antecedentes e alergias",
+            "pl": "Wywiad i alergie",
+            "ro": "Antecedente și alergii",
+            "uk": "Анамнез та алергії",
+            "zh": "病史和过敏",
+            "ja": "既往歴・アレルギー",
+            "hi": "पुराना इतिहास और एलर्जी",
+            "ml": "രോഗചരിത്രവും അലർജികളും",
+            "ta": "முந்தைய வரலாறும் ஒவ்வாமைகளும்"
+          },
+          "keywords": [
+            "allergic",
+            "allergy",
+            "history",
+            "takes",
+            "allergique",
+            "allergie",
+            "antecedent",
+            "prend"
+          ]
+        },
+        {
+          "id": "TEETH",
+          "priority": 4,
+          "name": {
+            "en": "Teeth and gums",
+            "fr": "Dents et gencives",
+            "es": "Dientes y encías",
+            "de": "Zähne und Zahnfleisch",
+            "it": "Denti e gengive",
+            "nl": "Tanden en tandvlees",
+            "pt": "Dentes e gengivas",
+            "pl": "Zęby i dziąsła",
+            "ro": "Dinți și gingii",
+            "uk": "Зуби та ясна",
+            "zh": "牙齿和牙龈",
+            "ja": "歯と歯ぐき",
+            "hi": "दाँत और मसूड़े",
+            "ml": "പല്ലുകളും മോണയും",
+            "ta": "பற்களும் ஈறுகளும்"
+          },
+          "keywords": [
+            "tooth",
+            "teeth",
+            "molar",
+            "incisor",
+            "gum",
+            "gums",
+            "caries",
+            "cavity",
+            "plaque",
+            "dent",
+            "dents",
+            "molaire",
+            "incisive",
+            "gencive",
+            "carie",
+            "tartre"
+          ]
+        },
+        {
+          "id": "TREATMENT",
+          "priority": 3,
+          "name": {
+            "en": "Treatment done",
+            "fr": "Soins réalisés",
+            "es": "Tratamiento realizado",
+            "de": "Durchgeführte Behandlung",
+            "it": "Cure eseguite",
+            "nl": "Uitgevoerde behandeling",
+            "pt": "Tratamento realizado",
+            "pl": "Wykonane leczenie",
+            "ro": "Tratament efectuat",
+            "uk": "Проведене лікування",
+            "zh": "已做治疗",
+            "ja": "実施した治療",
+            "hi": "किया गया उपचार",
+            "ml": "ചെയ്ത ചികിത്സ",
+            "ta": "செய்த சிகிச்சை"
+          },
+          "keywords": [
+            "filling",
+            "extraction",
+            "scaling",
+            "anaesthetic",
+            "root canal",
+            "obturation",
+            "detartrage",
+            "anesthesie",
+            "devitalisation",
+            "soigne"
+          ]
+        },
+        {
+          "id": "ASSESSMENT",
+          "priority": 5,
+          "name": {
+            "en": "Assessment",
+            "fr": "Conclusion",
+            "es": "Valoración",
+            "de": "Beurteilung",
+            "it": "Valutazione",
+            "nl": "Beoordeling",
+            "pt": "Avaliação",
+            "pl": "Rozpoznanie",
+            "ro": "Evaluare",
+            "uk": "Висновок",
+            "zh": "评估",
+            "ja": "評価",
+            "hi": "आकलन",
+            "ml": "വിലയിരുത്തൽ",
+            "ta": "மதிப்பீடு"
+          },
+          "keywords": [
+            "diagnosis",
+            "likely",
+            "assessment",
+            "diagnostic",
+            "probable",
+            "pulpite",
+            "gingivitis",
+            "gingivite"
+          ]
+        },
+        {
+          "id": "PLAN",
+          "priority": 1,
+          "name": {
+            "en": "Plan and follow-up",
+            "fr": "Plan et suivi",
+            "es": "Plan y seguimiento",
+            "de": "Plan und Nachsorge",
+            "it": "Piano e controlli",
+            "nl": "Beleid en controle",
+            "pt": "Plano e seguimento",
+            "pl": "Plan i kontrola",
+            "ro": "Plan și control",
+            "uk": "План і спостереження",
+            "zh": "计划和随访",
+            "ja": "方針とフォロー",
+            "hi": "योजना और फ़ॉलो-अप",
+            "ml": "ചികിത്സാ പദ്ധതിയും തുടർപരിശോധനയും",
+            "ta": "திட்டமும் தொடர் கண்காணிப்பும்"
+          },
+          "keywords": [
+            "follow up",
+            "come back",
+            "next visit",
+            "plan",
+            "revenir",
+            "prochaine seance",
+            "controle",
+            "revoir",
+            "on va"
+          ]
+        }
+      ]
+    }
+  ]
+}

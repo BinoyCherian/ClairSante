@@ -11,7 +11,7 @@ import org.junit.runner.RunWith
 class RecordStoreTest {
     // A null name gives a database in memory.
     private val store = RecordStore(InstrumentationRegistry.getInstrumentation().targetContext, name = null)
-    private val note = listOf(Entry(0, "Metformine 500 mg.", Section.MEDICATION))
+    private val note = listOf(Entry(0, "Metformine 500 mg.", "MEDICATION"))
     private val items = listOf(
         Item(Kind.ALLERGY, listOf("amoxicilline", "none"), "a", confirmed = true),
         Item(Kind.MEDICATION, listOf("Metformine", "500", "mg", "le soir"), "m", confirmed = true),
@@ -50,6 +50,17 @@ class RecordStoreTest {
             store.save(patient, false, note, listOf(items[0].copy(confirmed = false)))
         }
         assertEquals(0, count("visit"))
+    }
+
+    @Test fun savingAVisitRemovesItsUnfinishedCopy() {
+        val patient = store.addPatient("Test Patient", "")
+        val id = store.saveDraft(null, Draft("general", true, null, note, emptyList(), emptySet()))
+        store.saveDraft(id, Draft("general", true, patient, note, items, emptySet()))
+        assertEquals(patient, store.drafts().single().draft.patientId)
+
+        store.save(patient, true, note, items, id)
+
+        assertEquals(0, store.drafts().size)
     }
 
     @Test fun deletingRemovesEverything() {
