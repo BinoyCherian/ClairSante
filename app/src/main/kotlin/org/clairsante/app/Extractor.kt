@@ -1,0 +1,81 @@
+package org.clairsante.app
+
+enum class Kind(val title: String, val labels: List<String>) {
+    // The first labels are the fields; the doctor can edit each one.
+    ALLERGY("Allergy", listOf("Substance", "Status (present / none)")),
+    MEDICATION("Medication taken", listOf("Name", "Dose", "Unit", "How often / details")),
+    OBSERVATION("Observation", listOf("Type", "Value (as said)", "Unit")),
+}
+
+/** A suggestion. Nothing is saved until the doctor has ticked it. */
+data class Item(val kind: Kind, val values: List<String>, val source: String, val confirmed: Boolean = false) {
+    val complete: Boolean
+        get() = when (kind) {
+            Kind.ALLERGY -> values[0].isNotBlank() && values[1].trim().lowercase() in listOf("present", "none")
+            Kind.MEDICATION -> values[0].isNotBlank()
+            Kind.OBSERVATION -> values[0].isNotBlank() && values[1].isNotBlank()
+        }
+}
+
+/**
+ * Strict English and French patterns, not AI. When a sentence is unclear (doubt, family,
+ * several substances, stopped or planned medicine) it suggests nothing.
+ */
+object Extractor {
+    private val options = setOf(RegexOption.IGNORE_CASE)
+    private fun regex(pattern: String) = Regex(pattern, options)
+
+    private fun words(list: String) = regex("(?<![\\p{L}])(?:$list)(?![\\p{L}])")
+
+    private val doubt = words("peut-être|possible|possiblement|probable|maybe|might|perhaps|unsure|ne sait")
+    private val family = words("mère|père|frère|sœur|soeur|fils|fille|mother|father|brother|sister|son|daughter")
+    private val negation = words("pas|ne|jamais|aucun|aucune|arrêt|arrêté|arrête|stop|stopped|no|not|never|don't|doesn't")
+    private val intent = words("prescris|prescrire|prescribe|will|vais|allons|should|devrait")
+
+    private const val SUBSTANCE = "([\\p{L}-]{3,})\\s*[.!]?$"
+    private val noKnownAllergy = regex("^(?:pas d'allergies? connues?|aucune allergie connue|no known allerg(?:y|ies))\\s*[.!]?$")
+    private val noAllergy = regex(
+        "(?:pas d'allergie|aucune allergie|pas allergique|no allergy|not allergic)\\s+(?:à la |à l'|au |à |to )$SUBSTANCE",
+    )
+    private val allergy = regex("(?:allergique|allergie|allergic|allergy)\\s+(?:à la |à l'|au |à |to )$SUBSTANCE")
+
+    // Accepts "1000", "1 000" and "2,5".
+    private const val NUMBER = "(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+|\\d+(?:[.,]\\d+)?)"
+    private const val UNIT = "(mg|milligrammes?|milligrams?|µg|mcg|microgrammes?|micrograms?|grammes?|grams?|g|ml)"
+    private val dose = regex("([\\p{L}-]{4,})[, ]+$NUMBER\\s*$UNIT(?![\\p{L}/])(.*)$")
+    private val anyDose = regex("\\d\\s*$UNIT(?![\\p{L}])")
+    private val notAName = setOf("prends", "prend", "take", "takes", "taking", "dose", "puis", "then", "with", "avec", "environ", "about")
+
+    private val pressure = regex("(?:tension(?: artérielle)?|blood pressure)\\s*(?:is |à |de |: ?)?(\\d{1,3})\\s*(?:/|sur |over | )\\s*(\\d{1,3})(?!\\d|[.,]\\d)")
+    private val temperature = regex("(?:température|temperature)\\s*(?:is |à |de |: ?)?(\\d{2}(?:[.,]\\d)?)(?!\\d|[.,]\\d)")
+    private val pulse = regex("(?:pouls|pulse|heart rate)\\s*(?:is |à |de |: ?)?(\\d{2,3})(?!\\d|[.,]\\d)")
+
+    fun items(sentence: String): List<Item> {
+        val text = sentence.trim().replace('’', '\'')
+        if (doubt.containsMatchIn(text) || family.containsMatchIn(text) || text.endsWith("?")) return emptyList()
+        fun item(kind: Kind, vararg values: String) = Item(kind, values.toList(), sentence)
+
+        if (noKnownAllergy.matches(text)) return listOf(item(Kind.ALLERGY, "any known", "none"))
+        noAllergy.find(text)?.let { return listOf(item(Kind.ALLERGY, it.groupValues[1], "none")) }
+        if (words("allergique|allergie|allergic|allergy").containsMatchIn(text)) {
+            val match = allergy.find(text)
+            return if (match == null || negation.containsMatchIn(text)) emptyList()
+            else listOf(item(Kind.ALLERGY, match.groupValues[1], "present"))
+        }
+
+        if (negation.containsMatchIn(text)) return emptyList()
+        val found = mutableListOf<Item>()
+        pressure.find(text)?.let { found += item(Kind.OBSERVATION, "Blood pressure", "${it.groupValues[1]}/${it.groupValues[2]}", "") }
+        temperature.find(text)?.let { found += item(Kind.OBSERVATION, "Temperature", it.groupValues[1], "") }
+        pulse.find(text)?.let { found += item(Kind.OBSERVATION, "Pulse", it.groupValues[1], "") }
+        if (!intent.containsMatchIn(text) && anyDose.findAll(text).count() == 1) {
+            dose.find(text)?.let {
+                val (name, amount, unit, rest) = it.destructured
+                if (name.lowercase() !in notAName) {
+                    found += item(Kind.MEDICATION, name, amount, unit, rest.trim(' ', ',', '.'))
+                }
+            }
+        }
+        return found
+    }
+}
