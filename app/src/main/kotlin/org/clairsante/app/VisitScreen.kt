@@ -67,34 +67,34 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
             ) {
                 dictation.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (dictation.partial.isNotEmpty()) Text(dictation.partial)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
-                            value = typed,
-                            onValueChange = { typed = it },
-                            label = { Text("Or type a sentence") },
-                            modifier = Modifier.weight(1f),
-                        )
-                        TextButton(
-                            enabled = typed.isNotBlank(),
-                            onClick = { visit.add(typed); typed = "" },
-                        ) { Text("Add") }
-                    }
-                    Button(
-                        onClick = {
-                            when {
-                                dictation.listening -> dictation.stop()
-                                visit.agreed -> record()
-                                else -> askAgreement = true
-                            }
-                        },
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
-                        modifier = Modifier.size(88.dp),
-                    ) { Text(if (dictation.listening) "Stop" else "Rec", color = Color.White) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = typed,
+                        onValueChange = { typed = it },
+                        label = { Text("Or type a sentence") },
+                        modifier = Modifier.weight(1f),
+                    )
                     TextButton(
-                        enabled = visit.entries.isNotEmpty() && !dictation.listening,
-                        onClick = { dictation.release(); visit.review() },
-                    ) { Text("Check and save") }
+                        enabled = typed.isNotBlank(),
+                        onClick = { visit.add(typed); typed = "" },
+                    ) { Text("Add") }
+                }
+                Button(
+                    onClick = {
+                        when {
+                            dictation.listening -> dictation.stop()
+                            visit.agreed -> record()
+                            else -> askAgreement = true
+                        }
+                    },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    modifier = Modifier.size(88.dp),
+                ) { Text(if (dictation.listening) "Stop" else "Rec", color = Color.White) }
+                TextButton(
+                    enabled = visit.entries.isNotEmpty() && !dictation.listening,
+                    onClick = { dictation.release(); visit.review() },
+                ) { Text("Check and save") }
             }
         },
     ) { padding ->
