@@ -8,27 +8,35 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 
-data class Entry(val id: Int, val text: String, val section: Section)
-
-enum class Screen { RECORD, REVIEW, PATIENTS, PATIENT }
+enum class Screen { RECORD, REVIEW, PATIENTS, PATIENT, SETTINGS }
 
 data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
     /** Prepared once, so that typing in a search box stays quick. */
     val searchKey = NoteSorter.normalise("${patient.name} ${patient.birthDate}")
+
     private fun items(kind: Kind) = visits.flatMap { it.items }.filter { it.kind == kind }
     val allergies get() = items(Kind.ALLERGY)
     val medications get() = items(Kind.MEDICATION)
 }
 
-/** The visit is held in memory until the doctor picks the patient and saves it. */
+/** Every change to a visit is written to the phone straight away, so closing the app loses nothing. */
 class VisitViewModel(app: Application) : AndroidViewModel(app) {
     private val store = RecordStore(app)
+    private val settings = Settings(app)
+    val profiles = Profiles.parse(app.assets.open("profiles.json").bufferedReader().use { it.readText() })
     val entries = mutableStateListOf<Entry>()
     val items = mutableStateListOf<Item>()
+    private val extracted = mutableSetOf<String>()
+    private var draftId: Long? = null
+    private var nextId = 0
+
     var agreed by mutableStateOf(false)
+        private set
     var screen by mutableStateOf(Screen.RECORD)
         private set
     var records by mutableStateOf(load())
+        private set
+    var drafts by mutableStateOf(store.drafts())
         private set
     /** The patient this visit will be saved to. Only ever set by the doctor. */
     var selected by mutableStateOf<PatientRecord?>(null)
@@ -36,8 +44,15 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     /** The patient being read in the Patients module. */
     var viewed by mutableStateOf<PatientRecord?>(null)
         private set
-    private var nextId = 0
-    private val extracted = mutableSetOf<String>()
+    var speech by mutableStateOf(settings.speech)
+        private set
+    private var defaultProfile by mutableStateOf(profileFor(settings.profile))
+    /** A resumed visit keeps the profile it was started with. */
+    private var visitProfile by mutableStateOf<Profile?>(null)
+    val profile: Profile get() = visitProfile ?: defaultProfile
+    val chosenProfile: Profile get() = defaultProfile
+
+    private fun profileFor(id: String) = profiles.find { it.id == id } ?: profiles.first()
 
     /** Recalculated only when the note or the patients change. */
     val heard: List<PatientRecord> by derivedStateOf {
@@ -49,13 +64,40 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         get() = selected != null && entries.isNotEmpty() && items.all { it.confirmed && it.complete }
 
     fun search(query: String): List<PatientRecord> =
-        NoteSorter.normalise(query).let { wanted ->
-            records.filter { wanted in it.searchKey }
-        }
+        NoteSorter.normalise(query).let { wanted -> records.filter { wanted in it.searchKey } }
 
     private fun load(): List<PatientRecord> {
         val visits = store.visitsByPatient()
         return store.patients().map { PatientRecord(it, visits[it.id].orEmpty()) }
+    }
+
+    private fun persist() {
+        if (entries.isEmpty() && items.isEmpty()) {
+            draftId?.let(store::deleteDraft)
+            draftId = null
+        } else {
+            val draft = Draft(profile.id, agreed, selected?.patient?.id, entries.toList(), items.toList(), extracted.toSet())
+            draftId = store.saveDraft(draftId, draft)
+        }
+        drafts = store.drafts()
+    }
+
+    /** The unfinished visits other than the one on screen. */
+    val others: List<SavedDraft> get() = drafts.filter { it.id != draftId }
+
+    fun chooseProfile(id: String) {
+        settings.profile = id
+        defaultProfile = profileFor(id)
+    }
+
+    fun chooseSpeech(language: String) {
+        settings.speech = language
+        speech = language
+    }
+
+    fun agree() {
+        agreed = true
+        persist()
     }
 
     private fun create(name: String, birthDate: String): PatientRecord {
@@ -65,7 +107,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun addAndSelect(name: String, birthDate: String) {
-        if (name.isNotBlank()) selected = create(name, birthDate)
+        if (name.isNotBlank()) select(create(name, birthDate))
     }
 
     fun addAndView(name: String, birthDate: String) {
@@ -74,6 +116,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun select(record: PatientRecord?) {
         selected = record
+        persist()
     }
 
     fun view(record: PatientRecord) {
@@ -88,18 +131,29 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun add(text: String) {
         // Late speech results must not change a visit that is being checked.
         if (screen != Screen.RECORD) return
+        if (entries.isEmpty()) visitProfile = profile
         NoteSorter.sentences(text).forEach {
-            entries.add(Entry(nextId++, it, NoteSorter.sectionFor(it)))
+            entries.add(Entry(nextId++, it, NoteSorter.sectionFor(it, profile)))
         }
+        persist()
     }
 
-    fun move(entry: Entry, section: Section) {
+    fun move(entry: Entry, section: String) = change(entry) { it.copy(section = section) }
+
+    fun rewrite(entry: Entry, text: String) {
+        if (text.isNotBlank()) change(entry) { it.copy(text = text.trim()) }
+    }
+
+    private fun change(entry: Entry, update: (Entry) -> Entry) {
         val index = entries.indexOf(entry)
-        if (index >= 0) entries[index] = entry.copy(section = section)
+        if (index < 0) return
+        entries[index] = update(entry)
+        persist()
     }
 
     fun delete(entry: Entry) {
         entries.remove(entry)
+        persist()
     }
 
     /** Adds suggestions for new sentences; checks and corrections already made are kept. */
@@ -111,47 +165,83 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         extracted.retainAll(sentences)
         extracted.addAll(sentences)
         screen = Screen.REVIEW
+        persist()
     }
 
     fun edit(index: Int, field: Int, value: String) {
         val values = items[index].values.toMutableList().also { it[field] = value }
         items[index] = items[index].copy(values = values, confirmed = false)
+        persist()
     }
 
     fun tick(index: Int, confirmed: Boolean) {
         items[index] = items[index].copy(confirmed = confirmed)
+        persist()
     }
 
     fun remove(index: Int) {
         items.removeAt(index)
+        persist()
     }
 
     fun addBlank(kind: Kind) {
         items.add(Item(kind, List(kind.labels.size) { "" }, source = ""))
+        persist()
     }
 
     fun save() {
         val patient = selected?.patient ?: return
         if (!canSave || screen != Screen.REVIEW) return
-        store.save(patient.id, agreed, entries.toList(), items.toList())
+        store.save(patient.id, agreed, entries.toList(), items.toList(), draftId)
         records = load()
-        discard()
+        clear()
         view(records.first { it.patient.id == patient.id })
     }
 
+    /** Keeps the visit for later and starts with an empty one. */
+    fun setAside() = clear()
+
+    fun resume(saved: SavedDraft) {
+        clear()
+        val draft = saved.draft
+        draftId = saved.id
+        visitProfile = profileFor(draft.profile)
+        agreed = draft.agreed
+        selected = records.find { it.patient.id == draft.patientId }
+        entries.addAll(draft.entries)
+        items.addAll(draft.items)
+        extracted.addAll(draft.extracted)
+        nextId = (draft.entries.maxOfOrNull { it.id } ?: -1) + 1
+        screen = Screen.RECORD
+        drafts = store.drafts()
+    }
+
+    fun deleteDraft(saved: SavedDraft) {
+        store.deleteDraft(saved.id)
+        drafts = store.drafts()
+    }
+
     fun discard() {
+        draftId?.let(store::deleteDraft)
+        clear()
+    }
+
+    private fun clear() {
         entries.clear()
         items.clear()
         extracted.clear()
         agreed = false
         selected = null
+        visitProfile = null
+        draftId = null
+        drafts = store.drafts()
     }
 
     fun deleteAll() {
         store.deleteAll()
         records = emptyList()
         viewed = null
-        selected = null
+        clear()
         screen = Screen.PATIENTS
     }
 

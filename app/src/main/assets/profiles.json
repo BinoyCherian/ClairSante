@@ -1,0 +1,284 @@
+{
+  "profiles": [
+    {
+      "id": "general",
+      "name": {
+        "en": "General medicine",
+        "fr": "Médecine générale"
+      },
+      "items": [
+        "ALLERGY",
+        "MEDICATION",
+        "OBSERVATION",
+        "TEST",
+        "IMAGING"
+      ],
+      "sections": [
+        {
+          "id": "REASON",
+          "priority": 6,
+          "name": {
+            "en": "Reason for visit",
+            "fr": "Motif"
+          },
+          "keywords": [
+            "pain",
+            "cough",
+            "fever",
+            "complains",
+            "since",
+            "came",
+            "tired",
+            "douleur",
+            "toux",
+            "fievre",
+            "consulte",
+            "depuis",
+            "mal a",
+            "fatigue"
+          ]
+        },
+        {
+          "id": "HISTORY",
+          "priority": 2,
+          "name": {
+            "en": "History and allergies",
+            "fr": "Antécédents et allergies"
+          },
+          "keywords": [
+            "allergic",
+            "allergy",
+            "history",
+            "years ago",
+            "surgery",
+            "allergique",
+            "allergie",
+            "antecedent",
+            "il y a des annees",
+            "opere"
+          ]
+        },
+        {
+          "id": "MEDICATION",
+          "priority": 3,
+          "name": {
+            "en": "Current medication",
+            "fr": "Traitement en cours"
+          },
+          "keywords": [
+            "takes",
+            "taking",
+            "i take",
+            "tablet",
+            "mg",
+            "medication",
+            "je prends",
+            "prend",
+            "comprime",
+            "traitement",
+            "medicament"
+          ]
+        },
+        {
+          "id": "EXAM",
+          "priority": 4,
+          "name": {
+            "en": "Examination",
+            "fr": "Examen"
+          },
+          "keywords": [
+            "blood pressure",
+            "temperature",
+            "pulse",
+            "examination",
+            "lungs",
+            "heart sounds",
+            "tension",
+            "pouls",
+            "examen",
+            "auscultation",
+            "poumons"
+          ]
+        },
+        {
+          "id": "ASSESSMENT",
+          "priority": 5,
+          "name": {
+            "en": "Assessment",
+            "fr": "Conclusion"
+          },
+          "keywords": [
+            "diagnosis",
+            "likely",
+            "consistent with",
+            "assessment",
+            "diagnostic",
+            "probable",
+            "evoque",
+            "en faveur"
+          ]
+        },
+        {
+          "id": "PLAN",
+          "priority": 1,
+          "name": {
+            "en": "Plan and follow-up",
+            "fr": "Plan et suivi"
+          },
+          "keywords": [
+            "follow up",
+            "come back",
+            "i will prescribe",
+            "prescribe",
+            "refer",
+            "we will",
+            "plan",
+            "revenir",
+            "je prescris",
+            "prescrire",
+            "controle",
+            "revoir",
+            "on va",
+            "ordonnance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dentistry",
+      "name": {
+        "en": "Dentistry",
+        "fr": "Dentisterie"
+      },
+      "items": [
+        "ALLERGY",
+        "MEDICATION",
+        "OBSERVATION",
+        "IMAGING"
+      ],
+      "sections": [
+        {
+          "id": "REASON",
+          "priority": 6,
+          "name": {
+            "en": "Reason for visit",
+            "fr": "Motif"
+          },
+          "keywords": [
+            "pain",
+            "toothache",
+            "sensitive",
+            "since",
+            "came",
+            "douleur",
+            "mal aux dents",
+            "sensible",
+            "consulte",
+            "depuis"
+          ]
+        },
+        {
+          "id": "HISTORY",
+          "priority": 2,
+          "name": {
+            "en": "History and allergies",
+            "fr": "Antécédents et allergies"
+          },
+          "keywords": [
+            "allergic",
+            "allergy",
+            "history",
+            "takes",
+            "allergique",
+            "allergie",
+            "antecedent",
+            "prend"
+          ]
+        },
+        {
+          "id": "TEETH",
+          "priority": 4,
+          "name": {
+            "en": "Teeth and gums",
+            "fr": "Dents et gencives"
+          },
+          "keywords": [
+            "tooth",
+            "teeth",
+            "molar",
+            "incisor",
+            "gum",
+            "gums",
+            "caries",
+            "cavity",
+            "plaque",
+            "dent",
+            "dents",
+            "molaire",
+            "incisive",
+            "gencive",
+            "carie",
+            "tartre"
+          ]
+        },
+        {
+          "id": "TREATMENT",
+          "priority": 3,
+          "name": {
+            "en": "Treatment done",
+            "fr": "Soins réalisés"
+          },
+          "keywords": [
+            "filling",
+            "extraction",
+            "scaling",
+            "anaesthetic",
+            "root canal",
+            "obturation",
+            "detartrage",
+            "anesthesie",
+            "devitalisation",
+            "soigne"
+          ]
+        },
+        {
+          "id": "ASSESSMENT",
+          "priority": 5,
+          "name": {
+            "en": "Assessment",
+            "fr": "Conclusion"
+          },
+          "keywords": [
+            "diagnosis",
+            "likely",
+            "assessment",
+            "diagnostic",
+            "probable",
+            "pulpite",
+            "gingivitis",
+            "gingivite"
+          ]
+        },
+        {
+          "id": "PLAN",
+          "priority": 1,
+          "name": {
+            "en": "Plan and follow-up",
+            "fr": "Plan et suivi"
+          },
+          "keywords": [
+            "follow up",
+            "come back",
+            "next visit",
+            "plan",
+            "revenir",
+            "prochaine seance",
+            "controle",
+            "revoir",
+            "on va"
+          ]
+        }
+      ]
+    }
+  ]
+}

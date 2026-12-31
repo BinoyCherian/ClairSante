@@ -19,7 +19,8 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
         private set
     var partial by mutableStateOf("")
         private set
-    var problem by mutableStateOf<String?>(null)
+    /** A message to show, with the recogniser's error code if there is one. */
+    var problem by mutableStateOf<Pair<Int, Int>?>(null)
         private set
     /** True after Stop until the last words have arrived. */
     var finishing by mutableStateOf(false)
@@ -34,7 +35,7 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
 
     fun start(languageTag: String) {
         if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
-            problem = "This phone has no on-device speech recognition. Type the sentences instead."
+            problem = R.string.no_recognition to 0
             return
         }
         release()
@@ -97,8 +98,7 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
                 release()
             } else {
                 release()
-                problem = "Speech recognition stopped (code $error). Check that the offline " +
-                    "language is installed on your phone, or type instead."
+                problem = R.string.recognition_error to error
             }
         }
 

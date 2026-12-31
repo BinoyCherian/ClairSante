@@ -62,6 +62,7 @@ These are proposed directions, not premature commitments to exact versions, mode
 - [Model evaluation, upgrades and versioning](docs/architecture/MODEL_LIFECYCLE_AND_VERSIONING.md)
 - [Initial architecture decisions](docs/architecture/ADR-001-INITIAL-ARCHITECTURE-DECISIONS.md)
 - [Consultation recording and AI tasks](docs/architecture/ADR-002-CONSULTATION-RECORDING-AND-AI-TASKS.md)
+- [Delivery plan](docs/PLAN.md)
 
 ### Security and France
 - [Security and privacy](docs/security/SECURITY_AND_PRIVACY.md)

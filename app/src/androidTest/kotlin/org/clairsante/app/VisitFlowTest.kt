@@ -28,6 +28,8 @@ class VisitFlowTest {
     }
 
     @Test fun speakFirstThenPickThePatientAndSave() {
+        tap("Settings")
+        shot("0-settings")
         tap("Patients")
         type("Search name or birth date", "Marie Demo")
         tap("Add patient")
@@ -41,6 +43,8 @@ class VisitFlowTest {
         }
         tap("Hide")
         shot("2-note")
+        tap("Finish later")
+        tap("Resume")
 
         tap("Review")
         shot("3-patient-suggested")
@@ -48,7 +52,7 @@ class VisitFlowTest {
         app.onNode(isToggleable()).performScrollTo().performClick()
         app.onNodeWithText("Confirm and save").performScrollTo().performClick()
 
-        app.onNodeWithText("amoxicilline · none", substring = true).assertExists()
+        app.onNodeWithText("amoxicilline · Not allergic", substring = true).assertExists()
         shot("4-patient-record")
         tap("Patients")
         shot("5-patient-search")

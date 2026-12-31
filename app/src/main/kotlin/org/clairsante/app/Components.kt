@@ -1,5 +1,7 @@
 package org.clairsante.app
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -68,17 +70,36 @@ fun Panel(
     }
 }
 
-fun summary(item: Item) = item.values.filter { it.isNotBlank() }.joinToString(" · ")
+/** The language the screen is shown in. */
+@Composable
+fun currentLanguage(): String = LocalConfiguration.current.locales[0].language
+
+/** Stored codes are shown in the screen's language. */
+@Composable
+fun summary(item: Item): String {
+    val values = item.values.mapIndexed { index, value ->
+        when {
+            item.kind == Kind.ALLERGY && index == 1 && value == "present" -> stringResource(R.string.allergic)
+            item.kind == Kind.ALLERGY && index == 1 && value == "none" -> stringResource(R.string.not_allergic)
+            item.kind == Kind.OBSERVATION && value == "Blood pressure" -> stringResource(R.string.blood_pressure)
+            item.kind == Kind.OBSERVATION && value == "Temperature" -> stringResource(R.string.temperature)
+            item.kind == Kind.OBSERVATION && value == "Pulse" -> stringResource(R.string.pulse)
+            else -> value
+        }
+    }
+    return values.filter { it.isNotBlank() }.joinToString(" · ")
+}
 
 /** Name, birth date and what is recorded, to check it is the right person. */
 @Composable
 fun PatientFacts(record: PatientRecord) {
     val patient = record.patient
+    val none = stringResource(R.string.none_recorded)
+    val unknown = stringResource(R.string.birth_unknown)
     Text(patient.name, style = MaterialTheme.typography.titleMedium)
-    Text(
-        listOf(patient.birthDate.ifBlank { "birth date not recorded" }, "#${patient.id}").joinToString(" · "),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    Text("Allergies: " + record.allergies.joinToString("; ", transform = ::summary).ifEmpty { "none recorded" })
-    Text("Medication: " + record.medications.joinToString("; ", transform = ::summary).ifEmpty { "none recorded" })
+    Text("${patient.birthDate.ifBlank { unknown }} · #${patient.id}", style = MaterialTheme.typography.bodySmall)
+    val allergies = record.allergies.map { summary(it) }.joinToString("; ").ifEmpty { none }
+    Text(stringResource(R.string.allergies_line, allergies))
+    val medications = record.medications.map { summary(it) }.joinToString("; ").ifEmpty { none }
+    Text(stringResource(R.string.medication_line, medications))
 }

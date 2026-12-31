@@ -1,5 +1,6 @@
 package org.clairsante.app
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -27,11 +28,11 @@ fun PatientsScreen(visit: VisitViewModel) {
     var query by rememberSaveable { mutableStateOf("") }
     var birth by rememberSaveable { mutableStateOf("") }
     var sure by remember { mutableStateOf(false) }
-    Page("Patients") {
+    Page(stringResource(R.string.tab_patients)) {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("Search name or birth date") },
+            label = { Text(stringResource(R.string.search_name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -40,22 +41,22 @@ fun PatientsScreen(visit: VisitViewModel) {
         found.take(30).forEach { record ->
             Box(Modifier.clickable { visit.view(record) }) { Panel { PatientFacts(record) } }
         }
-        if (found.size > 30) Text("${found.size - 30} more. Type a name to narrow the list.")
+        if (found.size > 30) Text(stringResource(R.string.more_patients, found.size - 30))
         if (query.isNotBlank()) {
             OutlinedTextField(
                 value = birth,
                 onValueChange = { birth = it },
-                label = { Text("Date of birth (optional)") },
+                label = { Text(stringResource(R.string.birth_optional)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(onClick = { visit.addAndView(query, birth) }) { Text("Add patient") }
+            Button(onClick = { visit.addAndView(query, birth) }) { Text(stringResource(R.string.add_patient)) }
         } else if (visit.records.isEmpty()) {
-            Text("No patients yet. Type a name to add one.")
+            Text(stringResource(R.string.no_patients))
         }
         if (visit.records.isNotEmpty()) {
             TextButton(onClick = { if (sure) visit.deleteAll() else sure = true }) {
-                Text(if (sure) "Tap again to delete everything" else "Delete all records")
+                Text(stringResource(if (sure) R.string.delete_again else R.string.delete_all))
             }
         }
     }
@@ -67,18 +68,18 @@ fun PatientScreen(visit: VisitViewModel) {
     BackHandler { visit.show(Screen.PATIENTS) }
     val record = visit.viewed ?: return
     Page(record.patient.name) {
-        TextButton(onClick = { visit.show(Screen.PATIENTS) }) { Text("All patients") }
+        TextButton(onClick = { visit.show(Screen.PATIENTS) }) { Text(stringResource(R.string.all_patients)) }
         Text(
             listOf(record.patient.birthDate, "#${record.patient.id}").filter { it.isNotBlank() }.joinToString(" · "),
         )
-        if (record.allergies.isEmpty()) Text("No allergy recorded. This does not mean there is none.")
+        if (record.allergies.isEmpty()) Text(stringResource(R.string.no_allergy))
         // Empty headings stay hidden.
         Kind.entries.forEach { kind ->
             val lines = record.visits.flatMap { saved ->
                 saved.items.filter { it.kind == kind }.map { saved.savedAt to it }
             }
             if (lines.isNotEmpty()) {
-                Panel(kind.title) {
+                Panel(stringResource(kind.title)) {
                     lines.forEach { (time, item) -> Text("${summary(item)}  (${day(time)})") }
                 }
             }
@@ -86,12 +87,12 @@ fun PatientScreen(visit: VisitViewModel) {
         record.visits.forEach { saved ->
             var open by remember(saved) { mutableStateOf(false) }
             Box(Modifier.clickable { open = !open }) {
-                Panel("Visit note, ${DateFormat.getDateTimeInstance().format(Date(saved.savedAt))}") {
+                Panel(stringResource(R.string.visit_note, DateFormat.getDateTimeInstance().format(Date(saved.savedAt)))) {
                     if (open) {
-                        Text(if (saved.recordingAgreed) "Recording agreed" else "No recording agreement noted")
+                        Text(stringResource(if (saved.recordingAgreed) R.string.agreed_noted else R.string.no_agreement))
                         saved.note.forEach { Text(it) }
                     } else {
-                        Text("Tap to read", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.tap_to_read), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
