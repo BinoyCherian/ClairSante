@@ -9,7 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 
 data class Entry(val id: Int, val text: String, val section: Section)
 
-enum class Screen { NOTE, CONFIRM, RECORDS }
+enum class Screen { PATIENTS, PATIENT, NOTE, CONFIRM }
 
 /** The visit is held in memory until the doctor confirms and saves it. */
 class VisitViewModel(app: Application) : AndroidViewModel(app) {
@@ -17,25 +17,53 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     val entries = mutableStateListOf<Entry>()
     val items = mutableStateListOf<Item>()
     var agreed by mutableStateOf(false)
-    var screen by mutableStateOf(Screen.NOTE)
+    var screen by mutableStateOf(Screen.PATIENTS)
         private set
-    var saved by mutableStateOf(false)
+    var patients by mutableStateOf(store.patients())
         private set
-    var patients by mutableStateOf(emptyList<Patient>())
+    var patient by mutableStateOf<Patient?>(null)
         private set
-    var records by mutableStateOf(emptyList<SavedVisit>())
-        private set
-    var patientId by mutableStateOf<Long?>(null)
-        private set
-    var newPatient by mutableStateOf("")
+    var history by mutableStateOf(emptyList<SavedVisit>())
         private set
     private var nextId = 0
 
     val canSave: Boolean
-        get() = (patientId != null || newPatient.isNotBlank()) && items.all { it.confirmed && it.complete }
+        get() = items.all { it.confirmed && it.complete }
+
+    fun addPatient(name: String, birthDate: String) {
+        if (name.isBlank()) return
+        val id = store.addPatient(name, birthDate)
+        patients = store.patients()
+        open(patients.first { it.id == id })
+    }
+
+    fun open(chosen: Patient) {
+        discardVisit()
+        patient = chosen
+        history = store.visits(chosen.id)
+        screen = Screen.PATIENT
+    }
+
+    fun startVisit() {
+        discardVisit()
+        screen = Screen.NOTE
+    }
+
+    fun showPatients() {
+        discardVisit()
+        patient = null
+        screen = Screen.PATIENTS
+    }
+
+    /** Leaves the visit without saving it. */
+    fun leaveVisit() {
+        discardVisit()
+        screen = Screen.PATIENT
+    }
 
     fun add(text: String) {
-        if (saved) return
+        // Late speech results must not land in another screen or patient.
+        if (screen != Screen.NOTE) return
         NoteSorter.sentences(text).forEach {
             entries.add(Entry(nextId++, it, NoteSorter.sectionFor(it)))
         }
@@ -43,31 +71,20 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun move(entry: Entry, section: Section) {
         val index = entries.indexOf(entry)
-        if (!saved && index >= 0) entries[index] = entry.copy(section = section)
+        if (index >= 0) entries[index] = entry.copy(section = section)
     }
 
     fun delete(entry: Entry) {
-        if (!saved) entries.remove(entry)
+        entries.remove(entry)
     }
 
     /** Builds the suggestions again from the current sentences, unticked. */
     fun review() {
-        if (entries.isEmpty() || saved) return
+        if (entries.isEmpty()) return
         val manual = items.filter { it.source.isEmpty() }
         items.clear()
         items.addAll(entries.flatMap { Extractor.items(it.text) } + manual)
-        patients = store.patients()
         screen = Screen.CONFIRM
-    }
-
-    fun choosePatient(id: Long) {
-        patientId = id
-        newPatient = ""
-    }
-
-    fun typePatient(name: String) {
-        newPatient = name
-        patientId = null
     }
 
     fun edit(index: Int, field: Int, value: String) {
@@ -88,34 +105,26 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun save() {
-        if (!canSave || saved) return
-        store.save(patientId, newPatient, entries.toList(), items.toList())
-        saved = true
-        screen = Screen.NOTE
-    }
-
-    fun showRecords() {
-        records = store.visits()
-        screen = Screen.RECORDS
+        val current = patient ?: return
+        if (!canSave || screen != Screen.CONFIRM) return
+        store.save(current.id, agreed, entries.toList(), items.toList())
+        open(current)
     }
 
     fun deleteAll() {
         store.deleteAll()
-        records = emptyList()
-        patientId = null
+        patients = emptyList()
+        showPatients()
     }
 
-    fun back() {
+    fun backToNote() {
         screen = Screen.NOTE
     }
 
-    fun newVisit() {
+    private fun discardVisit() {
         entries.clear()
         items.clear()
         agreed = false
-        saved = false
-        patientId = null
-        newPatient = ""
     }
 
     override fun onCleared() = store.close()

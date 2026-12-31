@@ -16,7 +16,10 @@ class RecordStoreTest {
         Item(Kind.ALLERGY, listOf("amoxicilline", "none"), "a", confirmed = true),
         Item(Kind.MEDICATION, listOf("Metformine", "500", "mg", "le soir"), "m", confirmed = true),
         Item(Kind.OBSERVATION, listOf("Pulse", "70", ""), "o", confirmed = true),
+        Item(Kind.TEST, listOf("HbA1c", "", ""), "", confirmed = true),
+        Item(Kind.IMAGING, listOf("Chest X-ray", "normal"), "", confirmed = true),
     )
+    private val tables = listOf("visit", "note_sentence", "allergy", "medication", "observation", "test", "imaging")
 
     private fun count(table: String) = store.readableDatabase.rawQuery("SELECT COUNT(*) FROM $table", null).use {
         it.moveToFirst()
@@ -24,24 +27,35 @@ class RecordStoreTest {
     }
 
     @Test fun eachItemGoesToItsOwnTable() {
-        store.save(null, "Test Patient", note, items)
+        val patient = store.addPatient("Test Patient", "")
+        store.save(patient, true, note, items)
 
-        listOf("patient", "visit", "note_sentence", "allergy", "medication", "observation")
-            .forEach { assertEquals(it, 1, count(it)) }
-        assertEquals(items, store.visits().single().items)
+        tables.forEach { assertEquals(it, 1, count(it)) }
+        assertEquals(items, store.visits(patient).single().items)
+    }
+
+    @Test fun patientsWithTheSameNameStayApart() {
+        val first = store.addPatient("Same Name", "")
+        val second = store.addPatient("Same Name", "")
+        store.save(first, false, note, items)
+
+        assertEquals(2, count("patient"))
+        assertEquals(0, store.visits(second).size)
     }
 
     @Test fun unconfirmedItemsAreNotSaved() {
+        val patient = store.addPatient("Test Patient", "")
+
         assertThrows(IllegalArgumentException::class.java) {
-            store.save(null, "Test Patient", note, listOf(items[0].copy(confirmed = false)))
+            store.save(patient, false, note, listOf(items[0].copy(confirmed = false)))
         }
-        assertEquals(0, count("patient"))
+        assertEquals(0, count("visit"))
     }
 
     @Test fun deletingRemovesEverything() {
-        store.save(null, "Test Patient", note, items)
+        store.save(store.addPatient("Test Patient", ""), false, note, items)
         store.deleteAll()
 
-        assertEquals(0, count("medication") + count("visit") + count("note_sentence"))
+        (tables + "patient").forEach { assertEquals(it, 0, count(it)) }
     }
 }

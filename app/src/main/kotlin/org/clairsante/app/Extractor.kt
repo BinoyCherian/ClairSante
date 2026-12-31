@@ -5,6 +5,8 @@ enum class Kind(val title: String, val labels: List<String>) {
     ALLERGY("Allergy", listOf("Substance", "Status (present / none)")),
     MEDICATION("Medication taken", listOf("Name", "Dose", "Unit", "How often / details")),
     OBSERVATION("Observation", listOf("Type", "Value (as said)", "Unit")),
+    TEST("Test", listOf("Test name", "Result (empty if only ordered)", "Unit and reference range")),
+    IMAGING("Imaging", listOf("Exam", "Report summary (empty if only ordered)")),
 }
 
 /** A suggestion. Nothing is saved until the doctor has ticked it. */
@@ -14,6 +16,7 @@ data class Item(val kind: Kind, val values: List<String>, val source: String, va
             Kind.ALLERGY -> values[0].isNotBlank() && values[1].trim().lowercase() in listOf("present", "none")
             Kind.MEDICATION -> values[0].isNotBlank()
             Kind.OBSERVATION -> values[0].isNotBlank() && values[1].isNotBlank()
+            Kind.TEST, Kind.IMAGING -> values[0].isNotBlank()
         }
 }
 

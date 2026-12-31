@@ -20,9 +20,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 when (visit.screen) {
+                    Screen.PATIENTS -> PatientsScreen(visit)
+                    Screen.PATIENT -> PatientScreen(visit)
                     Screen.NOTE -> VisitScreen(visit, dictation, ::hasMicrophone)
                     Screen.CONFIRM -> ConfirmScreen(visit)
-                    Screen.RECORDS -> RecordsScreen(visit)
                 }
             }
         }
