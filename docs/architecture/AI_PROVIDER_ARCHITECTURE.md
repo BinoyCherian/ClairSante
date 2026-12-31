@@ -47,7 +47,7 @@ Adapters must not bypass authorisation, audit or clinician approval.
 
 ## 4. Orchestrator
 
-The orchestrator is the coordination point for AI tasks. It resolves a capability to an approved provider/model configuration, checks health and policy, selects the exact active version, records provenance, returns consistent responses, and coordinates evaluation and upgrade workflows.
+The orchestrator is a module of the core backend and the coordination point for AI tasks. Provider adapters run in the AI service. It resolves a capability to an approved provider/model configuration, checks health and policy, selects the exact active version, records provenance, returns consistent responses, and coordinates evaluation and upgrade workflows.
 
 It should not contain vendor-specific business logic. Model-specific task instructions belong in versioned prompts/templates; runtime-specific execution belongs in adapters.
 

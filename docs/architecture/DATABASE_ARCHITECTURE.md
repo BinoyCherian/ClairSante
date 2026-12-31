@@ -35,6 +35,8 @@ A person may hold multiple professional roles or work across departments. Do not
 ### Patient identity
 Patient, PatientIdentifier (including assigning authority, type, validity and source), PatientContact, PatientAddress, PatientLink and MergeEvent.
 
+The French Identité Nationale de Santé (INS) is a PatientIdentifier with its own qualification status; only an identity verified as the INS referential requires is treated as qualified.
+
 Never merge patients automatically based only on approximate demographic matches. Matching and merging require defined rules, authorised review and an auditable process. External identifiers retain their assigning authority.
 
 ### Encounters and clinical events
@@ -71,7 +73,7 @@ A Document is the logical identity; DocumentVersion is an immutable imported or 
 Keep original imports. OCR text and AI-extracted metadata are derivatives linked to the source version. Draft and issued versions are distinct. Checksums help detect identical bytes but do not prove clinical duplication.
 
 ### Recording, transcript and AI provenance
-Recording, Transcript, TranscriptSegment, AITask, AIGeneration, EvaluationRun, ModelRelease and UpgradeProposal.
+RecordingAgreement (patient, encounter, agreed or refused, recorded by, time), Recording, Transcript, TranscriptSegment (timing, speaker label), NoteSourceLink (draft section to transcript segments), AITask, AIGeneration, EvaluationRun, ModelRelease and UpgradeProposal.
 
 Keep operational telemetry separate from the clinical record. Do not create a clinical note for every internal AI step.
 
@@ -95,7 +97,9 @@ Define lifecycle states per data category. A document may be received, quarantin
 
 Validate file type and size; scan for malware; compute checksums; encrypt at rest; use authorised short-lived access or controlled streaming; avoid permanent object-store URLs in clients; preserve ingestion source; define retention and deletion for originals and derivatives. Backups and replicas must follow the same security policy.
 
-Audio retention must be explicitly configurable and justified. Do not assume recordings need indefinite retention after reviewed outputs exist.
+Raw audio is kept only as long as needed for transcription and the professional's validation, then deleted, including from queues, temporary files and backups according to a documented rule. Using it for anything else, such as evaluation or training, is a separate matter and not covered by the agreement to record for care.
+
+AI drafts and task logs follow their own retention rule. Keep generated results, including unused ones, and the professional's decision, with restricted access and outside the clinical timeline.
 
 ## 6. Clutter-free data architecture
 

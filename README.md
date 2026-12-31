@@ -28,7 +28,7 @@ ClairSanté aims to provide one coherent, structured and searchable patient-care
 
 ## Initial workflow
 
-1. A professional deliberately starts an audio recording.
+1. After the patient has been informed and has agreed, a professional deliberately starts an audio recording.
 2. The recording is safely closed and associated with a patient and encounter.
 3. A speech model creates a transcript.
 4. The professional reviews and corrects the transcript.
@@ -62,6 +62,7 @@ These are proposed directions, not premature commitments to exact versions, mode
 - [AI provider architecture](docs/architecture/AI_PROVIDER_ARCHITECTURE.md)
 - [Model evaluation, upgrades and versioning](docs/architecture/MODEL_LIFECYCLE_AND_VERSIONING.md)
 - [Initial architecture decisions](docs/architecture/ADR-001-INITIAL-ARCHITECTURE-DECISIONS.md)
+- [Consultation recording and AI tasks](docs/architecture/ADR-002-CONSULTATION-RECORDING-AND-AI-TASKS.md)
 
 ### Security and France
 - [Security and privacy](docs/security/SECURITY_AND_PRIVACY.md)

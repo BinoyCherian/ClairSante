@@ -59,6 +59,7 @@ Responsibilities:
 - Coordination with AI services through versioned contracts.
 - Hospital integration adapters.
 - Administration APIs for provider configuration and model-upgrade approval.
+- AI orchestration: task state, model registry, upgrade proposals, approval and activation. The AI service cannot change which configuration is active.
 
 Preferred direction: Java with Spring Boot and REST APIs described using OpenAPI. Begin as a modular monolith with clear module boundaries; extract services only when a real scaling or deployment need justifies it.
 
@@ -69,8 +70,8 @@ Responsibilities:
 - Controlled language-model tasks, including note drafting.
 - Structured extraction, classification and summarisation when enabled.
 - Model/provider health checks and capability reporting.
-- Benchmark execution and regression evaluation.
-- Upgrade proposal generation and controlled deployment coordination.
+- Benchmark execution and regression evaluation, returning reports to the backend.
+- Loading the exact model and configuration the backend specifies.
 
 Preferred direction: Python, independently deployable and communicating through documented APIs. Local AI processing is the default for the initial deployment. Remote providers must never be enabled implicitly.
 
@@ -111,18 +112,24 @@ FHIR is an interoperability representation, not the internal database schema. DI
 
 ## 4. Patient and encounter-centred workflow
 
-1. The professional authenticates and selects/confirms the correct patient.
-2. The professional opens or joins the appropriate encounter.
-3. The workspace presents relevant patient context and the next task without overwhelming the user.
-4. The professional captures information by voice, keyboard, structured entry or approved import.
-5. AI may transcribe, classify or draft using only authorised source material.
-6. The professional reviews and corrects the output.
-7. Structured information and related documents are created only through explicit, validated workflows.
-8. The professional approves/signs where authorised.
-9. The system retains source links, versions, authorship, timestamps and provenance.
+1. The professional authenticates, selects and confirms the patient, and opens or joins the encounter.
+2. Before any recording, the professional informs the patient and records their agreement or refusal. Without a recorded agreement the client does not start the microphone; dictation by the professional without the patient, typing and structured entry remain available. How other people present agree is an open decision.
+3. The professional starts recording. The client writes encrypted audio locally, so that interruption or loss of network does not lose it.
+4. The client uploads the audio to the backend with an idempotency key. The local copy is deleted once the backend has verified the checksum.
+5. The backend creates a transcription task. The AI service returns a transcript with timed segments and, where supported, speaker labels.
+6. **Gate:** the professional reviews and corrects the transcript, including who said what. No note is drafted from an unreviewed transcript.
+7. The backend creates a drafting task from the reviewed transcript version. Each draft section links to its source segments.
+8. **Gate:** a professional who took part in the encounter reviews, edits and approves the draft. Approval applies to that exact version.
+9. Raw audio is deleted once no longer needed for transcription and this validation, under a configured rule that also covers abandoned drafts.
 10. Approved records may be exported or synchronised through configured integrations.
 
+The machine transcript is not overwritten: corrections create a new version. AI may only use authorised source material.
+
 Medication requests, administrations, laboratory results, imaging studies and patient-facing documents are separate clinical concepts linked to patient and encounter context. A prescription document is linked to its structured medication request; a test result is linked to its order; an imaging report is linked to its study. Do not collapse distinct events into a generic note.
+
+### 4.1 AI task execution
+
+Transcription and drafting are asynchronous. The backend owns the task record and its states: `queued`, `running`, `succeeded`, `failed`, `cancelled`. It passes the AI service only the input needed for that task, applies timeouts and bounded retries, and accepts a result once per task. The AI service holds no authoritative state and does not access the application database. A restart of either service must not lose a task. A database-backed queue is sufficient at first; a message broker is not needed initially.
 
 ## 5. Clutter-free interaction architecture
 
@@ -208,4 +215,4 @@ These are target profiles, not a claim that the current project is ready for cli
 
 ## 11. Open decisions
 
-Resolve with implementation evidence and hospital partners: French patient identity strategy; exact FHIR/HL7 profiles and terminology; medication/prescribing scope; PACS/VNA and DICOMweb capabilities; object storage and key management; audio/document retention; offline conflict rules; authentication/identity federation; deployment packaging; and HDS applicability for each deployment.
+Resolve with implementation evidence and hospital partners: how to qualify the INS through the INSi teleservice and handle unqualified identities; speaker separation for consultation audio; how the Android device discovers, pairs with and trusts a local backend (TLS certificates); agreement from accompanying persons, minors and patients unable to agree; whether reviewed transcripts belong to the patient file; exact FHIR/HL7 profiles and terminology; medication/prescribing scope; PACS/VNA and DICOMweb capabilities; object storage and key management; audio/document retention; offline conflict rules; authentication/identity federation; deployment packaging; and HDS applicability for each deployment.
