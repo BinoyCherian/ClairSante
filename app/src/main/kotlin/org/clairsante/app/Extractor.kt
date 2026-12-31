@@ -35,6 +35,8 @@ object Extractor {
     private val negation = words("pas|ne|jamais|aucun|aucune|arrêt|arrêté|arrête|stop|stopped|no|not|never|don't|doesn't")
     private val intent = words("prescris|prescrire|prescribe|will|vais|allons|should|devrait")
 
+    private val allergyWord = words("allergique|allergie|allergic|allergy")
+
     private const val SUBSTANCE = "([\\p{L}-]{3,})\\s*[.!]?$"
     private val noKnownAllergy = regex("^(?:pas d'allergies? connues?|aucune allergie connue|no known allerg(?:y|ies))\\s*[.!]?$")
     private val noAllergy = regex(
@@ -60,7 +62,7 @@ object Extractor {
 
         if (noKnownAllergy.matches(text)) return listOf(item(Kind.ALLERGY, "any known", "none"))
         noAllergy.find(text)?.let { return listOf(item(Kind.ALLERGY, it.groupValues[1], "none")) }
-        if (words("allergique|allergie|allergic|allergy").containsMatchIn(text)) {
+        if (allergyWord.containsMatchIn(text)) {
             val match = allergy.find(text)
             return if (match == null || negation.containsMatchIn(text)) emptyList()
             else listOf(item(Kind.ALLERGY, match.groupValues[1], "present"))

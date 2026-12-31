@@ -35,9 +35,12 @@ fun PatientsScreen(visit: VisitViewModel) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        visit.search(query).forEach { record ->
+        val found = visit.search(query)
+        // Drawing hundreds of cards at once would make the screen slow.
+        found.take(30).forEach { record ->
             Box(Modifier.clickable { visit.view(record) }) { Panel { PatientFacts(record) } }
         }
+        if (found.size > 30) Text("${found.size - 30} more. Type a name to narrow the list.")
         if (query.isNotBlank()) {
             OutlinedTextField(
                 value = birth,

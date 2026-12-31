@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -19,6 +21,13 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
         private set
     var problem by mutableStateOf<String?>(null)
         private set
+    /** True after Stop until the last words have arrived. */
+    var finishing by mutableStateOf(false)
+        private set
+
+    private val handler = Handler(Looper.getMainLooper())
+    // In case the phone's recogniser never answers.
+    private val giveUp = Runnable { release() }
 
     private var recognizer: SpeechRecognizer? = null
     private var language = "en-US"
@@ -41,11 +50,15 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
     /** Stops the microphone; the last words still arrive in onResults. */
     fun stop() {
         listening = false
+        finishing = true
+        handler.postDelayed(giveUp, 3_000)
         recognizer?.stopListening()
     }
 
     fun release() {
         listening = false
+        finishing = false
+        handler.removeCallbacks(giveUp)
         partial = ""
         recognizer?.destroy()
         recognizer = null
@@ -68,7 +81,7 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
             partial = ""
             if (text.isNotBlank()) onText(text)
             // The recogniser stops at each pause, so start it again while recording.
-            if (listening) listen()
+            if (listening) listen() else release()
         }
 
         override fun onPartialResults(partialResults: Bundle?) {
@@ -80,7 +93,9 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
                 error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
             if (silence && listening) {
                 listen()
-            } else if (!silence) {
+            } else if (silence) {
+                release()
+            } else {
                 release()
                 problem = "Speech recognition stopped (code $error). Check that the offline " +
                     "language is installed on your phone, or type instead."

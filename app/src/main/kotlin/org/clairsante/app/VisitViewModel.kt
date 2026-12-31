@@ -1,6 +1,7 @@
 package org.clairsante.app
 
 import android.app.Application
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,8 @@ data class Entry(val id: Int, val text: String, val section: Section)
 enum class Screen { RECORD, REVIEW, PATIENTS, PATIENT }
 
 data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
+    /** Prepared once, so that typing in a search box stays quick. */
+    val searchKey = NoteSorter.normalise("${patient.name} ${patient.birthDate}")
     private fun items(kind: Kind) = visits.flatMap { it.items }.filter { it.kind == kind }
     val allergies get() = items(Kind.ALLERGY)
     val medications get() = items(Kind.MEDICATION)
@@ -34,22 +37,26 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     var viewed by mutableStateOf<PatientRecord?>(null)
         private set
     private var nextId = 0
+    private val extracted = mutableSetOf<String>()
 
-    val heard: List<PatientRecord>
-        get() {
-            val ids = patientsHeard(records.map { it.patient }, entries.map { it.text }).map { it.id }
-            return ids.mapNotNull { id -> records.find { it.patient.id == id } }
-        }
+    /** Recalculated only when the note or the patients change. */
+    val heard: List<PatientRecord> by derivedStateOf {
+        val byId = records.associateBy { it.patient.id }
+        patientsHeard(records.map { it.patient }, entries.map { it.text }).mapNotNull { byId[it.id] }
+    }
 
     val canSave: Boolean
         get() = selected != null && entries.isNotEmpty() && items.all { it.confirmed && it.complete }
 
     fun search(query: String): List<PatientRecord> =
         NoteSorter.normalise(query).let { wanted ->
-            records.filter { wanted in NoteSorter.normalise("${it.patient.name} ${it.patient.birthDate}") }
+            records.filter { wanted in it.searchKey }
         }
 
-    private fun load() = store.patients().map { PatientRecord(it, store.visits(it.id)) }
+    private fun load(): List<PatientRecord> {
+        val visits = store.visitsByPatient()
+        return store.patients().map { PatientRecord(it, visits[it.id].orEmpty()) }
+    }
 
     private fun create(name: String, birthDate: String): PatientRecord {
         val id = store.addPatient(name, birthDate)
@@ -95,12 +102,14 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         entries.remove(entry)
     }
 
-    /** Builds the suggestions again from the current sentences, unticked. */
+    /** Adds suggestions for new sentences; checks and corrections already made are kept. */
     fun review() {
         if (entries.isEmpty()) return
-        val manual = items.filter { it.source.isEmpty() }
-        items.clear()
-        items.addAll(entries.flatMap { Extractor.items(it.text) } + manual)
+        val sentences = entries.map { it.text }.toSet()
+        items.removeAll { it.source.isNotEmpty() && it.source !in sentences }
+        sentences.filterNot { it in extracted }.forEach { items.addAll(Extractor.items(it)) }
+        extracted.retainAll(sentences)
+        extracted.addAll(sentences)
         screen = Screen.REVIEW
     }
 
@@ -133,6 +142,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun discard() {
         entries.clear()
         items.clear()
+        extracted.clear()
         agreed = false
         selected = null
     }

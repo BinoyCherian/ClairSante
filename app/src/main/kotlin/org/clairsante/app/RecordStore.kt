@@ -74,18 +74,22 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
     }
 
     /** Newest first, for one patient only. */
-    fun visits(patientId: Long): List<SavedVisit> = rows(
-        "SELECT id, saved_at, recording_agreed FROM visit WHERE patient_id = $patientId ORDER BY id DESC",
-    ) { row ->
-        val id = row.getLong(0)
-        val note = rows("SELECT text FROM note_sentence WHERE visit_id = $id ORDER BY id") { it.getString(0) }
+    fun visits(patientId: Long): List<SavedVisit> = visitsByPatient()[patientId].orEmpty()
+
+    /** Reads everything with one query per table, however many visits there are. */
+    fun visitsByPatient(): Map<Long, List<SavedVisit>> {
+        val notes = rows("SELECT visit_id, text FROM note_sentence ORDER BY id") { it.getLong(0) to it.getString(1) }
+            .groupBy({ it.first }, { it.second })
         val items = Kind.entries.flatMap { kind ->
             val columns = columns(kind)
-            rows("SELECT ${columns.joinToString()}, source FROM ${table(kind)} WHERE visit_id = $id ORDER BY id") { c ->
-                Item(kind, columns.indices.map { c.getString(it) }, c.getString(columns.size), confirmed = true)
+            rows("SELECT visit_id, source, ${columns.joinToString()} FROM ${table(kind)} ORDER BY id") { c ->
+                c.getLong(0) to Item(kind, columns.indices.map { c.getString(it + 2) }, c.getString(1), confirmed = true)
             }
-        }
-        SavedVisit(row.getLong(1), row.getInt(2) == 1, note, items)
+        }.groupBy({ it.first }, { it.second })
+        return rows("SELECT id, patient_id, saved_at, recording_agreed FROM visit ORDER BY id DESC") { row ->
+            val id = row.getLong(0)
+            row.getLong(1) to SavedVisit(row.getLong(2), row.getInt(3) == 1, notes[id].orEmpty(), items[id].orEmpty())
+        }.groupBy({ it.first }, { it.second })
     }
 
     fun deleteAll() {
