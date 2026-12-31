@@ -1,29 +1,56 @@
 package org.clairsante.app
 
+import android.graphics.Bitmap
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 
 class VisitFlowTest {
     @get:Rule val app = createAndroidComposeRule<MainActivity>()
 
     private fun tap(text: String) = app.onNodeWithText(text).performClick()
 
-    @Test fun addPatientCheckAVisitAndSeeItInTheHistory() {
-        app.onNodeWithText("Search or new patient name").performTextInput("Flow Test")
+    private fun type(label: String, value: String) = app.onNodeWithText(label).performTextInput(value)
+
+    /** Kept with the build so the screens can be looked at. */
+    private fun shot(name: String) {
+        app.waitForIdle()
+        val folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
+        val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
+        File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun speakFirstThenPickThePatientAndSave() {
+        tap("Patients")
+        type("Search name or birth date", "Marie Demo")
         tap("Add patient")
-        tap("New visit")
-        app.onNodeWithText("Or type a sentence").performTextInput("Pas d'allergie à l'amoxicilline.")
-        tap("Add")
-        tap("Check and save")
+
+        tap("Visit")
+        shot("1-new-visit")
+        tap("Type")
+        listOf("Marie Demo has had a cough since Monday.", "Pas d'allergie à l'amoxicilline.").forEach {
+            type("Type a sentence", it)
+            tap("Add")
+        }
+        tap("Hide")
+        shot("2-note")
+
+        tap("Review")
+        shot("3-patient-suggested")
+        app.onNodeWithText("This is the patient").performScrollTo().performClick()
         app.onNode(isToggleable()).performScrollTo().performClick()
         app.onNodeWithText("Confirm and save").performScrollTo().performClick()
 
         app.onNodeWithText("amoxicilline · none", substring = true).assertExists()
+        shot("4-patient-record")
+        tap("Patients")
+        shot("5-patient-search")
     }
 }

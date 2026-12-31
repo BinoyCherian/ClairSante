@@ -55,3 +55,10 @@ jobs:
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: gradle --no-daemon connectedDebugAndroidTest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: ClairSante-screenshots
+          path: app/build/outputs/connected_android_test_additional_output/**/*.png
+          if-no-files-found: warn
+          retention-days: 14

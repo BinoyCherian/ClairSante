@@ -28,11 +28,13 @@ Do not create a permanent top-level menu item for every clinical data type. Medi
 
 ### First workflow, screen by screen
 
-1. **Today:** encounters, plus notes being processed, failed or waiting for approval.
-2. **Encounter:** confirmed patient identity and one main action, Record. The recording agreement is asked here.
-3. **Recording:** visible indicator, timer, pause and stop. The professional can leave while processing runs.
-4. **Review:** the draft note. Tapping a sentence shows its source and plays the audio while it is retained; the full transcript is one tap away. Uncertain passages are marked. One button: Approve.
-5. **Done:** the approved note in the encounter, and a return to Today.
+1. **Visit (home):** one record button. No patient needs to be chosen first.
+2. **Recording:** the agreement is asked, then the note fills as the professional speaks.
+3. **Review:** pick the patient from suggestions or search, showing birth date, allergies and medication to cross-check; confirm each item.
+4. **Save:** opens the patient record.
+5. **Patients:** a separate module to search, read and add patients.
+
+A list of visits waiting for review comes with unfinished-visit storage.
 
 ## 4. Patient overview
 

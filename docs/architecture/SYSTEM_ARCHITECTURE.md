@@ -93,7 +93,7 @@ FHIR is an interoperability representation, not the internal database schema. DI
 
 ## 4. Patient and encounter-centred workflow
 
-1. The professional authenticates, selects and confirms the patient, and opens or joins the encounter.
+1. The professional authenticates. A visit may be captured before it is linked to a patient; the professional must select and confirm the patient before anything is saved. The system may suggest patients but never selects one.
 2. Before any recording, the professional informs the patient and records their agreement or refusal. Without a recorded agreement the client does not start the microphone; dictation by the professional without the patient, typing and structured entry remain available. How other people present agree is an open decision.
 3. The professional starts recording. The client writes encrypted audio locally, so that interruption or loss of network does not lose it.
 4. The client uploads the audio to the backend with an idempotency key. The local copy is deleted once the backend has verified the checksum.
