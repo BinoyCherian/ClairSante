@@ -53,6 +53,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          profile: pixel_5
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           # One line, because each line runs in its own shell. On failure, print the report, which names the test.
           script: gradle --no-daemon connectedDebugAndroidTest || { find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} +; exit 1; }
@@ -63,3 +64,9 @@ jobs:
           path: app/build/outputs/connected_android_test_additional_output/**/*.png
           if-no-files-found: warn
           retention-days: 14
+      # Small copies in the log, for looking at the screens without downloading them.
+      - if: always()
+        run: |
+          find app/build/outputs/connected_android_test_additional_output -name '*.png' | sort | while read -r f; do
+            echo "SCREEN $(basename "$f" .png) $(convert "$f" -resize 360x -quality 70 jpg:- | base64 -w0)"
+          done

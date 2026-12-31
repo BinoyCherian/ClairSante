@@ -31,6 +31,7 @@ class VisitFlowTest {
     }
 
     @Test fun speakFirstThenPickThePatientAndSave() {
+        shot("0-today")
         tap("Settings")
         shot("0-settings")
         tap("Patients")
@@ -55,10 +56,12 @@ class VisitFlowTest {
         shot("3-patient-suggested")
         app.onNodeWithText("This is the patient").performScrollTo().performClick()
         app.onNode(isToggleable()).performScrollTo().performClick()
-        app.onNodeWithText("Confirm and save").performScrollTo().performClick()
+        tap("Confirm and save")
 
         app.onNodeWithText("amoxicilline · Not allergic", substring = true).assertExists()
         shot("4-patient-record")
+        tap("Today")
+        shot("6-today-saved")
         tap("Patients")
         shot("5-patient-search")
     }

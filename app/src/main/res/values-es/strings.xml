@@ -99,4 +99,25 @@
     <string name="blood_pressure">Tensión arterial</string>
     <string name="temperature">Temperatura</string>
     <string name="pulse">Pulso</string>
+    <string name="tab_today">Hoy</string>
+    <string name="saved_today">Guardadas hoy</string>
+    <string name="nothing_today">Aún no hay visitas guardadas hoy.</string>
+    <string name="items_title">Datos para comprobar</string>
+    <string name="checked_count">%1$d de %2$d comprobados</string>
+    <string name="note_title">Nota</string>
+    <string name="share_pdf">Compartir PDF</string>
+    <string name="report_title">Informe de la visita</string>
+    <string name="report_demo">Demostración con datos ficticios. No es un documento clínico.</string>
+    <string name="security">Seguridad</string>
+    <string name="app_lock">Bloquear la app</string>
+    <string name="app_lock_hint">Pide su huella o el bloqueo de pantalla.</string>
+    <string name="no_screen_lock">Primero active un bloqueo de pantalla en el teléfono.</string>
+    <string name="unlock">Desbloquear</string>
+    <string name="locked_title">ClairSanté está bloqueada</string>
+    <string name="edit_department">Editar apartados y palabras clave</string>
+    <string name="heading_name">Nombre del apartado</string>
+    <string name="key_words">Palabras clave, separadas por comas</string>
+    <string name="add_heading">Añadir apartado</string>
+    <string name="reset_default">Restaurar el original</string>
+    <string name="step_patient">Paciente</string>
 </resources>

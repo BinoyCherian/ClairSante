@@ -3,14 +3,15 @@ package org.clairsante.app
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
-import android.database.sqlite.SQLiteDatabase
-import android.database.sqlite.SQLiteOpenHelper
+import net.zetetic.database.sqlcipher.SQLiteDatabase
+import net.zetetic.database.sqlcipher.SQLiteOpenHelper
 
 data class Patient(val id: Long, val name: String, val birthDate: String)
-data class SavedVisit(val savedAt: Long, val recordingAgreed: Boolean, val note: List<String>, val items: List<Item>)
+data class SavedVisit(val savedAt: Long, val recordingAgreed: Boolean, val note: List<Entry>, val items: List<Item>)
 
-/** Demo database on the phone. It is not encrypted: made-up data only. */
-class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpenHelper(context, name, null, 3) {
+/** Demo database on the phone, encrypted. Still made-up data only: there is no backup or access log. */
+class RecordStore(context: Context, name: String? = NAME) :
+    SQLiteOpenHelper(context, name, password(context), null, 3, 0, null, null, false) {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -54,7 +55,7 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
     }
 
     fun deleteDraft(id: Long) {
-        writableDatabase.delete("draft", "id = $id", null)
+        writableDatabase.delete("draft", "id = $id", emptyArray<String>())
     }
 
     private fun createResultTables(db: SQLiteDatabase) {
@@ -87,7 +88,7 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
                 db.add(table(item.kind), "visit_id" to visit, "source" to item.source, *values.toTypedArray())
             }
             // The unfinished copy goes in the same transaction.
-            draftId?.let { db.delete("draft", "id = $it", null) }
+            draftId?.let { db.delete("draft", "id = $it", emptyArray<String>()) }
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -103,7 +104,9 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
 
     /** Reads everything with one query per table, however many visits there are. */
     fun visitsByPatient(): Map<Long, List<SavedVisit>> {
-        val notes = rows("SELECT visit_id, text FROM note_sentence ORDER BY id") { it.getLong(0) to it.getString(1) }
+        val notes = rows("SELECT visit_id, id, text, section FROM note_sentence ORDER BY id") {
+            it.getLong(0) to Entry(it.getInt(1), it.getString(2), it.getString(3))
+        }
             .groupBy({ it.first }, { it.second })
         val items = Kind.entries.flatMap { kind ->
             val columns = columns(kind)
@@ -118,8 +121,8 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
     }
 
     fun deleteAll() {
-        writableDatabase.delete("patient", null, null)
-        writableDatabase.delete("draft", null, null)
+        writableDatabase.delete("patient", null, emptyArray<String>())
+        writableDatabase.delete("draft", null, emptyArray<String>())
     }
 
     private fun table(kind: Kind) = kind.name.lowercase()
@@ -139,12 +142,21 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
     }
 
     private fun <T> rows(sql: String, read: (Cursor) -> T): List<T> =
-        readableDatabase.rawQuery(sql, null).use { cursor ->
+        readableDatabase.rawQuery(sql, emptyArray<String>()).use { cursor ->
             buildList { while (cursor.moveToNext()) add(read(cursor)) }
         }
 
-    private companion object {
-        const val ID = "id INTEGER PRIMARY KEY AUTOINCREMENT"
-        const val VISIT = "visit_id INTEGER NOT NULL REFERENCES visit(id) ON DELETE CASCADE"
+    companion object {
+        const val NAME = "clairsante-secure.db"
+
+        private fun password(context: Context): String {
+            System.loadLibrary("sqlcipher")
+            // The unencrypted demo database of earlier versions.
+            context.deleteDatabase("clairsante.db")
+            return DatabaseKey.get(context)
+        }
+
+        private const val ID = "id INTEGER PRIMARY KEY AUTOINCREMENT"
+        private const val VISIT = "visit_id INTEGER NOT NULL REFERENCES visit(id) ON DELETE CASCADE"
     }
 }

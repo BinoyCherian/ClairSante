@@ -99,4 +99,25 @@
     <string name="blood_pressure">Артеріальний тиск</string>
     <string name="temperature">Температура</string>
     <string name="pulse">Пульс</string>
+    <string name="tab_today">Сьогодні</string>
+    <string name="saved_today">Збережені сьогодні</string>
+    <string name="nothing_today">Сьогодні ще немає збережених прийомів.</string>
+    <string name="items_title">Записи для перевірки</string>
+    <string name="checked_count">Перевірено %1$d з %2$d</string>
+    <string name="note_title">Нотатка</string>
+    <string name="share_pdf">Поділитися PDF</string>
+    <string name="report_title">Звіт про прийом</string>
+    <string name="report_demo">Демонстрація з вигаданими даними. Це не медичний документ.</string>
+    <string name="security">Безпека</string>
+    <string name="app_lock">Блокувати застосунок</string>
+    <string name="app_lock_hint">Запитує відбиток пальця або блокування екрана.</string>
+    <string name="no_screen_lock">Спочатку налаштуйте блокування екрана телефону.</string>
+    <string name="unlock">Розблокувати</string>
+    <string name="locked_title">ClairSanté заблоковано</string>
+    <string name="edit_department">Редагувати розділи та ключові слова</string>
+    <string name="heading_name">Назва розділу</string>
+    <string name="key_words">Ключові слова через кому</string>
+    <string name="add_heading">Додати розділ</string>
+    <string name="reset_default">Відновити початкове</string>
+    <string name="step_patient">Пацієнт</string>
 </resources>

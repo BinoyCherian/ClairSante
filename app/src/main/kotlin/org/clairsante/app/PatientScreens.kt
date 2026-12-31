@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -67,6 +69,8 @@ fun PatientsScreen(visit: VisitViewModel) {
 fun PatientScreen(visit: VisitViewModel) {
     BackHandler { visit.show(Screen.PATIENTS) }
     val record = visit.viewed ?: return
+    val context = LocalContext.current
+    val language = currentLanguage()
     Page(record.patient.name) {
         TextButton(onClick = { visit.show(Screen.PATIENTS) }) { Text(stringResource(R.string.all_patients)) }
         Text(
@@ -90,7 +94,12 @@ fun PatientScreen(visit: VisitViewModel) {
                 Panel(stringResource(R.string.visit_note, DateFormat.getDateTimeInstance().format(Date(saved.savedAt)))) {
                     if (open) {
                         Text(stringResource(if (saved.recordingAgreed) R.string.agreed_noted else R.string.no_agreement))
-                        saved.note.forEach { Text(it) }
+                        saved.note.forEach { Text(it.text) }
+                        OutlinedButton(
+                            onClick = {
+                                Report.share(context, Report.blocks(context, record, saved, visit.profiles, language))
+                            },
+                        ) { Text(stringResource(R.string.share_pdf)) }
                     } else {
                         Text(stringResource(R.string.tap_to_read), style = MaterialTheme.typography.bodySmall)
                     }

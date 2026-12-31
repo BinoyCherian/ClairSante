@@ -21,7 +21,7 @@ class RecordStoreTest {
     )
     private val tables = listOf("visit", "note_sentence", "allergy", "medication", "observation", "test", "imaging")
 
-    private fun count(table: String) = store.readableDatabase.rawQuery("SELECT COUNT(*) FROM $table", null).use {
+    private fun count(table: String) = store.readableDatabase.rawQuery("SELECT COUNT(*) FROM $table", emptyArray<String>()).use {
         it.moveToFirst()
         it.getInt(0)
     }
@@ -61,6 +61,25 @@ class RecordStoreTest {
         store.save(patient, true, note, items, id)
 
         assertEquals(0, store.drafts().size)
+    }
+
+    @Test fun theFileOnThePhoneIsEncrypted() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.deleteDatabase("encryption-test.db")
+        RecordStore(context, "encryption-test.db").use { it.addPatient("Secret Name", "") }
+        val bytes = context.getDatabasePath("encryption-test.db").readBytes()
+
+        assertEquals(false, String(bytes, Charsets.ISO_8859_1).startsWith("SQLite format 3"))
+        assertEquals(false, String(bytes, Charsets.ISO_8859_1).contains("Secret Name"))
+        RecordStore(context, "encryption-test.db").use { assertEquals("Secret Name", it.patients().single().name) }
+    }
+
+    @Test fun aReportIsAPdfFile() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = java.io.File(context.cacheDir, "test.pdf")
+        Report.write(file, List(200) { Block("Line $it of a long report") })
+
+        assertEquals("%PDF", String(file.readBytes().copyOf(4)))
     }
 
     @Test fun deletingRemovesEverything() {

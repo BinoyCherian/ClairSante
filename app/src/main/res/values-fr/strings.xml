@@ -99,4 +99,25 @@
     <string name="blood_pressure">Tension artérielle</string>
     <string name="temperature">Température</string>
     <string name="pulse">Pouls</string>
+    <string name="tab_today">Aujourd\'hui</string>
+    <string name="saved_today">Enregistrées aujourd\'hui</string>
+    <string name="nothing_today">Aucune visite enregistrée aujourd\'hui.</string>
+    <string name="items_title">Éléments à vérifier</string>
+    <string name="checked_count">%1$d sur %2$d vérifiés</string>
+    <string name="note_title">Note</string>
+    <string name="share_pdf">Partager en PDF</string>
+    <string name="report_title">Compte rendu de visite</string>
+    <string name="report_demo">Démonstration avec des données fictives. Ce n\'est pas un dossier médical.</string>
+    <string name="security">Sécurité</string>
+    <string name="app_lock">Verrouiller l\'application</string>
+    <string name="app_lock_hint">Demande votre empreinte ou le code du téléphone.</string>
+    <string name="no_screen_lock">Activez d\'abord un verrouillage d\'écran sur le téléphone.</string>
+    <string name="unlock">Déverrouiller</string>
+    <string name="locked_title">ClairSanté est verrouillée</string>
+    <string name="edit_department">Modifier les rubriques et mots-clés</string>
+    <string name="heading_name">Nom de la rubrique</string>
+    <string name="key_words">Mots-clés, séparés par des virgules</string>
+    <string name="add_heading">Ajouter une rubrique</string>
+    <string name="reset_default">Rétablir l\'original</string>
+    <string name="step_patient">Patient</string>
 </resources>

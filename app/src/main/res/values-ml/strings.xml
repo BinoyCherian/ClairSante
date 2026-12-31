@@ -99,4 +99,25 @@
     <string name="blood_pressure">രക്തസമ്മർദ്ദം</string>
     <string name="temperature">താപനില</string>
     <string name="pulse">നാഡിമിടിപ്പ്</string>
+    <string name="tab_today">ഇന്ന്</string>
+    <string name="saved_today">ഇന്ന് സേവ് ചെയ്തവ</string>
+    <string name="nothing_today">ഇന്ന് ഇതുവരെ പരിശോധനകളൊന്നും സേവ് ചെയ്തിട്ടില്ല.</string>
+    <string name="items_title">പരിശോധിക്കേണ്ടവ</string>
+    <string name="checked_count">%2$d ൽ %1$d പരിശോധിച്ചു</string>
+    <string name="note_title">കുറിപ്പ്</string>
+    <string name="share_pdf">PDF പങ്കിടുക</string>
+    <string name="report_title">പരിശോധനാ റിപ്പോർട്ട്</string>
+    <string name="report_demo">സാങ്കൽപ്പിക വിവരങ്ങളുള്ള ഡെമോ. ഇത് ചികിത്സാ രേഖയല്ല.</string>
+    <string name="security">സുരക്ഷ</string>
+    <string name="app_lock">ആപ്പ് ലോക്ക് ചെയ്യുക</string>
+    <string name="app_lock_hint">വിരലടയാളമോ സ്ക്രീൻ ലോക്കോ ചോദിക്കും.</string>
+    <string name="no_screen_lock">ആദ്യം ഫോണിൽ സ്ക്രീൻ ലോക്ക് സജ്ജമാക്കൂ.</string>
+    <string name="unlock">അൺലോക്ക് ചെയ്യുക</string>
+    <string name="locked_title">ClairSanté ലോക്ക് ചെയ്തിരിക്കുന്നു</string>
+    <string name="edit_department">തലക്കെട്ടുകളും സൂചകപദങ്ങളും തിരുത്തുക</string>
+    <string name="heading_name">തലക്കെട്ടിന്റെ പേര്</string>
+    <string name="key_words">സൂചകപദങ്ങൾ (കോമ ഇട്ട് വേർതിരിക്കുക)</string>
+    <string name="add_heading">തലക്കെട്ട് ചേർക്കുക</string>
+    <string name="reset_default">പഴയ രൂപത്തിലാക്കുക</string>
+    <string name="step_patient">രോഗി</string>
 </resources>

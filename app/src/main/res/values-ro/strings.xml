@@ -99,4 +99,25 @@
     <string name="blood_pressure">Tensiune arterială</string>
     <string name="temperature">Temperatură</string>
     <string name="pulse">Puls</string>
+    <string name="tab_today">Astăzi</string>
+    <string name="saved_today">Salvate astăzi</string>
+    <string name="nothing_today">Nicio consultație salvată astăzi.</string>
+    <string name="items_title">Elemente de verificat</string>
+    <string name="checked_count">%1$d din %2$d verificate</string>
+    <string name="note_title">Notă</string>
+    <string name="share_pdf">Partajează PDF</string>
+    <string name="report_title">Raportul consultației</string>
+    <string name="report_demo">Demonstrație cu date inventate. Nu este un document medical.</string>
+    <string name="security">Securitate</string>
+    <string name="app_lock">Blochează aplicația</string>
+    <string name="app_lock_hint">Cere amprenta sau blocarea ecranului.</string>
+    <string name="no_screen_lock">Setați mai întâi blocarea ecranului pe telefon.</string>
+    <string name="unlock">Deblochează</string>
+    <string name="locked_title">ClairSanté este blocată</string>
+    <string name="edit_department">Editează rubricile și cuvintele cheie</string>
+    <string name="heading_name">Numele rubricii</string>
+    <string name="key_words">Cuvinte cheie, separate prin virgule</string>
+    <string name="add_heading">Adaugă rubrică</string>
+    <string name="reset_default">Revino la original</string>
+    <string name="step_patient">Pacient</string>
 </resources>

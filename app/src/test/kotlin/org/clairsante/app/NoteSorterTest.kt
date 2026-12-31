@@ -54,6 +54,15 @@ class NoteSorterTest {
         assertEquals(listOf("बुखार है।", "खांसी है।"), NoteSorter.sentences("बुखार है। खांसी है।"))
     }
 
+    @Test fun anEditedDepartmentIsKept() {
+        val section = Section("CUSTOM_1", mapOf("en" to "Diet"), emptyList(), 0)
+        val edited = CustomProfiles.edited(section, "fr", "Régime", "Diète, salt ,, diète")
+        assertEquals(listOf("diete", "salt"), edited.keywords)
+        assertEquals("Régime", edited.name("fr"))
+        val profile = Profile("general", mapOf("en" to "General"), listOf(Kind.ALLERGY), listOf(edited))
+        assertEquals(listOf(profile), Profiles.parse(CustomProfiles.toJson(listOf(profile))))
+    }
+
     @Test fun anUnfinishedVisitSurvivesSaving() {
         val draft = Draft(
             "dentistry", true, 4L, listOf(Entry(0, "Carie.", "TEETH")),

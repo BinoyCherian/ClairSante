@@ -1,6 +1,7 @@
 package org.clairsante.app
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -8,7 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 
-enum class Screen { RECORD, REVIEW, PATIENTS, PATIENT, SETTINGS }
+enum class Screen { HOME, EDITOR, RECORD, REVIEW, PATIENTS, PATIENT, SETTINGS }
 
 data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
     /** Prepared once, so that typing in a search box stays quick. */
@@ -23,7 +24,9 @@ data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
 class VisitViewModel(app: Application) : AndroidViewModel(app) {
     private val store = RecordStore(app)
     private val settings = Settings(app)
-    val profiles = Profiles.parse(app.assets.open("profiles.json").bufferedReader().use { it.readText() })
+    private val shipped = CustomProfiles.defaults(app)
+    private var changed by mutableStateOf(CustomProfiles.changed(app))
+    val profiles: List<Profile> get() = CustomProfiles.merge(shipped, changed)
     val entries = mutableStateListOf<Entry>()
     val items = mutableStateListOf<Item>()
     private val extracted = mutableSetOf<String>()
@@ -32,7 +35,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     var agreed by mutableStateOf(false)
         private set
-    var screen by mutableStateOf(Screen.RECORD)
+    var screen by mutableStateOf(Screen.HOME)
         private set
     var records by mutableStateOf(load())
         private set
@@ -46,11 +49,11 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var speech by mutableStateOf(settings.speech)
         private set
-    private var defaultProfile by mutableStateOf(profileFor(settings.profile))
+    private var profileId by mutableStateOf(settings.profile)
     /** A resumed visit keeps the profile it was started with. */
     private var visitProfile by mutableStateOf<Profile?>(null)
-    val profile: Profile get() = visitProfile ?: defaultProfile
-    val chosenProfile: Profile get() = defaultProfile
+    val profile: Profile get() = visitProfile ?: chosenProfile
+    val chosenProfile: Profile get() = profileFor(profileId)
 
     private fun profileFor(id: String) = profiles.find { it.id == id } ?: profiles.first()
 
@@ -82,12 +85,44 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         drafts = store.drafts()
     }
 
-    /** The unfinished visits other than the one on screen. */
-    val others: List<SavedDraft> get() = drafts.filter { it.id != draftId }
-
     fun chooseProfile(id: String) {
         settings.profile = id
-        defaultProfile = profileFor(id)
+        profileId = id
+    }
+
+    fun saveProfile(profile: Profile) = keep(changed.filter { it.id != profile.id } + profile)
+
+    fun resetProfile(id: String) = keep(changed.filter { it.id != id })
+
+    private fun keep(profiles: List<Profile>) {
+        CustomProfiles.write(getApplication(), profiles)
+        changed = profiles
+    }
+
+    var lockEnabled by mutableStateOf(settings.locked)
+        private set
+    /** True until the owner unlocks; again after some time away from the app. */
+    var locked by mutableStateOf(settings.locked && hasScreenLock(app))
+        private set
+    private var leftAt = 0L
+
+    fun chooseLock(on: Boolean) {
+        settings.locked = on
+        lockEnabled = on
+    }
+
+    fun unlock() {
+        locked = false
+    }
+
+    fun left() {
+        if (!locked) leftAt = SystemClock.elapsedRealtime()
+    }
+
+    fun returned() {
+        val away = leftAt != 0L && SystemClock.elapsedRealtime() - leftAt > 30_000
+        leftAt = 0L
+        if (away && lockEnabled && hasScreenLock(getApplication())) locked = true
     }
 
     fun chooseSpeech(language: String) {
@@ -239,6 +274,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteAll() {
         store.deleteAll()
+        Report.clear(getApplication())
         records = emptyList()
         viewed = null
         clear()

@@ -1,7 +1,5 @@
 package org.clairsante.app
 
-import java.util.Date
-import java.text.DateFormat
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -73,18 +71,6 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
                     Text(stringResource(R.string.name_hint))
                     Text(stringResource(R.string.demo_only), style = MaterialTheme.typography.bodySmall)
                 }
-                if (visit.others.isNotEmpty()) {
-                    Text(stringResource(R.string.unfinished), style = MaterialTheme.typography.titleMedium)
-                    visit.others.forEach { saved ->
-                        Panel(DateFormat.getDateTimeInstance().format(Date(saved.updatedAt))) {
-                            saved.draft.entries.firstOrNull()?.let { Text(it.text, maxLines = 2) }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = { visit.resume(saved) }) { Text(stringResource(R.string.resume)) }
-                                TextButton(onClick = { visit.deleteDraft(saved) }) { Text(stringResource(R.string.delete)) }
-                            }
-                        }
-                    }
-                }
             }
             // Empty headings stay hidden. Headings from another profile count as unsorted.
             val known = visit.profile.sections.map { it.id }.toSet()
@@ -107,7 +93,7 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
         }
 
         Column(
-            Modifier.fillMaxWidth().background(Color.White).padding(16.dp),
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

@@ -99,4 +99,25 @@
     <string name="blood_pressure">Bloeddruk</string>
     <string name="temperature">Temperatuur</string>
     <string name="pulse">Pols</string>
+    <string name="tab_today">Vandaag</string>
+    <string name="saved_today">Vandaag opgeslagen</string>
+    <string name="nothing_today">Vandaag nog geen consult opgeslagen.</string>
+    <string name="items_title">Te controleren gegevens</string>
+    <string name="checked_count">%1$d van %2$d gecontroleerd</string>
+    <string name="note_title">Notitie</string>
+    <string name="share_pdf">PDF delen</string>
+    <string name="report_title">Consultverslag</string>
+    <string name="report_demo">Demo met verzonnen gegevens. Geen medisch dossier.</string>
+    <string name="security">Beveiliging</string>
+    <string name="app_lock">App vergrendelen</string>
+    <string name="app_lock_hint">Vraagt om uw vingerafdruk of schermvergrendeling.</string>
+    <string name="no_screen_lock">Stel eerst een schermvergrendeling in op de telefoon.</string>
+    <string name="unlock">Ontgrendelen</string>
+    <string name="locked_title">ClairSanté is vergrendeld</string>
+    <string name="edit_department">Kopjes en trefwoorden bewerken</string>
+    <string name="heading_name">Naam van het kopje</string>
+    <string name="key_words">Trefwoorden, gescheiden door komma\'s</string>
+    <string name="add_heading">Kopje toevoegen</string>
+    <string name="reset_default">Origineel herstellen</string>
+    <string name="step_patient">Patiënt</string>
 </resources>
