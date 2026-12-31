@@ -17,6 +17,9 @@ class VisitFlowTest {
 
     private fun tap(text: String) = app.onNodeWithText(text).performClick()
 
+    /** For buttons that can be below the bottom of a small screen, where a plain tap misses without failing. */
+    private fun scrollAndTap(text: String) = app.onNodeWithText(text).performScrollTo().performClick()
+
     private fun type(label: String, value: String) = app.onNodeWithText(label).performTextInput(value)
 
     /** Kept with the build so the screens can be looked at. */
@@ -32,7 +35,8 @@ class VisitFlowTest {
         shot("0-settings")
         tap("Patients")
         type("Search name or birth date", "Marie Demo")
-        tap("Add patient")
+        scrollAndTap("Add patient")
+        app.onNodeWithText("All patients").assertExists()
 
         tap("Visit")
         shot("1-new-visit")
@@ -43,8 +47,9 @@ class VisitFlowTest {
         }
         tap("Hide")
         shot("2-note")
-        tap("Finish later")
-        tap("Resume")
+        scrollAndTap("Finish later")
+        scrollAndTap("Resume")
+        app.onNodeWithText("Finish later").assertExists()
 
         tap("Review")
         shot("3-patient-suggested")
