@@ -52,12 +52,17 @@ object NoteSorter {
     }
 
     fun sentences(text: String): List<String> =
-        text.split(Regex("(?<=[.!?])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
+        text.split(sentenceEnd).map { it.trim() }.filter { it.isNotEmpty() }
 
     fun normalise(value: String): String =
         Normalizer.normalize(value.lowercase(), Normalizer.Form.NFD)
-            .replace(Regex("\\p{M}"), "")
-            .replace(Regex("(\\d)mg\\b"), "$1 mg")
-            .replace(Regex("[^a-z0-9]+"), " ")
+            .replace(accents, "")
+            .replace(gluedUnit, "$1 mg")
+            .replace(separators, " ")
             .trim()
+
+    private val sentenceEnd = Regex("(?<=[.!?])\\s+")
+    private val accents = Regex("\\p{M}")
+    private val gluedUnit = Regex("(\\d)mg\\b")
+    private val separators = Regex("[^a-z0-9]+")
 }

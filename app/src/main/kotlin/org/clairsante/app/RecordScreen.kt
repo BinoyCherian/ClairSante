@@ -123,7 +123,7 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
                 }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     Button(
-                        enabled = visit.entries.isNotEmpty() && !dictation.listening,
+                        enabled = visit.entries.isNotEmpty() && !dictation.listening && !dictation.finishing,
                         onClick = { dictation.release(); visit.review() },
                     ) { Text("Review") }
                 }
