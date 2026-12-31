@@ -6,35 +6,57 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-data class Patient(val id: Long, val name: String)
-data class SavedVisit(val patient: String, val savedAt: Long, val note: List<String>, val items: List<Item>)
+data class Patient(val id: Long, val name: String, val birthDate: String)
+data class SavedVisit(val savedAt: Long, val recordingAgreed: Boolean, val note: List<String>, val items: List<Item>)
 
 /** Demo database on the phone. It is not encrypted: made-up data only. */
-class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpenHelper(context, name, null, 1) {
+class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpenHelper(context, name, null, 2) {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
     override fun onCreate(db: SQLiteDatabase) {
-        val id = "id INTEGER PRIMARY KEY AUTOINCREMENT"
-        val visit = "visit_id INTEGER NOT NULL REFERENCES visit(id) ON DELETE CASCADE"
-        db.execSQL("CREATE TABLE patient($id, name TEXT NOT NULL)")
-        db.execSQL("CREATE TABLE visit($id, patient_id INTEGER NOT NULL REFERENCES patient(id) ON DELETE CASCADE, saved_at INTEGER NOT NULL)")
-        db.execSQL("CREATE TABLE note_sentence($id, $visit, section TEXT NOT NULL, text TEXT NOT NULL)")
-        db.execSQL("CREATE TABLE allergy($id, $visit, substance TEXT NOT NULL, status TEXT NOT NULL, source TEXT NOT NULL)")
-        db.execSQL("CREATE TABLE medication($id, $visit, name TEXT NOT NULL, dose TEXT NOT NULL, unit TEXT NOT NULL, details TEXT NOT NULL, source TEXT NOT NULL)")
-        db.execSQL("CREATE TABLE observation($id, $visit, type TEXT NOT NULL, value TEXT NOT NULL, unit TEXT NOT NULL, source TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE patient($ID, name TEXT NOT NULL, birth_date TEXT NOT NULL DEFAULT '')")
+        db.execSQL(
+            "CREATE TABLE visit($ID, patient_id INTEGER NOT NULL REFERENCES patient(id) ON DELETE CASCADE, " +
+                "saved_at INTEGER NOT NULL, recording_agreed INTEGER NOT NULL DEFAULT 0)",
+        )
+        db.execSQL("CREATE TABLE note_sentence($ID, $VISIT, section TEXT NOT NULL, text TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE allergy($ID, $VISIT, substance TEXT NOT NULL, status TEXT NOT NULL, source TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE medication($ID, $VISIT, name TEXT NOT NULL, dose TEXT NOT NULL, unit TEXT NOT NULL, details TEXT NOT NULL, source TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE observation($ID, $VISIT, type TEXT NOT NULL, value TEXT NOT NULL, unit TEXT NOT NULL, source TEXT NOT NULL)")
+        createResultTables(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE patient ADD COLUMN birth_date TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE visit ADD COLUMN recording_agreed INTEGER NOT NULL DEFAULT 0")
+            createResultTables(db)
+        }
+    }
 
-    /** Saves everything or nothing. [patientId] null means a new patient called [newName]. */
-    fun save(patientId: Long?, newName: String, note: List<Entry>, items: List<Item>) {
+    private fun createResultTables(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE test($ID, $VISIT, name TEXT NOT NULL, result TEXT NOT NULL, unit TEXT NOT NULL, source TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE imaging($ID, $VISIT, exam TEXT NOT NULL, report TEXT NOT NULL, source TEXT NOT NULL)")
+    }
+
+    /** Two patients may share a name; they are never merged. */
+    fun addPatient(name: String, birthDate: String): Long {
+        require(name.isNotBlank()) { "A name is required" }
+        return writableDatabase.add("patient", "name" to name.trim(), "birth_date" to birthDate.trim())
+    }
+
+    /** Saves the whole visit or nothing. */
+    fun save(patientId: Long, recordingAgreed: Boolean, note: List<Entry>, items: List<Item>) {
         require(items.all { it.confirmed && it.complete }) { "Every item must be confirmed" }
-        require(patientId != null || newName.isNotBlank()) { "A patient is required" }
         val db = writableDatabase
         db.beginTransaction()
         try {
-            val patient = patientId ?: db.add("patient", "name" to newName.trim())
-            val visit = db.add("visit", "patient_id" to patient, "saved_at" to System.currentTimeMillis())
+            val visit = db.add(
+                "visit",
+                "patient_id" to patientId,
+                "saved_at" to System.currentTimeMillis(),
+                "recording_agreed" to if (recordingAgreed) 1L else 0L,
+            )
             note.forEach { db.add("note_sentence", "visit_id" to visit, "section" to it.section.name, "text" to it.text) }
             items.forEach { item ->
                 val columns = columns(item.kind)
@@ -47,10 +69,13 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
         }
     }
 
-    fun patients(): List<Patient> = rows("SELECT id, name FROM patient ORDER BY name") { Patient(it.getLong(0), it.getString(1)) }
+    fun patients(): List<Patient> = rows("SELECT id, name, birth_date FROM patient ORDER BY name COLLATE NOCASE, id") {
+        Patient(it.getLong(0), it.getString(1), it.getString(2))
+    }
 
-    fun visits(): List<SavedVisit> = rows(
-        "SELECT visit.id, patient.name, saved_at FROM visit JOIN patient ON patient.id = patient_id ORDER BY visit.id DESC",
+    /** Newest first, for one patient only. */
+    fun visits(patientId: Long): List<SavedVisit> = rows(
+        "SELECT id, saved_at, recording_agreed FROM visit WHERE patient_id = $patientId ORDER BY id DESC",
     ) { row ->
         val id = row.getLong(0)
         val note = rows("SELECT text FROM note_sentence WHERE visit_id = $id ORDER BY id") { it.getString(0) }
@@ -60,7 +85,7 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
                 Item(kind, columns.indices.map { c.getString(it) }, c.getString(columns.size), confirmed = true)
             }
         }
-        SavedVisit(row.getString(1), row.getLong(2), note, items)
+        SavedVisit(row.getLong(1), row.getInt(2) == 1, note, items)
     }
 
     fun deleteAll() {
@@ -73,6 +98,8 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
         Kind.ALLERGY -> listOf("substance", "status")
         Kind.MEDICATION -> listOf("name", "dose", "unit", "details")
         Kind.OBSERVATION -> listOf("type", "value", "unit")
+        Kind.TEST -> listOf("name", "result", "unit")
+        Kind.IMAGING -> listOf("exam", "report")
     }
 
     private fun SQLiteDatabase.add(table: String, vararg values: Pair<String, Any>): Long {
@@ -85,4 +112,9 @@ class RecordStore(context: Context, name: String? = "clairsante.db") : SQLiteOpe
         readableDatabase.rawQuery(sql, null).use { cursor ->
             buildList { while (cursor.moveToNext()) add(read(cursor)) }
         }
+
+    private companion object {
+        const val ID = "id INTEGER PRIMARY KEY AUTOINCREMENT"
+        const val VISIT = "visit_id INTEGER NOT NULL REFERENCES visit(id) ON DELETE CASCADE"
+    }
 }

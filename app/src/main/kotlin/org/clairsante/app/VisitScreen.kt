@@ -1,6 +1,7 @@
 package org.clairsante.app
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -41,6 +42,11 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -> Boolean) {
+    var leaving by remember { mutableStateOf(false) }
+    fun leave() {
+        if (visit.entries.isEmpty()) { dictation.release(); visit.leaveVisit() } else leaving = true
+    }
+    BackHandler { leave() }
     var french by rememberSaveable { mutableStateOf(false) }
     var askAgreement by remember { mutableStateOf(false) }
     var typed by rememberSaveable { mutableStateOf("") }
@@ -61,39 +67,34 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
             ) {
                 dictation.problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (dictation.partial.isNotEmpty()) Text(dictation.partial)
-                if (visit.saved) {
-                    Text("Saved on this phone.")
-                    Button(onClick = { visit.newVisit() }) { Text("New visit") }
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
-                            value = typed,
-                            onValueChange = { typed = it },
-                            label = { Text("Or type a sentence") },
-                            modifier = Modifier.weight(1f),
-                        )
-                        TextButton(
-                            enabled = typed.isNotBlank(),
-                            onClick = { visit.add(typed); typed = "" },
-                        ) { Text("Add") }
-                    }
-                    Button(
-                        onClick = {
-                            when {
-                                dictation.listening -> dictation.stop()
-                                visit.agreed -> record()
-                                else -> askAgreement = true
-                            }
-                        },
-                        shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
-                        modifier = Modifier.size(88.dp),
-                    ) { Text(if (dictation.listening) "Stop" else "Rec", color = Color.White) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = typed,
+                        onValueChange = { typed = it },
+                        label = { Text("Or type a sentence") },
+                        modifier = Modifier.weight(1f),
+                    )
                     TextButton(
-                        enabled = visit.entries.isNotEmpty() && !dictation.listening,
-                        onClick = { dictation.release(); visit.review() },
-                    ) { Text("Check and save") }
+                        enabled = typed.isNotBlank(),
+                        onClick = { visit.add(typed); typed = "" },
+                    ) { Text("Add") }
                 }
+                Button(
+                    onClick = {
+                        when {
+                            dictation.listening -> dictation.stop()
+                            visit.agreed -> record()
+                            else -> askAgreement = true
+                        }
+                    },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    modifier = Modifier.size(88.dp),
+                ) { Text(if (dictation.listening) "Stop" else "Rec", color = Color.White) }
+                TextButton(
+                    enabled = visit.entries.isNotEmpty() && !dictation.listening,
+                    onClick = { dictation.release(); visit.review() },
+                ) { Text("Check and save") }
             }
         },
     ) { padding ->
@@ -102,8 +103,12 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
-                Text("Demo: use made-up patients only", style = MaterialTheme.typography.titleMedium)
-                TextButton(enabled = !dictation.listening, onClick = { visit.showRecords() }) { Text("Saved records") }
+                TextButton(onClick = { leave() }) { Text("Back to patient") }
+                visit.patient?.let { Text(patientLabel(it), style = MaterialTheme.typography.titleMedium) }
+                // Recorded allergies stay in view during the visit.
+                visit.history.flatMap { it.items }.filter { it.kind == Kind.ALLERGY }.forEach {
+                    Text("Recorded allergy: ${it.values.joinToString(" · ")}", color = MaterialTheme.colorScheme.error)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(false to "English", true to "Français").forEach { (value, name) ->
                         FilterChip(
@@ -132,6 +137,18 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
         }
     }
 
+    if (leaving) {
+        AlertDialog(
+            onDismissRequest = { leaving = false },
+            title = { Text("Leave without saving?") },
+            text = { Text("This visit will be lost.") },
+            confirmButton = {
+                TextButton(onClick = { leaving = false; dictation.release(); visit.leaveVisit() }) { Text("Discard visit") }
+            },
+            dismissButton = { TextButton(onClick = { leaving = false }) { Text("Stay") } },
+        )
+    }
+
     if (askAgreement) {
         AlertDialog(
             onDismissRequest = { askAgreement = false },
@@ -149,7 +166,7 @@ fun VisitScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -
 private fun EntryRow(entry: Entry, visit: VisitViewModel) {
     var open by remember { mutableStateOf(false) }
     Column {
-        Text(entry.text, Modifier.fillMaxWidth().clickable(enabled = !visit.saved) { open = true }.padding(8.dp))
+        Text(entry.text, Modifier.fillMaxWidth().clickable { open = true }.padding(8.dp))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Section.entries.filter { it != entry.section }.forEach { target ->
                 DropdownMenuItem(
