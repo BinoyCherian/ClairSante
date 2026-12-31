@@ -11,7 +11,26 @@ import android.os.LocaleList
 import java.util.Locale
 
 /** The languages the app is translated into, as listed in locales_config.xml. */
-internal val APP_LANGUAGES = listOf("en", "fr")
+internal val APP_LANGUAGES = listOf("en", "fr", "es", "de", "it", "nl", "pt", "pl", "ro", "uk", "zh", "ja", "hi", "ml", "ta")
+
+/** What the phone's speech recognition is asked for. */
+internal fun speechTag(language: String): String = when (language) {
+    "fr" -> "fr-FR"
+    "es" -> "es-ES"
+    "de" -> "de-DE"
+    "it" -> "it-IT"
+    "nl" -> "nl-NL"
+    "pt" -> "pt-PT"
+    "pl" -> "pl-PL"
+    "ro" -> "ro-RO"
+    "uk" -> "uk-UA"
+    "zh" -> "zh-CN"
+    "ja" -> "ja-JP"
+    "hi" -> "hi-IN"
+    "ml" -> "ml-IN"
+    "ta" -> "ta-IN"
+    else -> "en-US"
+}
 
 /** A language's name in that language, so that it can be found whatever the screen shows now. */
 internal fun languageName(tag: String): String {

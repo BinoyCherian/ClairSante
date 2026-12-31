@@ -13,7 +13,8 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 
 ## Step 1: profiles, languages and unfinished visits (current)
 - Department profiles in `app/src/main/assets/profiles.json`: general medicine and dentistry.
-- Screens in English and French; speech language chosen separately.
+- Screens in 15 languages; speech language chosen separately. The translations have not been reviewed by native speakers.
+- Sorting sentences and finding items works only for English and French; other sentences go to "To sort".
 - Unfinished visits are kept and can be resumed; sentences can be edited.
 - Settings screen.
 
@@ -39,4 +40,5 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - A server is not yet available.
 - Speech accuracy on medical French is untested.
 - Custom fields per profile and profile editing inside the app are not built.
-- Further screen languages.
+- Native review of translations, above all medical terms.
+- Sorting and item extraction for the other languages.

@@ -50,7 +50,7 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
     var typed by rememberSaveable { mutableStateOf("") }
     var askAgreement by remember { mutableStateOf(false) }
     var askDiscard by remember { mutableStateOf(false) }
-    val language = if (visit.speech == "fr") "fr-FR" else "en-US"
+    val language = speechTag(visit.speech)
     val shown = currentLanguage()
     var editing by remember { mutableStateOf<Entry?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {

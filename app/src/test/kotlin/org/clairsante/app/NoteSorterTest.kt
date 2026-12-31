@@ -40,11 +40,18 @@ class NoteSorterTest {
         profiles.forEach { profile ->
             assertEquals(profile.sections.size, profile.sections.map { it.id }.toSet().size)
             profile.sections.forEach { section ->
-                assertEquals(setOf("en", "fr"), section.names.keys)
+                assertEquals(APP_LANGUAGES.toSet(), section.names.keys)
                 // Key words are compared without accents or capitals.
                 section.keywords.forEach { assertEquals(it, NoteSorter.normalise(it)) }
             }
         }
+    }
+
+    @Test fun namesInOtherScriptsAreKept() {
+        assertEquals("john коваль", NoteSorter.normalise("John, Коваль!"))
+        assertEquals("अनिता शर्मा", NoteSorter.normalise("अनिता, शर्मा"))
+        assertEquals("helene", NoteSorter.normalise("Hélène"))
+        assertEquals(listOf("बुखार है।", "खांसी है।"), NoteSorter.sentences("बुखार है। खांसी है।"))
     }
 
     @Test fun anUnfinishedVisitSurvivesSaving() {

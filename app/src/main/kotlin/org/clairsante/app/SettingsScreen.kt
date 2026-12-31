@@ -1,13 +1,22 @@
 package org.clairsante.app
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,19 +35,48 @@ fun SettingsScreen(visit: VisitViewModel) {
                 Choice(profile.name(shown), visit.chosenProfile.id == profile.id) { visit.chooseProfile(profile.id) }
             }
         }
-        Panel(stringResource(R.string.screen_language)) {
-            (listOf<String?>(null) + APP_LANGUAGES).forEach { tag ->
-                val label = if (tag == null) stringResource(R.string.system_default) else languageName(tag)
-                Choice(label, screenLanguage == tag) { context.findActivity()?.let { AppLanguage.choose(it, tag) } }
-            }
-        }
-        Panel(stringResource(R.string.speech_language)) {
-            APP_LANGUAGES.forEach { tag ->
-                Choice(languageName(tag), visit.speech == tag) { visit.chooseSpeech(tag) }
-            }
-        }
+        val system = stringResource(R.string.system_default)
+        LanguageSetting(
+            stringResource(R.string.screen_language), listOf<String?>(null) + APP_LANGUAGES, screenLanguage,
+            { if (it == null) system else languageName(it) },
+        ) { tag -> context.findActivity()?.let { AppLanguage.choose(it, tag) } }
+        LanguageSetting(
+            stringResource(R.string.speech_language), APP_LANGUAGES, visit.speech, { languageName(it) },
+        ) { visit.chooseSpeech(it) }
         Panel(stringResource(R.string.ai_engine)) { Text(stringResource(R.string.ai_current)) }
     }
+}
+
+/** Shows the current choice. A tap opens the whole list, which is too long for the screen itself. */
+@Composable
+private fun <T> LanguageSetting(
+    title: String,
+    options: List<T>,
+    current: T,
+    label: @Composable (T) -> String,
+    onChoose: (T) -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Panel(title) {
+        TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(label(current))
+        }
+    }
+    if (open) AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                options.forEach { option ->
+                    Choice(label(option), option == current) {
+                        open = false
+                        onChoose(option)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 @Composable

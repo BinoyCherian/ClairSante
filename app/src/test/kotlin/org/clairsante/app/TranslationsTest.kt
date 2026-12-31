@@ -12,5 +12,16 @@ class TranslationsTest {
                 match.groupValues[1] to Regex("""%\d\$[sd]""").findAll(match.groupValues[2]).map { it.value }.sorted().toList()
             }
 
-    @Test fun frenchHasEveryTextWithTheSameValues() = assertEquals(texts("values"), texts("values-fr"))
+    private val translated = File("src/main/res").list()!!.filter { it.startsWith("values-") }
+
+    @Test fun everyLanguageHasEveryTextWithTheSameValues() =
+        translated.forEach { assertEquals(it, texts("values"), texts(it)) }
+
+    @Test fun theSettingsOfferExactlyTheTranslatedLanguages() {
+        val folders = translated.map { it.removePrefix("values-") } + "en"
+        assertEquals(folders.sorted(), APP_LANGUAGES.sorted())
+        val listed = Regex("android:name=\"([a-z]+)\"")
+            .findAll(File("src/main/res/xml/locales_config.xml").readText()).map { it.groupValues[1] }.toList()
+        assertEquals(APP_LANGUAGES.sorted(), listed.sorted())
+    }
 }

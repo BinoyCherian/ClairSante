@@ -24,8 +24,8 @@ object NoteSorter {
             .replace(separators, " ")
             .trim()
 
-    private val sentenceEnd = Regex("(?<=[.!?])\\s+")
-    private val accents = Regex("\\p{M}")
+    private val sentenceEnd = Regex("(?<=[.!?])\\s+|(?<=[。！？।])\\s*")
+    private val accents = Regex("[\\u0300-\\u036f]")
     private val gluedUnit = Regex("(\\d)mg\\b")
-    private val separators = Regex("[^a-z0-9]+")
+    private val separators = Regex("[^\\p{L}\\p{M}\\p{N}]+")
 }
