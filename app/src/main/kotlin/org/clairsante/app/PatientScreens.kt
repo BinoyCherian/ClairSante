@@ -123,7 +123,11 @@ fun PatientScreen(visit: VisitViewModel) {
                     if (event.author.isNotBlank()) Text(event.author, style = MaterialTheme.typography.bodySmall)
                     TextButton(
                         onClick = {
-                            visit.documentData(event.id)?.let { visit.expectReturn(); Report.share(context, it) }
+                            visit.documentData(event.id)?.let {
+                                visit.expectReturn()
+                                visit.sharedAgain(record.patient.id)
+                                Report.share(context, it)
+                            }
                         },
                     ) { Text(stringResource(R.string.share_again)) }
                 }

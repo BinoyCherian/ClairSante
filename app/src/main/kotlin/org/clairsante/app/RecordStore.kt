@@ -122,7 +122,7 @@ class RecordStore(context: Context, name: String? = NAME) :
     }
 
     fun logEntries(): List<LogEntry> = rows("SELECT at, who, action, detail FROM audit ORDER BY id DESC LIMIT 200") {
-        LogEntry(it.getLong(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4))
+        LogEntry(it.getLong(0), it.getString(1), it.getString(2), it.getString(3))
     }
 
     /** Creates or replaces an unfinished visit and returns its id. */
@@ -205,7 +205,7 @@ class RecordStore(context: Context, name: String? = NAME) :
     }
 
     fun patients(): List<Patient> = rows("SELECT id, name, birth_date, former, identifier FROM patient ORDER BY name COLLATE NOCASE, id") {
-        Patient(it.getLong(0), it.getString(1), it.getString(2), it.getString(3))
+        Patient(it.getLong(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4))
     }
 
     /** Newest first, for one patient only. */

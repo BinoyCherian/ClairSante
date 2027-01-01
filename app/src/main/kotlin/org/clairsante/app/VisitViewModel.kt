@@ -86,6 +86,9 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         logged(Action.DOCUMENT_SHARED, "#$patientId")
         documentChanges++
     }
+
+    fun sharedAgain(patientId: Long) = logged(Action.DOCUMENT_SHARED, "#$patientId")
+
     private var nextId = 0
 
     var agreed by mutableStateOf(false)
