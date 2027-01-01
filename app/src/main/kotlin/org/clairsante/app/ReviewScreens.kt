@@ -63,6 +63,17 @@ fun ReviewScreen(visit: VisitViewModel) {
                                 )
                             }
                         }
+                        if (item.kind == Kind.MEDICATION) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                MEDICINE_STATUSES.forEach { status ->
+                                    FilterChip(
+                                        selected = item.status == status,
+                                        onClick = { visit.setStatus(index, if (item.status == status) "" else status) },
+                                        label = { Text(stringResource(statusTitle(status)!!)) },
+                                    )
+                                }
+                            }
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(item.confirmed, { visit.tick(index, it) }, enabled = item.complete)
                             Text(stringResource(R.string.correct), Modifier.weight(1f))
@@ -90,6 +101,11 @@ fun ReviewScreen(visit: VisitViewModel) {
         }
         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    if (visit.author.isEmpty()) stringResource(R.string.no_author)
+                    else stringResource(R.string.approved_by, visit.author),
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 if (visit.selected == null) {
                     Text(stringResource(R.string.choose_patient), color = MaterialTheme.colorScheme.error)
                 } else if (visit.items.isNotEmpty()) {

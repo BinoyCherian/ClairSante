@@ -12,11 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 
-enum class Screen { LETTER, HOME, EDITOR, RECORD, REVIEW, PATIENTS, PATIENT, SETTINGS }
+enum class Screen { ACTIVITY, LETTER, HOME, EDITOR, RECORD, REVIEW, PATIENTS, PATIENT, SETTINGS }
 
 data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
     /** Prepared once, so that typing in a search box stays quick. */
-    val searchKey = NoteSorter.normalise("${patient.name} ${patient.birthDate}")
+    val searchKey = NoteSorter.normalise("${patient.name} ${patient.birthDate} ${patient.identifier}")
 
     /** Without the versions that a correction replaced. */
     val current get() = visits.filter { !it.replaced }
@@ -48,6 +48,44 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         private set
     private var phraseChanges by mutableStateOf(0)
     private var expectingSince = 0L
+    var authorName by mutableStateOf(settings.authorName)
+        private set
+    var authorRole by mutableStateOf(settings.authorRole)
+        private set
+    var writer by mutableStateOf(Engines.writer(settings.writer))
+        private set
+    /** Name and role, as written on visits and documents. */
+    val author: String get() = listOf(authorName, authorRole).map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ")
+    /** Counts shared documents, so that their list is read again. */
+    var documentChanges by mutableStateOf(0)
+        private set
+
+    fun setAuthor(name: String, role: String) {
+        authorName = name
+        authorRole = role
+        settings.authorName = name
+        settings.authorRole = role
+    }
+
+    fun chooseWriter(chosen: NoteWriter) {
+        writer = chosen
+        settings.writer = chosen.id
+    }
+
+    private fun logged(action: Action, detail: String = "") = store.log(author, action, detail)
+
+    fun log() = store.logEntries()
+
+    fun documents(patientId: Long) = store.documents(patientId)
+
+    fun documentData(id: Long) = store.documentData(id)
+
+    /** Keeps the exact file that is about to be shared. */
+    fun issue(patientId: Long, visitId: Long, title: String, data: ByteArray) {
+        store.addDocument(patientId, visitId, title, author, data)
+        logged(Action.DOCUMENT_SHARED, "#$patientId")
+        documentChanges++
+    }
     private var nextId = 0
 
     var agreed by mutableStateOf(false)
@@ -164,6 +202,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun create(name: String, birthDate: String): PatientRecord {
         val id = store.addPatient(name, birthDate)
+        logged(Action.PATIENT_ADDED, "#$id")
         records = load()
         return records.first { it.patient.id == id }
     }
@@ -195,7 +234,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         if (screen != Screen.RECORD) return
         if (entries.isEmpty()) visitProfile = profile
         NoteSorter.sentences(text).forEach {
-            entries.add(Entry(nextId++, it, NoteSorter.sectionFor(it, profile)))
+            entries.add(Entry(nextId++, it, writer.section(it, profile)))
         }
         persist()
     }
@@ -225,8 +264,8 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         items.removeAll { it.source.isNotEmpty() && it.source !in sentences }
         followUps.removeAll { it.source.isNotEmpty() && it.source !in sentences }
         sentences.filterNot { it in extracted }.forEach {
-            items.addAll(Extractor.items(it))
-            followUps.addAll(FollowUps.planned(it))
+            items.addAll(writer.items(it))
+            followUps.addAll(writer.followUps(it))
         }
         extracted.retainAll(sentences)
         extracted.addAll(sentences)
@@ -237,6 +276,11 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun edit(index: Int, field: Int, value: String) {
         val values = items[index].values.toMutableList().also { it[field] = value }
         items[index] = items[index].copy(values = values, confirmed = false)
+        persist()
+    }
+
+    fun setStatus(index: Int, status: String) {
+        items[index] = items[index].copy(status = status, confirmed = false)
         persist()
     }
 
@@ -260,8 +304,9 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         if (!canSave || screen != Screen.REVIEW) return
         store.save(
             patient.id, agreed, entries.toList(), items.toList(), draftId,
-            amends, followUps.toList(), photos.toList(), LocalDate.now().toEpochDay(),
+            amends, followUps.toList(), photos.toList(), LocalDate.now().toEpochDay(), author, "${Engines.SPEECH_ID}; ${writer.id}",
         )
+        logged(if (amends == null) Action.VISIT_SAVED else Action.VISIT_CORRECTED, "#${patient.id}")
         records = load()
         reminders = store.followUps()
         clear()
@@ -320,6 +365,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteAll() {
         store.deleteAll()
+        logged(Action.ALL_DELETED)
         Report.clear(getApplication())
         records = emptyList()
         reminders = emptyList()
@@ -349,9 +395,10 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         viewed = records.find { it.patient.id == viewed?.patient?.id }
     }
 
-    fun updatePatient(id: Long, name: String, birthDate: String) {
+    fun updatePatient(id: Long, name: String, birthDate: String, identifier: String) {
         if (name.isBlank()) return
-        store.updatePatient(id, name, birthDate)
+        store.updatePatient(id, name, birthDate, identifier)
+        logged(Action.PATIENT_EDITED, "#$id")
         refresh()
         selected = records.find { it.patient.id == selected?.patient?.id }
     }
@@ -360,6 +407,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun merge(from: Long, into: Long) {
         val wasSelected = selected?.patient?.id
         store.merge(from, into)
+        logged(Action.PATIENTS_MERGED, "#$from → #$into")
         refresh()
         selected = records.find { it.patient.id == if (wasSelected == from) into else wasSelected }
     }
@@ -424,11 +472,14 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         .put("phrases", JSONObject().also { all -> profiles.forEach { all.put(it.id, JSONArray(settings.phrases(it.id))) } })
         .toString()
 
+    fun backedUp() = logged(Action.BACKUP_MADE)
+
     fun restore(backup: String) {
         val root = JSONObject(backup)
         val departments = Profiles.parse(root.getString("profiles"))
         store.restore(root.getJSONObject("records"))
         keep(departments)
+        logged(Action.BACKUP_RESTORED)
         val all = root.getJSONObject("phrases")
         all.keys().forEach { id ->
             val list = all.getJSONArray(id)

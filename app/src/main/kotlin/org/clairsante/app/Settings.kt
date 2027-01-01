@@ -22,6 +22,18 @@ class Settings(context: Context) {
     fun setPhrases(profile: String, phrases: List<String>) =
         prefs.edit().putString("phrases_$profile", JSONArray(phrases).toString()).apply()
 
+    var authorName: String
+        get() = prefs.getString("author_name", "")!!
+        set(value) = prefs.edit().putString("author_name", value).apply()
+
+    var authorRole: String
+        get() = prefs.getString("author_role", "")!!
+        set(value) = prefs.edit().putString("author_role", value).apply()
+
+    var writer: String
+        get() = prefs.getString("writer", RuleNoteWriter.id)!!
+        set(value) = prefs.edit().putString("writer", value).apply()
+
     var locked: Boolean
         get() = prefs.getBoolean("locked", false)
         set(value) = prefs.edit().putBoolean("locked", value).apply()

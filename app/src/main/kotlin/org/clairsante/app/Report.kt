@@ -1,5 +1,6 @@
 package org.clairsante.app
 
+import java.io.ByteArrayOutputStream
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -42,6 +43,7 @@ object Report {
         add(Block(record.patient.birthDate.ifBlank { context.getString(R.string.birth_unknown) }))
         add(Block(DateFormat.getDateTimeInstance().format(Date(visit.savedAt))))
         add(Block(context.getString(if (visit.recordingAgreed) R.string.agreed_noted else R.string.no_agreement)))
+        if (visit.author.isNotBlank()) add(Block(context.getString(R.string.approved_by, visit.author)))
         val sections = profiles.flatMap { it.sections }.associateBy { it.id }
         visit.note.groupBy { sections[it.section]?.name(language) ?: context.getString(R.string.unsorted) }
             .forEach { (title, lines) ->
@@ -57,7 +59,9 @@ object Report {
         }
     }
 
-    fun write(file: File, blocks: List<Block>) {
+    fun write(file: File, blocks: List<Block>) = file.writeBytes(bytes(blocks))
+
+    fun bytes(blocks: List<Block>): ByteArray {
         val document = PdfDocument()
         var number = 1
         fun start() = document.startPage(PdfDocument.PageInfo.Builder(WIDTH, HEIGHT, number++).create())
@@ -90,15 +94,17 @@ object Report {
             y += 6f
         }
         document.finishPage(page)
-        file.outputStream().use(document::writeTo)
+        val out = ByteArrayOutputStream()
+        document.writeTo(out)
         document.close()
+        return out.toByteArray()
     }
 
-    fun share(context: Context, blocks: List<Block>) {
+    fun share(context: Context, data: ByteArray) {
         clear(context)
         // No patient name in the file name.
         val file = File(folder(context).apply { mkdirs() }, "visit-report-${System.currentTimeMillis()}.pdf")
-        write(file, blocks)
+        file.writeBytes(data)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.reports", file)
         val send = Intent(Intent.ACTION_SEND)
             .setType("application/pdf")

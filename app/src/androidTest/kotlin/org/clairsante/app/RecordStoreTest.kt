@@ -123,6 +123,24 @@ class RecordStoreTest {
         assertEquals(2, store.photo(before.single().photos.single())!!.size)
     }
 
+    @Test fun sharedDocumentsAuthorAndStatusAreKept() {
+        val patient = store.addPatient("Test Patient", "")
+        val medicine = items[1].copy(status = "stopped")
+        store.save(patient, true, note, listOf(medicine), author = "Dr Demo", engine = "word-rules-1")
+        val saved = store.visits(patient).single()
+        store.addDocument(patient, saved.id, "Referral letter", "Dr Demo", byteArrayOf(4, 5))
+        store.log("Dr Demo", Action.DOCUMENT_SHARED, "#$patient")
+        store.updatePatient(patient, "Test Patient", "", "H-42")
+
+        assertEquals("Dr Demo", saved.author)
+        assertEquals("stopped", saved.items.single().status)
+        assertEquals(2, store.documentData(store.documents(patient).single().id)!!.size)
+        assertEquals("H-42", store.patients().single().identifier)
+        store.deleteAll()
+        // The log outlives the records.
+        assertEquals(Action.DOCUMENT_SHARED.name, store.logEntries().single().action)
+    }
+
     @Test fun deletingRemovesEverything() {
         store.save(store.addPatient("Test Patient", ""), false, note, items)
         store.deleteAll()

@@ -1,5 +1,6 @@
 package org.clairsante.app
 
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.res.stringResource
@@ -73,6 +74,11 @@ fun PatientScreen(visit: VisitViewModel) {
     val record = visit.viewed ?: return
     val context = LocalContext.current
     val language = currentLanguage()
+    val reportTitle = stringResource(R.string.report_title)
+    var query by rememberSaveable(record.patient.id) { mutableStateOf("") }
+    val documents = remember(record, visit.documentChanges) { visit.documents(record.patient.id) }
+    val wanted = NoteSorter.normalise(query)
+    fun matches(vararg texts: String) = wanted.isEmpty() || texts.any { wanted in NoteSorter.normalise(it) }
     Page(record.patient.name) {
         TextButton(onClick = { visit.show(Screen.PATIENTS) }) { Text(stringResource(R.string.all_patients)) }
         Text(
@@ -80,6 +86,11 @@ fun PatientScreen(visit: VisitViewModel) {
         )
         if (record.allergies.isEmpty()) Text(stringResource(R.string.no_allergy))
         if (record.patient.former.isNotBlank()) Text(stringResource(R.string.previously, record.patient.former))
+        if (record.patient.identifier.isNotBlank()) Text(stringResource(R.string.unverified, record.patient.identifier))
+        Conflicts(record)
+        Checks.duplicates(record.patient, visit.records.map { it.patient }).forEach {
+            Text(stringResource(R.string.duplicate, "${it.name} #${it.id}"), color = MaterialTheme.colorScheme.error)
+        }
         PatientChanges(visit, record)
         // Empty headings stay hidden.
         Kind.entries.forEach { kind ->
@@ -92,13 +103,43 @@ fun PatientScreen(visit: VisitViewModel) {
                 }
             }
         }
-        record.visits.forEach { saved ->
-            var open by remember(saved) { mutableStateOf(false) }
+        Text(stringResource(R.string.timeline), style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text(stringResource(R.string.search_record)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // Visits and shared documents together, newest first.
+        val visits = record.visits.filter { saved ->
+            matches(*(saved.note.map { it.text } + saved.items.flatMap { it.values } + saved.author).toTypedArray())
+        }
+        val timeline = (visits.map { it.savedAt to (it as Any) } + documents.filter { matches(it.title, it.author) }.map { it.createdAt to (it as Any) })
+            .sortedByDescending { it.first }
+        timeline.forEach { (_, event) ->
+            if (event is Issued) {
+                Panel("${event.title}, ${DateFormat.getDateTimeInstance().format(Date(event.createdAt))}") {
+                    if (event.author.isNotBlank()) Text(event.author, style = MaterialTheme.typography.bodySmall)
+                    TextButton(
+                        onClick = {
+                            visit.documentData(event.id)?.let { visit.expectReturn(); Report.share(context, it) }
+                        },
+                    ) { Text(stringResource(R.string.share_again)) }
+                }
+                return@forEach
+            }
+            val saved = event as SavedVisit
+            var open by remember(saved.id) { mutableStateOf(false) }
             Box(Modifier.clickable { open = !open }) {
                 Panel(stringResource(R.string.visit_note, DateFormat.getDateTimeInstance().format(Date(saved.savedAt)))) {
                     if (saved.replaced) Text(stringResource(R.string.replaced), color = MaterialTheme.colorScheme.error)
                     if (saved.amends != null) Text(stringResource(R.string.corrected))
+                    if (saved.author.isNotBlank()) Text(stringResource(R.string.approved_by, saved.author))
                     if (open) {
+                        if (saved.engine.isNotBlank()) {
+                            Text(stringResource(R.string.engine_line, saved.engine), style = MaterialTheme.typography.bodySmall)
+                        }
                         Text(stringResource(if (saved.recordingAgreed) R.string.agreed_noted else R.string.no_agreement))
                         saved.note.forEach { Text(it.text) }
                         saved.photos.forEach { Photo(visit, it) }
@@ -106,7 +147,9 @@ fun PatientScreen(visit: VisitViewModel) {
                             OutlinedButton(
                                 onClick = {
                                     visit.expectReturn()
-                                    Report.share(context, Report.blocks(context, record, saved, visit.profiles, language))
+                                    val data = Report.bytes(Report.blocks(context, record, saved, visit.profiles, language))
+                                    visit.issue(record.patient.id, saved.id, reportTitle, data)
+                                    Report.share(context, data)
                                 },
                             ) { Text(stringResource(R.string.share_pdf)) }
                             LetterKind.entries.forEach { kind ->
@@ -138,10 +181,12 @@ private fun PatientChanges(visit: VisitViewModel, record: PatientRecord) {
     if (editing) {
         var name by remember(patient) { mutableStateOf(patient.name) }
         var birth by remember(patient) { mutableStateOf(patient.birthDate) }
+        var identifier by remember(patient) { mutableStateOf(patient.identifier) }
         Panel {
             OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.name)) })
             OutlinedTextField(value = birth, onValueChange = { birth = it }, label = { Text(stringResource(R.string.birth_optional)) })
-            Button(enabled = name.isNotBlank(), onClick = { visit.updatePatient(patient.id, name, birth); editing = false }) {
+            OutlinedTextField(value = identifier, onValueChange = { identifier = it }, label = { Text(stringResource(R.string.identifier)) })
+            Button(enabled = name.isNotBlank(), onClick = { visit.updatePatient(patient.id, name, birth, identifier); editing = false }) {
                 Text(stringResource(R.string.save))
             }
         }

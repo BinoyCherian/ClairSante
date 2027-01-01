@@ -81,5 +81,9 @@ class VisitFlowTest {
         shot("6-today-saved")
         tap("Patients")
         shot("5-patient-search")
+        tap("Settings")
+        scrollAndTap("Activity log")
+        app.onNodeWithText("Visit saved", substring = true).assertExists()
+        shot("9-activity")
     }
 }

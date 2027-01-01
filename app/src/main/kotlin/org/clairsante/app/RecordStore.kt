@@ -10,7 +10,17 @@ import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteOpenHelper
 
 /** [former] lists earlier names and merged duplicates, so a correction hides nothing. */
-data class Patient(val id: Long, val name: String, val birthDate: String, val former: String = "")
+data class Patient(
+    val id: Long,
+    val name: String,
+    val birthDate: String,
+    val former: String = "",
+    /** A hospital number or INS as typed. Nothing has checked it. */
+    val identifier: String = "",
+)
+
+/** A PDF exactly as it was shared. */
+data class Issued(val id: Long, val visitId: Long, val title: String, val createdAt: Long, val author: String)
 
 data class SavedVisit(
     val id: Long,
@@ -23,11 +33,15 @@ data class SavedVisit(
     val photos: List<Long> = emptyList(),
     /** A later correction exists. The visit stays readable. */
     val replaced: Boolean = false,
+    /** Who confirmed the visit, as set on this phone. */
+    val author: String = "",
+    /** What made the draft. */
+    val engine: String = "",
 )
 
 /** Demo database on the phone, encrypted. Still made-up data only: there is no backup or access log. */
 class RecordStore(context: Context, name: String? = NAME) :
-    SQLiteOpenHelper(context, name, password(context), null, 4, 0, null, null, false) {
+    SQLiteOpenHelper(context, name, password(context), null, 5, 0, null, null, false) {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -43,6 +57,7 @@ class RecordStore(context: Context, name: String? = NAME) :
         createResultTables(db)
         createDraftTable(db)
         createToolTables(db)
+        createTraceTables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -53,6 +68,7 @@ class RecordStore(context: Context, name: String? = NAME) :
         }
         if (oldVersion < 3) createDraftTable(db)
         if (oldVersion < 4) createToolTables(db)
+        if (oldVersion < 5) createTraceTables(db)
     }
 
     private fun createDraftTable(db: SQLiteDatabase) {
@@ -68,6 +84,45 @@ class RecordStore(context: Context, name: String? = NAME) :
         )
         // A picture has no visit until the visit is confirmed.
         db.execSQL("CREATE TABLE photo($ID, visit_id INTEGER REFERENCES visit(id) ON DELETE CASCADE, data BLOB NOT NULL)")
+    }
+
+    private fun createTraceTables(db: SQLiteDatabase) {
+        db.execSQL("ALTER TABLE patient ADD COLUMN identifier TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE visit ADD COLUMN author TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE visit ADD COLUMN engine TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE medication ADD COLUMN status TEXT NOT NULL DEFAULT ''")
+        db.execSQL(
+            "CREATE TABLE document($ID, patient_id INTEGER NOT NULL REFERENCES patient(id) ON DELETE CASCADE, " +
+                "visit_id INTEGER NOT NULL, title TEXT NOT NULL, created_at INTEGER NOT NULL, author TEXT NOT NULL, data BLOB NOT NULL)",
+        )
+        // Only ever added to by the app.
+        db.execSQL("CREATE TABLE audit($ID, at INTEGER NOT NULL, who TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL)")
+    }
+
+    fun addDocument(patientId: Long, visitId: Long, title: String, author: String, data: ByteArray) {
+        val row = ContentValues()
+        row.put("patient_id", patientId)
+        row.put("visit_id", visitId)
+        row.put("title", title)
+        row.put("created_at", System.currentTimeMillis())
+        row.put("author", author)
+        row.put("data", data)
+        writableDatabase.insertOrThrow("document", null, row)
+    }
+
+    fun documents(patientId: Long): List<Issued> =
+        rows("SELECT id, visit_id, title, created_at, author FROM document WHERE patient_id = $patientId ORDER BY id DESC") {
+            Issued(it.getLong(0), it.getLong(1), it.getString(2), it.getLong(3), it.getString(4))
+        }
+
+    fun documentData(id: Long): ByteArray? = rows("SELECT data FROM document WHERE id = $id") { it.getBlob(0) }.firstOrNull()
+
+    fun log(who: String, action: Action, detail: String = "") {
+        writableDatabase.add("audit", "at" to System.currentTimeMillis(), "who" to who, "action" to action.name, "detail" to detail)
+    }
+
+    fun logEntries(): List<LogEntry> = rows("SELECT at, who, action, detail FROM audit ORDER BY id DESC LIMIT 200") {
+        LogEntry(it.getLong(0), it.getString(1), it.getString(2), it.getString(3), it.getString(4))
     }
 
     /** Creates or replaces an unfinished visit and returns its id. */
@@ -109,6 +164,8 @@ class RecordStore(context: Context, name: String? = NAME) :
         followUps: List<Planned> = emptyList(),
         photos: List<Long> = emptyList(),
         today: Long = 0,
+        author: String = "",
+        engine: String = "",
     ) {
         require(items.all { it.confirmed && it.complete }) { "Every item must be confirmed" }
         require(followUps.all { it.confirmed }) { "Every follow-up must be confirmed" }
@@ -122,6 +179,10 @@ class RecordStore(context: Context, name: String? = NAME) :
                 "recording_agreed" to if (recordingAgreed) 1L else 0L,
             )
             amends?.let { db.execSQL("UPDATE visit SET amends = $it WHERE id = $visit") }
+            val made = ContentValues()
+            made.put("author", author)
+            made.put("engine", engine)
+            db.update("visit", made, "id = $visit", emptyArray<String>())
             followUps.forEach { db.add("follow_up", "patient_id" to patientId, "due" to today + it.days, "text" to it.text) }
             photos.forEach {
                 // A picture of the visit being corrected is copied, so the original keeps its own.
@@ -132,7 +193,8 @@ class RecordStore(context: Context, name: String? = NAME) :
             items.forEach { item ->
                 val columns = columns(item.kind)
                 val values = item.values.mapIndexed { i, value -> columns[i] to value.trim() }
-                db.add(table(item.kind), "visit_id" to visit, "source" to item.source, *values.toTypedArray())
+                val extra = if (item.kind == Kind.MEDICATION) listOf("status" to item.status) else emptyList()
+                db.add(table(item.kind), "visit_id" to visit, "source" to item.source, *(values + extra).toTypedArray())
             }
             // The unfinished copy goes in the same transaction.
             draftId?.let { db.delete("draft", "id = $it", emptyArray<String>()) }
@@ -142,7 +204,7 @@ class RecordStore(context: Context, name: String? = NAME) :
         }
     }
 
-    fun patients(): List<Patient> = rows("SELECT id, name, birth_date, former FROM patient ORDER BY name COLLATE NOCASE, id") {
+    fun patients(): List<Patient> = rows("SELECT id, name, birth_date, former, identifier FROM patient ORDER BY name COLLATE NOCASE, id") {
         Patient(it.getLong(0), it.getString(1), it.getString(2), it.getString(3))
     }
 
@@ -157,34 +219,38 @@ class RecordStore(context: Context, name: String? = NAME) :
             .groupBy({ it.first }, { it.second })
         val items = Kind.entries.flatMap { kind ->
             val columns = columns(kind)
-            rows("SELECT visit_id, source, ${columns.joinToString()} FROM ${table(kind)} ORDER BY id") { c ->
-                c.getLong(0) to Item(kind, columns.indices.map { c.getString(it + 2) }, c.getString(1), confirmed = true)
+            val status = if (kind == Kind.MEDICATION) "status" else "''"
+            rows("SELECT visit_id, source, $status, ${columns.joinToString()} FROM ${table(kind)} ORDER BY id") { c ->
+                val values = columns.indices.map { c.getString(it + 3) }
+                c.getLong(0) to Item(kind, values, c.getString(1), confirmed = true, status = c.getString(2))
             }
         }.groupBy({ it.first }, { it.second })
         val photos = rows("SELECT visit_id, id FROM photo WHERE visit_id IS NOT NULL ORDER BY id") { it.getLong(0) to it.getLong(1) }
             .groupBy({ it.first }, { it.second })
         val replaced = rows("SELECT amends FROM visit WHERE amends IS NOT NULL") { it.getLong(0) }.toSet()
-        return rows("SELECT id, patient_id, saved_at, recording_agreed, amends FROM visit ORDER BY id DESC") { row ->
+        return rows("SELECT id, patient_id, saved_at, recording_agreed, amends, author, engine FROM visit ORDER BY id DESC") { row ->
             val id = row.getLong(0)
             row.getLong(1) to SavedVisit(
                 id, row.getLong(2), row.getInt(3) == 1, notes[id].orEmpty(), items[id].orEmpty(),
                 if (row.isNull(4)) null else row.getLong(4), photos[id].orEmpty(), id in replaced,
+                row.getString(5), row.getString(6),
             )
         }.groupBy({ it.first }, { it.second })
     }
 
-    fun updatePatient(id: Long, name: String, birthDate: String) {
+    fun updatePatient(id: Long, name: String, birthDate: String, identifier: String = "") {
         require(name.isNotBlank()) { "A name is required" }
         val old = patients().first { it.id == id }
-        if (old.name == name.trim() && old.birthDate == birthDate.trim()) return
+        if (old.name == name.trim() && old.birthDate == birthDate.trim() && old.identifier == identifier.trim()) return
         val row = ContentValues()
         row.put("name", name.trim())
         row.put("birth_date", birthDate.trim())
+        row.put("identifier", identifier.trim())
         row.put("former", listOf(old.former, label(old)).filter { it.isNotBlank() }.joinToString("; "))
         writableDatabase.update("patient", row, "id = $id", emptyArray<String>())
     }
 
-    private fun label(patient: Patient) = listOf(patient.name, patient.birthDate).filter { it.isNotBlank() }.joinToString(" ")
+    private fun label(patient: Patient) = listOf(patient.name, patient.birthDate, patient.identifier).filter { it.isNotBlank() }.joinToString(" ")
 
     /** Moves everything of [from] to [into] and removes the duplicate. */
     fun merge(from: Long, into: Long) {
@@ -197,9 +263,11 @@ class RecordStore(context: Context, name: String? = NAME) :
         try {
             db.execSQL("UPDATE visit SET patient_id = $into WHERE patient_id = $from")
             db.execSQL("UPDATE follow_up SET patient_id = $into WHERE patient_id = $from")
+            db.execSQL("UPDATE document SET patient_id = $into WHERE patient_id = $from")
             drafts().filter { it.draft.patientId == from }.forEach { saveDraft(it.id, it.draft.copy(patientId = into)) }
             val row = ContentValues()
             row.put("former", listOf(kept.former, label(gone), gone.former).filter { it.isNotBlank() }.joinToString("; "))
+            if (kept.identifier.isBlank()) row.put("identifier", gone.identifier)
             db.update("patient", row, "id = $into", emptyArray<String>())
             db.delete("patient", "id = $from", emptyArray<String>())
             db.setTransactionSuccessful()
@@ -258,7 +326,8 @@ class RecordStore(context: Context, name: String? = NAME) :
         try {
             TABLES.reversed().forEach { db.execSQL("DELETE FROM $it") }
             TABLES.forEach { table ->
-                val list = all.getJSONArray(table)
+                // Backups from earlier versions lack the newer tables.
+                val list = all.optJSONArray(table) ?: JSONArray()
                 for (n in 0 until list.length()) {
                     val source = list.getJSONObject(n)
                     val row = ContentValues()
@@ -313,7 +382,7 @@ class RecordStore(context: Context, name: String? = NAME) :
         // Parents before children.
         private val TABLES = listOf(
             "patient", "visit", "note_sentence", "allergy", "medication", "observation", "test", "imaging",
-            "draft", "follow_up", "photo",
+            "draft", "follow_up", "photo", "document",
         )
 
         private fun password(context: Context): String {

@@ -9,8 +9,18 @@ enum class Kind(val title: Int, val labels: List<Int>) {
     IMAGING(R.string.kind_imaging, listOf(R.string.exam, R.string.report)),
 }
 
+/** Stored codes. A prescription is not proof that a medicine was taken or given. */
+val MEDICINE_STATUSES = listOf("taking", "given", "stopped")
+
 /** A suggestion. Nothing is saved until the doctor has ticked it. */
-data class Item(val kind: Kind, val values: List<String>, val source: String, val confirmed: Boolean = false) {
+data class Item(
+    val kind: Kind,
+    val values: List<String>,
+    val source: String,
+    val confirmed: Boolean = false,
+    /** For a medicine: one of MEDICINE_STATUSES, or empty when not said. */
+    val status: String = "",
+) {
     val complete: Boolean
         get() = when (kind) {
             Kind.ALLERGY -> values[0].isNotBlank() && values[1].trim().lowercase() in listOf("present", "none")

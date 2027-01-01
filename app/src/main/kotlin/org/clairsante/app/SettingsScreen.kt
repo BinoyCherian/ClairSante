@@ -1,5 +1,6 @@
 package org.clairsante.app
 
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,22 @@ fun SettingsScreen(visit: VisitViewModel) {
     val screenLanguage = AppLanguage.current(context)
     val shown = currentLanguage()
     Page(stringResource(R.string.tab_settings)) {
+        Panel(stringResource(R.string.about_you)) {
+            OutlinedTextField(
+                value = visit.authorName,
+                onValueChange = { visit.setAuthor(it, visit.authorRole) },
+                label = { Text(stringResource(R.string.your_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = visit.authorRole,
+                onValueChange = { visit.setAuthor(visit.authorName, it) },
+                label = { Text(stringResource(R.string.your_role)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         Panel(stringResource(R.string.department)) {
             visit.profiles.forEach { profile ->
                 Choice(profile.name(shown), visit.chosenProfile.id == profile.id) { visit.chooseProfile(profile.id) }
@@ -65,7 +82,13 @@ fun SettingsScreen(visit: VisitViewModel) {
             }
             Text(stringResource(if (possible) R.string.app_lock_hint else R.string.no_screen_lock))
         }
-        Panel(stringResource(R.string.ai_engine)) { Text(stringResource(R.string.ai_current)) }
+        Panel(stringResource(R.string.ai_speech)) { Choice(stringResource(R.string.engine_phone), true) {} }
+        Panel(stringResource(R.string.ai_writer)) {
+            Engines.writers.forEach { writer ->
+                Choice(stringResource(writer.title), visit.writer.id == writer.id) { visit.chooseWriter(writer) }
+            }
+        }
+        TextButton(onClick = { visit.show(Screen.ACTIVITY) }) { Text(stringResource(R.string.activity)) }
     }
 }
 
