@@ -27,7 +27,7 @@ data class Draft(
             JSONArray(
                 items.map {
                     JSONObject().put("kind", it.kind.name).put("values", JSONArray(it.values))
-                        .put("source", it.source).put("confirmed", it.confirmed)
+                        .put("source", it.source).put("confirmed", it.confirmed).put("status", it.status)
                 },
             ),
         )
@@ -56,7 +56,7 @@ data class Draft(
                 entries = (0 until array("entries").length()).map { array("entries").getJSONObject(it) }
                     .map { Entry(it.getInt("id"), it.getString("text"), it.getString("section")) },
                 items = (0 until array("items").length()).map { array("items").getJSONObject(it) }.map {
-                    Item(Kind.valueOf(it.getString("kind")), it.getJSONArray("values").texts(), it.getString("source"), it.getBoolean("confirmed"))
+                    Item(Kind.valueOf(it.getString("kind")), it.getJSONArray("values").texts(), it.getString("source"), it.getBoolean("confirmed"), it.optString("status"))
                 },
                 extracted = array("extracted").texts().toSet(),
                 amends = root.optLong("amends", -1).takeIf { it >= 0 },

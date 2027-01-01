@@ -57,7 +57,7 @@ fun BackupSettings(visit: VisitViewModel) {
         if (uri != null) {
             result = runCatching {
                 context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(Backup.lock(visit.export(), password)) }
-            }.fold({ R.string.backup_done }, { R.string.backup_failed })
+            }.fold({ visit.backedUp(); R.string.backup_done }, { R.string.backup_failed })
         }
     }
     val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->

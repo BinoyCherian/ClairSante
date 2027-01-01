@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 
 class MainActivity : ComponentActivity() {
     private val visit: VisitViewModel by viewModels()
-    private lateinit var dictation: Dictation
+    private lateinit var dictation: SpeechEngine
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLanguage.wrap(base))
@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
                     Tab(screen == Screen.HOME, R.drawable.ic_today, R.string.tab_today, Screen.HOME)
                     Tab(screen == Screen.RECORD || screen == Screen.REVIEW, R.drawable.ic_mic, R.string.tab_visit, Screen.RECORD)
                     Tab(screen == Screen.PATIENTS || screen == Screen.PATIENT || screen == Screen.LETTER, R.drawable.ic_people, R.string.tab_patients, Screen.PATIENTS)
-                    Tab(screen == Screen.SETTINGS || screen == Screen.EDITOR, R.drawable.ic_settings, R.string.tab_settings, Screen.SETTINGS)
+                    Tab(screen == Screen.SETTINGS || screen == Screen.EDITOR || screen == Screen.ACTIVITY, R.drawable.ic_settings, R.string.tab_settings, Screen.SETTINGS)
                 }
             },
         ) { padding ->
@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
                     Screen.SETTINGS -> SettingsScreen(visit)
                     Screen.EDITOR -> EditorScreen(visit)
                     Screen.LETTER -> LetterScreen(visit)
+                    Screen.ACTIVITY -> ActivityScreen(visit)
                 }
             }
         }

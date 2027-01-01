@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 
 /** Home: speak first, choose the patient afterwards. */
 @Composable
-fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () -> Boolean) {
+fun RecordScreen(visit: VisitViewModel, dictation: SpeechEngine, hasMicrophone: () -> Boolean) {
     var typing by rememberSaveable { mutableStateOf(false) }
     var typed by rememberSaveable { mutableStateOf("") }
     var askAgreement by remember { mutableStateOf(false) }

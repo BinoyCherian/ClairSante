@@ -76,6 +76,16 @@ class NoteSorterTest {
         org.junit.Assert.assertThrows(Exception::class.java) { Backup.open(file, "wrong password") }
     }
 
+    @Test fun disagreeingEntriesArePointedOut() {
+        val yes = Item(Kind.ALLERGY, listOf("Latex", "present"), "")
+        val no = Item(Kind.ALLERGY, listOf("latex", "none"), "")
+        assertEquals(listOf("Latex"), Checks.conflictingAllergies(listOf(yes, no)))
+        assertEquals(emptyList<String>(), Checks.conflictingAllergies(listOf(yes, yes)))
+        val first = Patient(1, "Hélène Demo", "")
+        val others = listOf(first, Patient(2, "helene demo", ""), Patient(3, "Other", ""))
+        assertEquals(listOf(2L), Checks.duplicates(first, others).map { it.id })
+    }
+
     @Test fun anUnfinishedVisitSurvivesSaving() {
         val draft = Draft(
             "dentistry", true, 4L, listOf(Entry(0, "Carie.", "TEETH")),

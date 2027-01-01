@@ -23,7 +23,7 @@ enum class LetterKind(val title: Int) { REFERRAL(R.string.referral), INSTRUCTION
 data class Letter(val kind: LetterKind, val record: PatientRecord, val visit: SavedVisit)
 
 /** A first draft made only of what was confirmed and said. The professional edits it before sharing. */
-fun draftLetter(context: Context, letter: Letter, profiles: List<Profile>, language: String): String {
+fun draftLetter(context: Context, letter: Letter, profiles: List<Profile>, language: String, author: String): String {
     val (kind, record, visit) = letter
     val sections = profiles.flatMap { it.sections }.associateBy { it.id }
     val referral = kind == LetterKind.REFERRAL
@@ -57,7 +57,8 @@ fun draftLetter(context: Context, letter: Letter, profiles: List<Profile>, langu
             }
         }
         appendLine()
-        append(context.getString(R.string.regards))
+        appendLine(context.getString(R.string.regards))
+        append(author)
     }
 }
 
@@ -68,7 +69,7 @@ fun LetterScreen(visit: VisitViewModel) {
     val context = LocalContext.current
     val language = currentLanguage()
     var text by rememberSaveable(letter.visit.id, letter.kind) {
-        mutableStateOf(draftLetter(context, letter, visit.profiles, language))
+        mutableStateOf(draftLetter(context, letter, visit.profiles, language, visit.author))
     }
     val title = stringResource(letter.kind.title)
     Page(title) {
@@ -77,7 +78,9 @@ fun LetterScreen(visit: VisitViewModel) {
         Button(
             onClick = {
                 visit.expectReturn()
-                Report.share(context, listOf(Block(title, 16f, true), Block(text)))
+                val data = Report.bytes(listOf(Block(title, 16f, true), Block(text)))
+                visit.issue(letter.record.patient.id, letter.visit.id, title, data)
+                Report.share(context, data)
             },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.share_pdf)) }

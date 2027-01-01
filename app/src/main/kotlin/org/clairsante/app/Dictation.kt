@@ -14,16 +14,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /** Speech to text using only the recogniser that runs on the phone itself. */
-class Dictation(private val context: Context, private val onText: (String) -> Unit) {
-    var listening by mutableStateOf(false)
+class Dictation(private val context: Context, private val onText: (String) -> Unit) : SpeechEngine {
+    override var listening by mutableStateOf(false)
         private set
-    var partial by mutableStateOf("")
+    override var partial by mutableStateOf("")
         private set
     /** A message to show, with the recogniser's error code if there is one. */
-    var problem by mutableStateOf<Pair<Int, Int>?>(null)
+    override var problem by mutableStateOf<Pair<Int, Int>?>(null)
         private set
     /** True after Stop until the last words have arrived. */
-    var finishing by mutableStateOf(false)
+    override var finishing by mutableStateOf(false)
         private set
 
     private val handler = Handler(Looper.getMainLooper())
@@ -33,7 +33,7 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
     private var recognizer: SpeechRecognizer? = null
     private var language = "en-US"
 
-    fun start(languageTag: String) {
+    override fun start(languageTag: String) {
         if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
             problem = R.string.no_recognition to 0
             return
@@ -49,14 +49,14 @@ class Dictation(private val context: Context, private val onText: (String) -> Un
     }
 
     /** Stops the microphone; the last words still arrive in onResults. */
-    fun stop() {
+    override fun stop() {
         listening = false
         finishing = true
         handler.postDelayed(giveUp, 3_000)
         recognizer?.stopListening()
     }
 
-    fun release() {
+    override fun release() {
         listening = false
         finishing = false
         handler.removeCallbacks(giveUp)

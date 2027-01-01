@@ -30,6 +30,13 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - Follow-ups, referral letters and patient instructions, quick phrases, photos.
 - Password-protected backup and restore.
 
+## Step 2c: traceable records
+- Shared documents kept exactly as sent, with date and author.
+- Name and role on confirmed visits; activity log.
+- Conflicting allergies and possible duplicates pointed out; medicine status; hospital number marked unverified.
+- One timeline per patient with search.
+- Speech and note writing behind replaceable interfaces.
+
 ## Future: offline speech with Whisper
 - Not built; to be revisited.
 - The model would add roughly 75 to 500 MB. Proposed: about 140 MB inside the APK, so no internet is needed.

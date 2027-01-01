@@ -105,7 +105,15 @@ fun describe(context: Context, item: Item): String = item.values.mapIndexed { in
         else -> null
     }
     if (word == null) value else context.getString(word)
-}.filter { it.isNotBlank() }.joinToString(" · ")
+}.let { values -> values + listOfNotNull(statusTitle(item.status)?.let(context::getString)) }
+    .filter { it.isNotBlank() }.joinToString(" · ")
+
+fun statusTitle(status: String): Int? = when (status) {
+    "taking" -> R.string.taking
+    "given" -> R.string.given
+    "stopped" -> R.string.stopped
+    else -> null
+}
 
 @Composable
 fun summary(item: Item): String = describe(LocalContext.current, item)
@@ -118,6 +126,10 @@ fun PatientFacts(record: PatientRecord) {
     val unknown = stringResource(R.string.birth_unknown)
     Text(patient.name, style = MaterialTheme.typography.titleMedium)
     Text("${patient.birthDate.ifBlank { unknown }} · #${patient.id}", style = MaterialTheme.typography.bodySmall)
+    if (patient.identifier.isNotBlank()) {
+        Text(stringResource(R.string.unverified, patient.identifier), style = MaterialTheme.typography.bodySmall)
+    }
+    Conflicts(record)
     val allergies = record.allergies.map { summary(it) }.joinToString("; ").ifEmpty { none }
     Text(stringResource(R.string.allergies_line, allergies))
     val medications = record.medications.map { summary(it) }.joinToString("; ").ifEmpty { none }
@@ -126,3 +138,11 @@ fun PatientFacts(record: PatientRecord) {
 
 /** A day counted since 1 January 1970, written the local way. */
 fun dayText(day: Long): String = LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+
+@Composable
+fun Conflicts(record: PatientRecord) {
+    val substances = Checks.conflictingAllergies(record.allergies)
+    if (substances.isNotEmpty()) {
+        Text(stringResource(R.string.conflict, substances.joinToString()), color = MaterialTheme.colorScheme.error)
+    }
+}
