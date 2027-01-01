@@ -79,7 +79,7 @@ private fun <T> LanguageSetting(
     var open by rememberSaveable { mutableStateOf(false) }
     Panel(title) {
         TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(label(current))
+            Text(label(current), Modifier.fillMaxWidth())
         }
     }
     if (open) AlertDialog(

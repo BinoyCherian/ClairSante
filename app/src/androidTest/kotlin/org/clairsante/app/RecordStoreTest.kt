@@ -76,10 +76,14 @@ class RecordStoreTest {
 
     @Test fun aReportIsAPdfFile() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val file = java.io.File(context.cacheDir, "test.pdf")
+        val file = java.io.File(context.cacheDir, "reports/test.pdf")
+        file.parentFile!!.mkdirs()
         Report.write(file, List(200) { Block("Line $it of a long report") })
 
         assertEquals("%PDF", String(file.readBytes().copyOf(4)))
+        // The folder must be one that can be shared.
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.reports", file)
+        assertEquals("content", uri.scheme)
     }
 
     @Test fun deletingRemovesEverything() {
