@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +36,7 @@ fun SettingsScreen(visit: VisitViewModel) {
             visit.profiles.forEach { profile ->
                 Choice(profile.name(shown), visit.chosenProfile.id == profile.id) { visit.chooseProfile(profile.id) }
             }
+            TextButton(onClick = { visit.show(Screen.EDITOR) }) { Text(stringResource(R.string.edit_department)) }
         }
         val system = stringResource(R.string.system_default)
         LanguageSetting(
@@ -43,6 +46,23 @@ fun SettingsScreen(visit: VisitViewModel) {
         LanguageSetting(
             stringResource(R.string.speech_language), APP_LANGUAGES, visit.speech, { languageName(it) },
         ) { visit.chooseSpeech(it) }
+        Panel(stringResource(R.string.security)) {
+            val possible = hasScreenLock(context)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+                    value = visit.lockEnabled,
+                    enabled = possible,
+                    role = Role.Switch,
+                    onValueChange = { visit.chooseLock(it) },
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(R.string.app_lock), Modifier.weight(1f))
+                Switch(checked = visit.lockEnabled, onCheckedChange = null, enabled = possible)
+            }
+            Text(stringResource(if (possible) R.string.app_lock_hint else R.string.no_screen_lock))
+        }
         Panel(stringResource(R.string.ai_engine)) { Text(stringResource(R.string.ai_current)) }
     }
 }
@@ -59,7 +79,7 @@ private fun <T> LanguageSetting(
     var open by rememberSaveable { mutableStateOf(false) }
     Panel(title) {
         TextButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(label(current))
+            Text(label(current), Modifier.fillMaxWidth())
         }
     }
     if (open) AlertDialog(

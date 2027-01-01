@@ -18,9 +18,12 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - Unfinished visits are kept and can be resumed; sentences can be edited.
 - Settings screen.
 
-## Step 2: redesign
-- Mockups approved before building.
-- Home screen for the day's work, clearer review, dark mode.
+## Step 2: daily use (current)
+- Today screen, three-step review, dark mode.
+- PDF visit report to share or save.
+- Departments: nursing, physiotherapy and paediatrics added.
+- App lock with the phone's screen lock; encrypted database.
+- Headings and key words can be edited on the phone.
 
 ## Step 3: AI engines
 - One interface for speech-to-text and note writing, chosen in settings.
@@ -32,13 +35,13 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - Login, roles and administrator-only profile editing.
 
 ## Before real patients
-- Encryption, backups and an access log.
+- Backups, an access log and a security review.
 - INS identity, HDS hosting, data protection and regulatory review.
 - Clinical testing and a signed release.
 
 ## Open points
 - A server is not yet available.
 - Speech accuracy on medical French is untested.
-- Custom fields per profile and profile editing inside the app are not built.
+- Custom fields per profile are not built.
 - Native review of translations, above all medical terms.
 - Sorting and item extraction for the other languages.

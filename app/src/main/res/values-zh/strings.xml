@@ -99,4 +99,25 @@
     <string name="blood_pressure">血压</string>
     <string name="temperature">体温</string>
     <string name="pulse">脉搏</string>
+    <string name="tab_today">今天</string>
+    <string name="saved_today">今天保存的</string>
+    <string name="nothing_today">今天还没有保存的就诊。</string>
+    <string name="items_title">待核对条目</string>
+    <string name="checked_count">已核对 %1$d/%2$d</string>
+    <string name="note_title">记录</string>
+    <string name="share_pdf">分享 PDF</string>
+    <string name="report_title">就诊报告</string>
+    <string name="report_demo">使用虚构数据的演示。并非病历。</string>
+    <string name="security">安全</string>
+    <string name="app_lock">锁定应用</string>
+    <string name="app_lock_hint">需要指纹或屏幕锁。</string>
+    <string name="no_screen_lock">请先在手机上设置屏幕锁。</string>
+    <string name="unlock">解锁</string>
+    <string name="locked_title">ClairSanté 已锁定</string>
+    <string name="edit_department">编辑标题和关键词</string>
+    <string name="heading_name">标题名称</string>
+    <string name="key_words">关键词（用逗号分隔）</string>
+    <string name="add_heading">添加标题</string>
+    <string name="reset_default">恢复默认</string>
+    <string name="step_patient">患者</string>
 </resources>

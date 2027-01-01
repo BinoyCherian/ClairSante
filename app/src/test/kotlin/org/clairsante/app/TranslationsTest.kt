@@ -12,7 +12,7 @@ class TranslationsTest {
                 match.groupValues[1] to Regex("""%\d\$[sd]""").findAll(match.groupValues[2]).map { it.value }.sorted().toList()
             }
 
-    private val translated = File("src/main/res").list()!!.filter { it.startsWith("values-") }
+    private val translated = File("src/main/res").list()!!.filter { it.startsWith("values-") && File("src/main/res/$it/strings.xml").exists() }
 
     @Test fun everyLanguageHasEveryTextWithTheSameValues() =
         translated.forEach { assertEquals(it, texts("values"), texts(it)) }

@@ -99,4 +99,25 @@
     <string name="blood_pressure">血圧</string>
     <string name="temperature">体温</string>
     <string name="pulse">脈拍</string>
+    <string name="tab_today">今日</string>
+    <string name="saved_today">今日の保存分</string>
+    <string name="nothing_today">今日はまだ保存された診察がありません。</string>
+    <string name="items_title">確認する項目</string>
+    <string name="checked_count">%2$d 件中 %1$d 件確認済み</string>
+    <string name="note_title">記録</string>
+    <string name="share_pdf">PDFを共有</string>
+    <string name="report_title">診察レポート</string>
+    <string name="report_demo">架空データによるデモです。診療記録ではありません。</string>
+    <string name="security">セキュリティ</string>
+    <string name="app_lock">アプリをロック</string>
+    <string name="app_lock_hint">指紋または画面ロックが必要になります。</string>
+    <string name="no_screen_lock">先に端末の画面ロックを設定してください。</string>
+    <string name="unlock">ロック解除</string>
+    <string name="locked_title">ClairSanté はロックされています</string>
+    <string name="edit_department">見出しとキーワードを編集</string>
+    <string name="heading_name">見出し名</string>
+    <string name="key_words">キーワード（カンマ区切り）</string>
+    <string name="add_heading">見出しを追加</string>
+    <string name="reset_default">初期状態に戻す</string>
+    <string name="step_patient">患者</string>
 </resources>

@@ -99,4 +99,25 @@
     <string name="blood_pressure">रक्तचाप</string>
     <string name="temperature">तापमान</string>
     <string name="pulse">नाड़ी</string>
+    <string name="tab_today">आज</string>
+    <string name="saved_today">आज सहेजे गए</string>
+    <string name="nothing_today">आज अभी कोई परामर्श सहेजा नहीं गया।</string>
+    <string name="items_title">जाँचने योग्य प्रविष्टियाँ</string>
+    <string name="checked_count">%2$d में से %1$d जाँचे गए</string>
+    <string name="note_title">नोट</string>
+    <string name="share_pdf">PDF साझा करें</string>
+    <string name="report_title">परामर्श रिपोर्ट</string>
+    <string name="report_demo">काल्पनिक डेटा वाला डेमो। यह मेडिकल रिकॉर्ड नहीं है।</string>
+    <string name="security">सुरक्षा</string>
+    <string name="app_lock">ऐप लॉक करें</string>
+    <string name="app_lock_hint">फ़िंगरप्रिंट या स्क्रीन लॉक माँगता है।</string>
+    <string name="no_screen_lock">पहले फ़ोन में स्क्रीन लॉक लगाएँ।</string>
+    <string name="unlock">अनलॉक करें</string>
+    <string name="locked_title">ClairSanté लॉक है</string>
+    <string name="edit_department">शीर्षक और मुख्य शब्द बदलें</string>
+    <string name="heading_name">शीर्षक का नाम</string>
+    <string name="key_words">मुख्य शब्द, कॉमा से अलग</string>
+    <string name="add_heading">शीर्षक जोड़ें</string>
+    <string name="reset_default">मूल रूप पर लौटाएँ</string>
+    <string name="step_patient">मरीज़</string>
 </resources>

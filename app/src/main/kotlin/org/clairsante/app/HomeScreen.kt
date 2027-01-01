@@ -1,0 +1,69 @@
+package org.clairsante.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import java.text.DateFormat
+import java.util.Calendar
+import java.util.Date
+
+/** The day's work: start a visit, pick up an unfinished one, see what was saved. */
+@Composable
+fun HomeScreen(visit: VisitViewModel) {
+    val time = DateFormat.getTimeInstance(DateFormat.SHORT)
+    val midnight = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+    val today = visit.records
+        .flatMap { record -> record.visits.filter { it.savedAt >= midnight }.map { record to it } }
+        .sortedByDescending { it.second.savedAt }
+    Page(stringResource(R.string.tab_today)) {
+        Text(
+            "${DateFormat.getDateInstance(DateFormat.FULL).format(Date())} · ${visit.chosenProfile.name(currentLanguage())}",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Button(
+            onClick = { visit.show(Screen.RECORD) },
+            colors = ButtonDefaults.buttonColors(containerColor = RecordRed, contentColor = Color.White),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+        ) { Text(stringResource(R.string.new_visit), style = MaterialTheme.typography.titleLarge) }
+        if (visit.drafts.isNotEmpty()) {
+            Text(stringResource(R.string.unfinished), style = MaterialTheme.typography.titleMedium)
+            visit.drafts.forEach { saved ->
+                Panel(DateFormat.getDateTimeInstance().format(Date(saved.updatedAt))) {
+                    saved.draft.entries.firstOrNull()?.let { Text(it.text, maxLines = 2) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { visit.resume(saved) }) { Text(stringResource(R.string.resume)) }
+                        TextButton(onClick = { visit.deleteDraft(saved) }) { Text(stringResource(R.string.delete)) }
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.saved_today), style = MaterialTheme.typography.titleMedium)
+        if (today.isEmpty()) Text(stringResource(R.string.nothing_today))
+        today.take(30).forEach { (record, saved) ->
+            Box(Modifier.clickable { visit.view(record) }) {
+                Panel {
+                    Text(record.patient.name, style = MaterialTheme.typography.titleMedium)
+                    Text(time.format(Date(saved.savedAt)), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}

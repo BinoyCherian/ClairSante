@@ -1,5 +1,9 @@
 package org.clairsante.app
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import android.content.Context
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Arrangement
@@ -24,21 +28,34 @@ import androidx.compose.ui.unit.dp
 val Teal = Color(0xFF0B6E62)
 val RecordRed = Color(0xFFD13438)
 
-@Composable
-fun ClairTheme(content: @Composable () -> Unit) = MaterialTheme(
-    colorScheme = lightColorScheme(
-        primary = Teal,
-        onPrimary = Color.White,
-        primaryContainer = Color(0xFFD5EFEA),
-        onPrimaryContainer = Color(0xFF052E29),
-        secondaryContainer = Color(0xFFD5EFEA),
-        onSecondaryContainer = Color(0xFF052E29),
-        background = Color(0xFFF4F7F6),
-        surface = Color(0xFFF4F7F6),
-        surfaceContainer = Color.White,
-    ),
-    content = content,
+private val light = lightColorScheme(
+    primary = Teal,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD5EFEA),
+    onPrimaryContainer = Color(0xFF052E29),
+    secondaryContainer = Color(0xFFD5EFEA),
+    onSecondaryContainer = Color(0xFF052E29),
+    background = Color(0xFFF4F7F6),
+    surface = Color(0xFFF4F7F6),
+    surfaceContainer = Color.White,
 )
+
+private val dark = darkColorScheme(
+    primary = Color(0xFF7BD6C6),
+    onPrimary = Color(0xFF00382F),
+    primaryContainer = Color(0xFF00504A),
+    onPrimaryContainer = Color(0xFFD5EFEA),
+    secondaryContainer = Color(0xFF00504A),
+    onSecondaryContainer = Color(0xFFD5EFEA),
+    background = Color(0xFF0F1514),
+    surface = Color(0xFF0F1514),
+    surfaceContainer = Color(0xFF1B2422),
+)
+
+/** Follows the phone's light or dark setting. */
+@Composable
+fun ClairTheme(content: @Composable () -> Unit) =
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) dark else light, content = content)
 
 /** A scrolling screen with a large title. */
 @Composable
@@ -55,7 +72,7 @@ fun Page(title: String, content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun Panel(
     title: String? = null,
-    color: Color = Color.White,
+    color: Color = MaterialTheme.colorScheme.surfaceContainer,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -64,7 +81,7 @@ fun Panel(
         colors = CardDefaults.cardColors(containerColor = color),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            title?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = Teal) }
+            title?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
             content()
         }
     }
@@ -75,20 +92,20 @@ fun Panel(
 fun currentLanguage(): String = LocalConfiguration.current.locales[0].language
 
 /** Stored codes are shown in the screen's language. */
-@Composable
-fun summary(item: Item): String {
-    val values = item.values.mapIndexed { index, value ->
-        when {
-            item.kind == Kind.ALLERGY && index == 1 && value == "present" -> stringResource(R.string.allergic)
-            item.kind == Kind.ALLERGY && index == 1 && value == "none" -> stringResource(R.string.not_allergic)
-            item.kind == Kind.OBSERVATION && value == "Blood pressure" -> stringResource(R.string.blood_pressure)
-            item.kind == Kind.OBSERVATION && value == "Temperature" -> stringResource(R.string.temperature)
-            item.kind == Kind.OBSERVATION && value == "Pulse" -> stringResource(R.string.pulse)
-            else -> value
-        }
+fun describe(context: Context, item: Item): String = item.values.mapIndexed { index, value ->
+    val word = when {
+        item.kind == Kind.ALLERGY && index == 1 && value == "present" -> R.string.allergic
+        item.kind == Kind.ALLERGY && index == 1 && value == "none" -> R.string.not_allergic
+        item.kind == Kind.OBSERVATION && value == "Blood pressure" -> R.string.blood_pressure
+        item.kind == Kind.OBSERVATION && value == "Temperature" -> R.string.temperature
+        item.kind == Kind.OBSERVATION && value == "Pulse" -> R.string.pulse
+        else -> null
     }
-    return values.filter { it.isNotBlank() }.joinToString(" · ")
-}
+    if (word == null) value else context.getString(word)
+}.filter { it.isNotBlank() }.joinToString(" · ")
+
+@Composable
+fun summary(item: Item): String = describe(LocalContext.current, item)
 
 /** Name, birth date and what is recorded, to check it is the right person. */
 @Composable

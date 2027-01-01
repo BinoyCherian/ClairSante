@@ -53,9 +53,13 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          profile: pixel_5
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           # One line, because each line runs in its own shell. On failure, print the report, which names the test.
-          script: gradle --no-daemon connectedDebugAndroidTest || { find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} +; exit 1; }
+          # The second line starts the optimised app itself, in dark mode, to see that it does not crash.
+          script: |
+            gradle --no-daemon connectedDebugAndroidTest || { find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} +; exit 1; }
+            gradle --no-daemon assembleRelease && adb install -r app/build/outputs/apk/release/app-release.apk && adb shell cmd uimode night yes && adb shell am start -W -n org.clairsante.app/.MainActivity && sleep 15 && adb shell pidof org.clairsante.app && adb exec-out screencap -p > release-dark.png || { adb logcat -d -s AndroidRuntime:E; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -63,3 +67,10 @@ jobs:
           path: app/build/outputs/connected_android_test_additional_output/**/*.png
           if-no-files-found: warn
           retention-days: 14
+      # Copies in the log, for looking at the screens without downloading them.
+      - if: always()
+        run: |
+          { find app/build/outputs/connected_android_test_additional_output -name '*.png'; ls release-dark.png; } | sort | while read -r f; do
+            # Short lines, because very long ones are dropped from the log.
+            base64 -w 4000 "$f" | sed "s/^/SCREEN $(basename "$f" .png) /"
+          done

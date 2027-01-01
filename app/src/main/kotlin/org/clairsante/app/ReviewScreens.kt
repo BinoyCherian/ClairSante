@@ -13,6 +13,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,47 +30,67 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ReviewScreen(visit: VisitViewModel) {
     BackHandler { visit.show(Screen.RECORD) }
-    Page(stringResource(R.string.review)) {
-        PatientPicker(visit)
-        if (visit.items.isNotEmpty()) Text(stringResource(R.string.tick_hint))
-        visit.items.forEachIndexed { index, item ->
-            Panel(stringResource(item.kind.title)) {
-                if (item.source.isNotEmpty()) Text(stringResource(R.string.heard, item.source), style = MaterialTheme.typography.bodySmall)
-                item.kind.labels.forEachIndexed { field, label ->
-                    if (item.kind == Kind.ALLERGY && field == 1) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("present" to R.string.allergic, "none" to R.string.not_allergic).forEach { (value, name) ->
-                                FilterChip(
-                                    selected = item.values[1] == value,
-                                    onClick = { visit.edit(index, 1, value) },
-                                    label = { Text(stringResource(name)) },
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f)) {
+            Page(stringResource(R.string.review)) {
+                Step(1, stringResource(R.string.step_patient))
+                PatientPicker(visit)
+                Step(2, stringResource(R.string.items_title))
+                if (visit.items.isNotEmpty()) Text(stringResource(R.string.tick_hint))
+                visit.items.forEachIndexed { index, item ->
+                    Panel(stringResource(item.kind.title)) {
+                        if (item.source.isNotEmpty()) Text(stringResource(R.string.heard, item.source), style = MaterialTheme.typography.bodySmall)
+                        item.kind.labels.forEachIndexed { field, label ->
+                            if (item.kind == Kind.ALLERGY && field == 1) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf("present" to R.string.allergic, "none" to R.string.not_allergic).forEach { (value, name) ->
+                                        FilterChip(
+                                            selected = item.values[1] == value,
+                                            onClick = { visit.edit(index, 1, value) },
+                                            label = { Text(stringResource(name)) },
+                                        )
+                                    }
+                                }
+                            } else {
+                                OutlinedTextField(
+                                    value = item.values[field],
+                                    onValueChange = { visit.edit(index, field, it) },
+                                    label = { Text(stringResource(label)) },
+                                    modifier = Modifier.fillMaxWidth(),
                                 )
                             }
                         }
-                    } else {
-                        OutlinedTextField(
-                            value = item.values[field],
-                            onValueChange = { visit.edit(index, field, it) },
-                            label = { Text(stringResource(label)) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(item.confirmed, { visit.tick(index, it) }, enabled = item.complete)
+                            Text(stringResource(R.string.correct), Modifier.weight(1f))
+                            TextButton(onClick = { visit.remove(index) }) { Text(stringResource(R.string.remove)) }
+                        }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(item.confirmed, { visit.tick(index, it) }, enabled = item.complete)
-                    Text(stringResource(R.string.correct), Modifier.weight(1f))
-                    TextButton(onClick = { visit.remove(index) }) { Text(stringResource(R.string.remove)) }
+                AddByHand(visit)
+                Step(3, stringResource(R.string.note_title))
+                Panel { visit.entries.forEach { Text(it.text) } }
+                TextButton(onClick = { visit.show(Screen.RECORD) }) { Text(stringResource(R.string.back_to_note)) }
+            }
+        }
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (visit.selected == null) {
+                    Text(stringResource(R.string.choose_patient), color = MaterialTheme.colorScheme.error)
+                } else if (visit.items.isNotEmpty()) {
+                    Text(stringResource(R.string.checked_count, visit.items.count { it.confirmed }, visit.items.size))
+                }
+                Button(onClick = { visit.save() }, enabled = visit.canSave, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.confirm_save))
                 }
             }
         }
-        AddByHand(visit)
-        if (visit.selected == null) Text(stringResource(R.string.choose_patient), color = MaterialTheme.colorScheme.error)
-        Button(onClick = { visit.save() }, enabled = visit.canSave, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.confirm_save))
-        }
-        TextButton(onClick = { visit.show(Screen.RECORD) }) { Text(stringResource(R.string.back_to_note)) }
     }
 }
+
+@Composable
+private fun Step(number: Int, title: String) =
+    Text("$number · $title", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
 
 @Composable
 private fun PatientPicker(visit: VisitViewModel) {

@@ -99,4 +99,25 @@
     <string name="blood_pressure">Blutdruck</string>
     <string name="temperature">Temperatur</string>
     <string name="pulse">Puls</string>
+    <string name="tab_today">Heute</string>
+    <string name="saved_today">Heute gespeichert</string>
+    <string name="nothing_today">Heute noch kein Besuch gespeichert.</string>
+    <string name="items_title">Zu prüfende Einträge</string>
+    <string name="checked_count">%1$d von %2$d geprüft</string>
+    <string name="note_title">Notiz</string>
+    <string name="share_pdf">Als PDF teilen</string>
+    <string name="report_title">Besuchsbericht</string>
+    <string name="report_demo">Demo mit erfundenen Daten. Keine Patientenakte.</string>
+    <string name="security">Sicherheit</string>
+    <string name="app_lock">App sperren</string>
+    <string name="app_lock_hint">Fragt nach Fingerabdruck oder Displaysperre.</string>
+    <string name="no_screen_lock">Richten Sie zuerst eine Displaysperre ein.</string>
+    <string name="unlock">Entsperren</string>
+    <string name="locked_title">ClairSanté ist gesperrt</string>
+    <string name="edit_department">Überschriften und Schlüsselwörter bearbeiten</string>
+    <string name="heading_name">Name der Überschrift</string>
+    <string name="key_words">Schlüsselwörter, durch Kommas getrennt</string>
+    <string name="add_heading">Überschrift hinzufügen</string>
+    <string name="reset_default">Original wiederherstellen</string>
+    <string name="step_patient">Patient</string>
 </resources>

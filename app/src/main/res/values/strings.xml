@@ -99,4 +99,25 @@
     <string name="blood_pressure">Blood pressure</string>
     <string name="temperature">Temperature</string>
     <string name="pulse">Pulse</string>
+    <string name="tab_today">Today</string>
+    <string name="saved_today">Saved today</string>
+    <string name="nothing_today">No visit saved today yet.</string>
+    <string name="items_title">Items to check</string>
+    <string name="checked_count">%1$d of %2$d checked</string>
+    <string name="note_title">Note</string>
+    <string name="share_pdf">Share PDF</string>
+    <string name="report_title">Visit report</string>
+    <string name="report_demo">Demonstration with made-up data. Not a medical record.</string>
+    <string name="security">Security</string>
+    <string name="app_lock">Lock the app</string>
+    <string name="app_lock_hint">Asks for your fingerprint or screen lock.</string>
+    <string name="no_screen_lock">Set a screen lock on the phone first.</string>
+    <string name="unlock">Unlock</string>
+    <string name="locked_title">ClairSanté is locked</string>
+    <string name="edit_department">Edit headings and key words</string>
+    <string name="heading_name">Heading name</string>
+    <string name="key_words">Key words, separated by commas</string>
+    <string name="add_heading">Add heading</string>
+    <string name="reset_default">Reset to original</string>
+    <string name="step_patient">Patient</string>
 </resources>

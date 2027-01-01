@@ -99,4 +99,25 @@
     <string name="blood_pressure">இரத்த அழுத்தம்</string>
     <string name="temperature">உடல் வெப்பநிலை</string>
     <string name="pulse">நாடித்துடிப்பு</string>
+    <string name="tab_today">இன்று</string>
+    <string name="saved_today">இன்று சேமித்தவை</string>
+    <string name="nothing_today">இன்று இன்னும் பரிசோதனை எதுவும் சேமிக்கப்படவில்லை.</string>
+    <string name="items_title">சரிபார்க்க வேண்டியவை</string>
+    <string name="checked_count">%2$d இல் %1$d சரிபார்க்கப்பட்டது</string>
+    <string name="note_title">குறிப்பு</string>
+    <string name="share_pdf">PDF பகிர்</string>
+    <string name="report_title">பரிசோதனை அறிக்கை</string>
+    <string name="report_demo">கற்பனைத் தரவுடன் ஒரு டெமோ. இது மருத்துவப் பதிவு அல்ல.</string>
+    <string name="security">பாதுகாப்பு</string>
+    <string name="app_lock">செயலியைப் பூட்டு</string>
+    <string name="app_lock_hint">கைரேகை அல்லது திரைப் பூட்டைக் கேட்கும்.</string>
+    <string name="no_screen_lock">முதலில் தொலைபேசியில் திரைப் பூட்டை அமைக்கவும்.</string>
+    <string name="unlock">திற</string>
+    <string name="locked_title">ClairSanté பூட்டப்பட்டுள்ளது</string>
+    <string name="edit_department">தலைப்புகளையும் குறிச்சொற்களையும் திருத்து</string>
+    <string name="heading_name">தலைப்பின் பெயர்</string>
+    <string name="key_words">குறிச்சொற்கள் (காற்புள்ளியால் பிரிக்கவும்)</string>
+    <string name="add_heading">தலைப்பைச் சேர்</string>
+    <string name="reset_default">அசல் நிலைக்கு மீட்டமை</string>
+    <string name="step_patient">நோயாளி</string>
 </resources>
