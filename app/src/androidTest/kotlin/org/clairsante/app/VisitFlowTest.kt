@@ -25,6 +25,7 @@ class VisitFlowTest {
     /** Kept with the build so the screens can be looked at. */
     private fun shot(name: String) {
         app.waitForIdle()
+        Thread.sleep(700) // The emulator can be a frame or more behind.
         val folder = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir") ?: return
         val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
         File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
