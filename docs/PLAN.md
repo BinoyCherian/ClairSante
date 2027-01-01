@@ -25,9 +25,19 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - App lock with the phone's screen lock; encrypted database.
 - Headings and key words can be edited on the phone.
 
+## Step 2b: records and tools
+- Corrections that keep the original, patient editing and merging duplicates.
+- Follow-ups, referral letters and patient instructions, quick phrases, photos.
+- Password-protected backup and restore.
+
+## Future: offline speech with Whisper
+- Not built; to be revisited.
+- The model would add roughly 75 to 500 MB. Proposed: about 140 MB inside the APK, so no internet is needed.
+- Compare it with the phone's recognition on French medical sentences before keeping it.
+
 ## Step 3: AI engines
 - One interface for speech-to-text and note writing, chosen in settings.
-- Test French medical speech, then compare phone recognition with Whisper.
+- Test French medical speech on the phone.
 - A server model once a server exists.
 
 ## Step 4: server and access
