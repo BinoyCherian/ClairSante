@@ -1,5 +1,8 @@
 package org.clairsante.app
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import java.time.LocalDate
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -68,6 +71,18 @@ fun ReviewScreen(visit: VisitViewModel) {
                     }
                 }
                 AddByHand(visit)
+                Panel(stringResource(R.string.follow_ups)) {
+                    visit.followUps.forEachIndexed { index, planned ->
+                        Text(planned.text)
+                        Text(stringResource(R.string.due, dayText(LocalDate.now().toEpochDay() + planned.days)))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(planned.confirmed, { visit.tickFollowUp(index, it) })
+                            Text(stringResource(R.string.correct), Modifier.weight(1f))
+                            TextButton(onClick = { visit.removeFollowUp(index) }) { Text(stringResource(R.string.remove)) }
+                        }
+                    }
+                    AddFollowUp(visit)
+                }
                 Step(3, stringResource(R.string.note_title))
                 Panel { visit.entries.forEach { Text(it.text) } }
                 TextButton(onClick = { visit.show(Screen.RECORD) }) { Text(stringResource(R.string.back_to_note)) }
@@ -145,4 +160,28 @@ private fun AddByHand(visit: VisitViewModel) {
             }
         }
     }
+}
+
+@Composable
+private fun AddFollowUp(visit: VisitViewModel) {
+    var days by rememberSaveable { mutableStateOf("") }
+    var what by rememberSaveable { mutableStateOf("") }
+    OutlinedTextField(
+        value = days,
+        onValueChange = { text -> days = text.filter { it in '0'..'9' }.take(4) },
+        label = { Text(stringResource(R.string.in_days)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = what,
+        onValueChange = { what = it },
+        label = { Text(stringResource(R.string.what_for)) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    TextButton(
+        enabled = (days.toIntOrNull() ?: 0) > 0 && what.isNotBlank(),
+        onClick = { visit.addFollowUp(days.toInt(), what); days = ""; what = "" },
+    ) { Text(stringResource(R.string.add_follow_up)) }
 }

@@ -13,6 +13,9 @@ data class Draft(
     val entries: List<Entry>,
     val items: List<Item>,
     val extracted: Set<String>,
+    val amends: Long? = null,
+    val followUps: List<Planned> = emptyList(),
+    val photos: List<Long> = emptyList(),
 ) {
     fun toJson(): String = JSONObject()
         .put("profile", profile)
@@ -29,6 +32,16 @@ data class Draft(
             ),
         )
         .put("extracted", JSONArray(extracted.toList()))
+        .put("amends", amends ?: -1L)
+        .put(
+            "followUps",
+            JSONArray(
+                followUps.map {
+                    JSONObject().put("days", it.days).put("text", it.text).put("source", it.source).put("confirmed", it.confirmed)
+                },
+            ),
+        )
+        .put("photos", JSONArray(photos))
         .toString()
 
     companion object {
@@ -46,6 +59,13 @@ data class Draft(
                     Item(Kind.valueOf(it.getString("kind")), it.getJSONArray("values").texts(), it.getString("source"), it.getBoolean("confirmed"))
                 },
                 extracted = array("extracted").texts().toSet(),
+                amends = root.optLong("amends", -1).takeIf { it >= 0 },
+                followUps = root.optJSONArray("followUps")?.let { list ->
+                    (0 until list.length()).map(list::getJSONObject).map {
+                        Planned(it.getInt("days"), it.getString("text"), it.getString("source"), it.getBoolean("confirmed"))
+                    }
+                }.orEmpty(),
+                photos = root.optJSONArray("photos")?.let { list -> (0 until list.length()).map(list::getLong) }.orEmpty(),
             )
         }
     }

@@ -31,7 +31,7 @@ fun HomeScreen(visit: VisitViewModel) {
         set(Calendar.MILLISECOND, 0)
     }.timeInMillis
     val today = visit.records
-        .flatMap { record -> record.visits.filter { it.savedAt >= midnight }.map { record to it } }
+        .flatMap { record -> record.current.filter { it.savedAt >= midnight }.map { record to it } }
         .sortedByDescending { it.second.savedAt }
     Page(stringResource(R.string.tab_today)) {
         Text(
@@ -51,6 +51,21 @@ fun HomeScreen(visit: VisitViewModel) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { visit.resume(saved) }) { Text(stringResource(R.string.resume)) }
                         TextButton(onClick = { visit.deleteDraft(saved) }) { Text(stringResource(R.string.delete)) }
+                    }
+                }
+            }
+        }
+        if (visit.reminders.isNotEmpty()) {
+            Text(stringResource(R.string.follow_ups), style = MaterialTheme.typography.titleMedium)
+            val byId = visit.records.associateBy { it.patient.id }
+            visit.reminders.take(20).forEach { reminder ->
+                val record = byId[reminder.patientId] ?: return@forEach
+                Panel(stringResource(R.string.due, dayText(reminder.due))) {
+                    Text(record.patient.name, style = MaterialTheme.typography.titleMedium)
+                    Text(reminder.text)
+                    Row {
+                        TextButton(onClick = { visit.finish(reminder) }) { Text(stringResource(R.string.done)) }
+                        TextButton(onClick = { visit.view(record) }) { Text(stringResource(R.string.tab_patients)) }
                     }
                 }
             }

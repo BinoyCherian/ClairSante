@@ -1,5 +1,6 @@
 package org.clairsante.app
 
+import org.json.JSONArray
 import android.content.Context
 import java.util.Locale
 
@@ -10,6 +11,16 @@ class Settings(context: Context) {
     var profile: String
         get() = prefs.getString("profile", "general")!!
         set(value) = prefs.edit().putString("profile", value).apply()
+
+    fun phrases(profile: String): List<String> {
+        val stored = prefs.getString("phrases_$profile", null)
+        if (stored != null) return JSONArray(stored).let { list -> (0 until list.length()).map(list::getString) }
+        return if (speech == "fr") listOf("Examen normal.", "Pas d'allergies connues.")
+            else listOf("Examination normal.", "No known allergies.")
+    }
+
+    fun setPhrases(profile: String, phrases: List<String>) =
+        prefs.edit().putString("phrases_$profile", JSONArray(phrases).toString()).apply()
 
     var locked: Boolean
         get() = prefs.getBoolean("locked", false)

@@ -1,5 +1,7 @@
 package org.clairsante.app
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -77,9 +79,11 @@ fun PatientScreen(visit: VisitViewModel) {
             listOf(record.patient.birthDate, "#${record.patient.id}").filter { it.isNotBlank() }.joinToString(" · "),
         )
         if (record.allergies.isEmpty()) Text(stringResource(R.string.no_allergy))
+        if (record.patient.former.isNotBlank()) Text(stringResource(R.string.previously, record.patient.former))
+        PatientChanges(visit, record)
         // Empty headings stay hidden.
         Kind.entries.forEach { kind ->
-            val lines = record.visits.flatMap { saved ->
+            val lines = record.current.flatMap { saved ->
                 saved.items.filter { it.kind == kind }.map { saved.savedAt to it }
             }
             if (lines.isNotEmpty()) {
@@ -92,19 +96,80 @@ fun PatientScreen(visit: VisitViewModel) {
             var open by remember(saved) { mutableStateOf(false) }
             Box(Modifier.clickable { open = !open }) {
                 Panel(stringResource(R.string.visit_note, DateFormat.getDateTimeInstance().format(Date(saved.savedAt)))) {
+                    if (saved.replaced) Text(stringResource(R.string.replaced), color = MaterialTheme.colorScheme.error)
+                    if (saved.amends != null) Text(stringResource(R.string.corrected))
                     if (open) {
                         Text(stringResource(if (saved.recordingAgreed) R.string.agreed_noted else R.string.no_agreement))
                         saved.note.forEach { Text(it.text) }
-                        OutlinedButton(
-                            onClick = {
-                                Report.share(context, Report.blocks(context, record, saved, visit.profiles, language))
-                            },
-                        ) { Text(stringResource(R.string.share_pdf)) }
+                        saved.photos.forEach { Photo(visit, it) }
+                        if (!saved.replaced) {
+                            OutlinedButton(
+                                onClick = {
+                                    visit.expectReturn()
+                                    Report.share(context, Report.blocks(context, record, saved, visit.profiles, language))
+                                },
+                            ) { Text(stringResource(R.string.share_pdf)) }
+                            LetterKind.entries.forEach { kind ->
+                                TextButton(onClick = { visit.write(kind, record, saved) }) { Text(stringResource(kind.title)) }
+                            }
+                            TextButton(onClick = { visit.correct(record, saved) }) { Text(stringResource(R.string.correct_visit)) }
+                        }
                     } else {
                         Text(stringResource(R.string.tap_to_read), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
+        }
+    }
+}
+
+/** Correcting the name or birth date, and joining two entries for the same person. */
+@Composable
+private fun PatientChanges(visit: VisitViewModel, record: PatientRecord) {
+    val patient = record.patient
+    var editing by rememberSaveable(patient.id) { mutableStateOf(false) }
+    var merging by rememberSaveable(patient.id) { mutableStateOf(false) }
+    Row {
+        TextButton(onClick = { editing = !editing; merging = false }) { Text(stringResource(R.string.edit_patient)) }
+        if (visit.records.size > 1) {
+            TextButton(onClick = { merging = !merging; editing = false }) { Text(stringResource(R.string.merge)) }
+        }
+    }
+    if (editing) {
+        var name by remember(patient) { mutableStateOf(patient.name) }
+        var birth by remember(patient) { mutableStateOf(patient.birthDate) }
+        Panel {
+            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.name)) })
+            OutlinedTextField(value = birth, onValueChange = { birth = it }, label = { Text(stringResource(R.string.birth_optional)) })
+            Button(enabled = name.isNotBlank(), onClick = { visit.updatePatient(patient.id, name, birth); editing = false }) {
+                Text(stringResource(R.string.save))
+            }
+        }
+    }
+    if (merging) {
+        var query by remember { mutableStateOf("") }
+        var chosen by remember { mutableStateOf<PatientRecord?>(null) }
+        Panel(stringResource(R.string.merge)) {
+            OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search_patient)) })
+            visit.search(query).filter { it.patient.id != patient.id }.take(5).forEach { other ->
+                Panel(color = MaterialTheme.colorScheme.background) {
+                    PatientFacts(other)
+                    OutlinedButton(onClick = { chosen = other }) { Text(stringResource(R.string.merge_yes)) }
+                }
+            }
+        }
+        chosen?.let { other ->
+            AlertDialog(
+                onDismissRequest = { chosen = null },
+                title = { Text(stringResource(R.string.merge)) },
+                text = { Text(stringResource(R.string.merge_question, "${other.patient.name} #${other.patient.id}")) },
+                confirmButton = {
+                    TextButton(onClick = { chosen = null; merging = false; visit.merge(other.patient.id, patient.id) }) {
+                        Text(stringResource(R.string.merge_yes))
+                    }
+                },
+                dismissButton = { TextButton(onClick = { chosen = null }) { Text(stringResource(R.string.cancel)) } },
+            )
         }
     }
 }

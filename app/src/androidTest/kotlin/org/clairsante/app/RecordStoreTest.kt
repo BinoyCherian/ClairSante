@@ -86,6 +86,43 @@ class RecordStoreTest {
         assertEquals("content", uri.scheme)
     }
 
+    @Test fun aCorrectionKeepsTheOriginal() {
+        val patient = store.addPatient("Test Patient", "")
+        val photo = store.addPhoto(byteArrayOf(1, 2, 3))
+        store.save(patient, true, note, items, photos = listOf(photo))
+        val first = store.visits(patient).single()
+        store.save(patient, true, note, items, amends = first.id, photos = first.photos)
+
+        val (corrected, original) = store.visits(patient)
+        assertEquals(first.id, corrected.amends)
+        assertEquals(true, original.replaced)
+        assertEquals(1, corrected.photos.size)
+        assertEquals(1, original.photos.size)
+    }
+
+    @Test fun mergingMovesEverythingAndRemembersTheName() {
+        val kept = store.addPatient("Marie Demo", "")
+        val duplicate = store.addPatient("Mari Demo", "")
+        store.save(duplicate, true, note, items, followUps = listOf(Planned(7, "Check", confirmed = true)), today = 100)
+        store.merge(duplicate, kept)
+
+        assertEquals("Mari Demo", store.patients().single().former)
+        assertEquals(1, store.visits(kept).size)
+        assertEquals(107L, store.followUps().single().due)
+    }
+
+    @Test fun aRestoredBackupIsTheSame() {
+        val patient = store.addPatient("Test Patient", "")
+        store.save(patient, true, note, items, photos = listOf(store.addPhoto(byteArrayOf(9, 8))))
+        val backup = store.export().toString()
+        val before = store.visits(patient)
+        store.deleteAll()
+        store.restore(org.json.JSONObject(backup))
+
+        assertEquals(before, store.visits(patient))
+        assertEquals(2, store.photo(before.single().photos.single())!!.size)
+    }
+
     @Test fun deletingRemovesEverything() {
         store.save(store.addPatient("Test Patient", ""), false, note, items)
         store.deleteAll()
