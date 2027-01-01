@@ -41,8 +41,14 @@ object Extractor {
     private fun words(list: String) = regex("(?<![\\p{L}])(?:$list)(?![\\p{L}])")
 
     private val doubt = words("peut-être|possible|possiblement|probable|maybe|might|perhaps|unsure|ne sait")
-    private val family = words("mère|père|frère|sœur|soeur|fils|fille|mother|father|brother|sister|son|daughter")
-    private val negation = words("pas|ne|jamais|aucun|aucune|arrêt|arrêté|arrête|stop|stopped|no|not|never|don't|doesn't")
+    private val family = words(
+        "mère|père|frères?|sœurs?|soeurs?|fils|filles?|parents?|mari|épouse|oncle|tante|" +
+            "mother|father|brothers?|sisters?|son|daughter|parents?|grandmother|grandfather|wife|husband|aunt|uncle",
+    )
+    private val negation = words(
+        "pas|ne|jamais|aucun|aucune|arrêt|arrêté|arrêtée|arrête|arrêter|cessé|cessée|interrompu|interrompue|" +
+            "stop|stopped|stopping|discontinue|discontinued|no|not|never|don't|doesn't",
+    )
     private val intent = words("prescris|prescrire|prescribe|will|vais|allons|should|devrait")
 
     private val allergyWord = words("allergique|allergie|allergic|allergy")

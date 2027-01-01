@@ -29,6 +29,10 @@ class ExtractorTest {
         listOf(
             "Je ne prends plus de metformine 500 mg.",
             "Stopped aspirin 75 mg.",
+            "Discontinued metformin 500 mg.",
+            "Metformine 500 mg interrompue.",
+            "Grandmother is allergic to penicillin.",
+            "His wife takes aspirin 75 mg.",
             "I will prescribe amoxicillin 500 mg.",
             "Peut-être allergique à l'aspirine.",
             "Sa mère est allergique à la pénicilline.",

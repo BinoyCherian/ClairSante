@@ -343,7 +343,8 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteDraft(saved: SavedDraft) {
         store.dropPhotos(saved.draft.photos)
         store.deleteDraft(saved.id)
-        drafts = store.drafts()
+        // The deleted visit may still be the one open on the Visit tab, which would bring it back.
+        if (saved.id == draftId) clear() else drafts = store.drafts()
     }
 
     fun discard() {

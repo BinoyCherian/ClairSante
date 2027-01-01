@@ -56,7 +56,9 @@ fun BackupSettings(visit: VisitViewModel) {
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) {
             result = runCatching {
-                context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(Backup.lock(visit.export(), password)) }
+                // Made before the file is opened, so that a failure does not empty an older backup.
+                val locked = Backup.lock(visit.export(), password)
+                context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(locked) }
             }.fold({ visit.backedUp(); R.string.backup_done }, { R.string.backup_failed })
         }
     }

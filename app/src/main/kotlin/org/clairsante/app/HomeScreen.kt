@@ -1,5 +1,10 @@
 package org.clairsante.app
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,9 +35,21 @@ fun HomeScreen(visit: VisitViewModel) {
         set(Calendar.SECOND, 0)
         set(Calendar.MILLISECOND, 0)
     }.timeInMillis
+    var deleting by remember { mutableStateOf<SavedDraft?>(null) }
     val today = visit.records
         .flatMap { record -> record.current.filter { it.savedAt >= midnight }.map { record to it } }
         .sortedByDescending { it.second.savedAt }
+    deleting?.let { saved ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.discard_question)) },
+            text = { Text(stringResource(R.string.discard_text)) },
+            confirmButton = {
+                TextButton(onClick = { deleting = null; visit.deleteDraft(saved) }) { Text(stringResource(R.string.discard)) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.keep)) } },
+        )
+    }
     Page(stringResource(R.string.tab_today)) {
         Text(
             "${DateFormat.getDateInstance(DateFormat.FULL).format(Date())} · ${visit.chosenProfile.name(currentLanguage())}",
@@ -50,7 +67,7 @@ fun HomeScreen(visit: VisitViewModel) {
                     saved.draft.entries.firstOrNull()?.let { Text(it.text, maxLines = 2) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { visit.resume(saved) }) { Text(stringResource(R.string.resume)) }
-                        TextButton(onClick = { visit.deleteDraft(saved) }) { Text(stringResource(R.string.delete)) }
+                        TextButton(onClick = { deleting = saved }) { Text(stringResource(R.string.delete)) }
                     }
                 }
             }
