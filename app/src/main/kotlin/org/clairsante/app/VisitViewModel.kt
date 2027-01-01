@@ -233,8 +233,11 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         view(records.first { it.patient.id == patient.id })
     }
 
-    /** Keeps the visit for later and starts with an empty one. */
-    fun setAside() = clear()
+    /** Keeps the visit for later and goes back to the day's list, where it can be resumed. */
+    fun setAside() {
+        clear()
+        screen = Screen.HOME
+    }
 
     fun resume(saved: SavedDraft) {
         clear()
