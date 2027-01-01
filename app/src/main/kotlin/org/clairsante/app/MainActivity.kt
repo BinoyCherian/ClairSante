@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
                     val screen = visit.screen
                     Tab(screen == Screen.HOME, R.drawable.ic_today, R.string.tab_today, Screen.HOME)
                     Tab(screen == Screen.RECORD || screen == Screen.REVIEW, R.drawable.ic_mic, R.string.tab_visit, Screen.RECORD)
-                    Tab(screen == Screen.PATIENTS || screen == Screen.PATIENT, R.drawable.ic_people, R.string.tab_patients, Screen.PATIENTS)
+                    Tab(screen == Screen.PATIENTS || screen == Screen.PATIENT || screen == Screen.LETTER, R.drawable.ic_people, R.string.tab_patients, Screen.PATIENTS)
                     Tab(screen == Screen.SETTINGS || screen == Screen.EDITOR, R.drawable.ic_settings, R.string.tab_settings, Screen.SETTINGS)
                 }
             },
@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
                     Screen.PATIENT -> PatientScreen(visit)
                     Screen.SETTINGS -> SettingsScreen(visit)
                     Screen.EDITOR -> EditorScreen(visit)
+                    Screen.LETTER -> LetterScreen(visit)
                 }
             }
         }

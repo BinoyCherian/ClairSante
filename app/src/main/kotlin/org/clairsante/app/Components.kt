@@ -1,5 +1,8 @@
 package org.clairsante.app
 
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -120,3 +123,6 @@ fun PatientFacts(record: PatientRecord) {
     val medications = record.medications.map { summary(it) }.joinToString("; ").ifEmpty { none }
     Text(stringResource(R.string.medication_line, medications))
 }
+
+/** A day counted since 1 January 1970, written the local way. */
+fun dayText(day: Long): String = LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))

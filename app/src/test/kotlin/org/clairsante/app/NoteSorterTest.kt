@@ -63,6 +63,19 @@ class NoteSorterTest {
         assertEquals(listOf(profile), Profiles.parse(CustomProfiles.toJson(listOf(profile))))
     }
 
+    @Test fun followUpsAreFoundOnlyWhenClear() {
+        assertEquals(14, FollowUps.planned("Come back in two weeks.").single().days)
+        assertEquals(3, FollowUps.planned("Contrôle dans 3 jours.").single().days)
+        assertEquals(emptyList<Planned>(), FollowUps.planned("Cough for two weeks."))
+        assertEquals(emptyList<Planned>(), FollowUps.planned("If not better in 3 days."))
+    }
+
+    @Test fun aBackupOpensOnlyWithItsPassword() {
+        val file = Backup.lock("records", "long password")
+        assertEquals("records", Backup.open(file, "long password"))
+        org.junit.Assert.assertThrows(Exception::class.java) { Backup.open(file, "wrong password") }
+    }
+
     @Test fun anUnfinishedVisitSurvivesSaving() {
         val draft = Draft(
             "dentistry", true, 4L, listOf(Entry(0, "Carie.", "TEETH")),

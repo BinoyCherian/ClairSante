@@ -1,5 +1,8 @@
 package org.clairsante.app
 
+import java.time.LocalDate
+import org.json.JSONArray
+import org.json.JSONObject
 import android.app.Application
 import android.os.SystemClock
 import androidx.compose.runtime.derivedStateOf
@@ -9,13 +12,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 
-enum class Screen { HOME, EDITOR, RECORD, REVIEW, PATIENTS, PATIENT, SETTINGS }
+enum class Screen { LETTER, HOME, EDITOR, RECORD, REVIEW, PATIENTS, PATIENT, SETTINGS }
 
 data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
     /** Prepared once, so that typing in a search box stays quick. */
     val searchKey = NoteSorter.normalise("${patient.name} ${patient.birthDate}")
 
-    private fun items(kind: Kind) = visits.flatMap { it.items }.filter { it.kind == kind }
+    /** Without the versions that a correction replaced. */
+    val current get() = visits.filter { !it.replaced }
+
+    private fun items(kind: Kind) = current.flatMap { it.items }.filter { it.kind == kind }
     val allergies get() = items(Kind.ALLERGY)
     val medications get() = items(Kind.MEDICATION)
 }
@@ -31,6 +37,17 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     val items = mutableStateListOf<Item>()
     private val extracted = mutableSetOf<String>()
     private var draftId: Long? = null
+    val followUps = mutableStateListOf<Planned>()
+    val photos = mutableStateListOf<Long>()
+    /** Set while a saved visit is being corrected. */
+    var amends by mutableStateOf<Long?>(null)
+        private set
+    var reminders by mutableStateOf(store.followUps())
+        private set
+    var letter by mutableStateOf<Letter?>(null)
+        private set
+    private var phraseChanges by mutableStateOf(0)
+    private var expectingSince = 0L
     private var nextId = 0
 
     var agreed by mutableStateOf(false)
@@ -64,7 +81,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     val canSave: Boolean
-        get() = selected != null && entries.isNotEmpty() && items.all { it.confirmed && it.complete }
+        get() = selected != null && entries.isNotEmpty() && items.all { it.confirmed && it.complete } && followUps.all { it.confirmed }
 
     fun search(query: String): List<PatientRecord> =
         NoteSorter.normalise(query).let { wanted -> records.filter { wanted in it.searchKey } }
@@ -75,11 +92,14 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun persist() {
-        if (entries.isEmpty() && items.isEmpty()) {
+        if (entries.isEmpty() && items.isEmpty() && followUps.isEmpty() && photos.isEmpty()) {
             draftId?.let(store::deleteDraft)
             draftId = null
         } else {
-            val draft = Draft(profile.id, agreed, selected?.patient?.id, entries.toList(), items.toList(), extracted.toSet())
+            val draft = Draft(
+                profile.id, agreed, selected?.patient?.id, entries.toList(), items.toList(), extracted.toSet(),
+                amends, followUps.toList(), photos.toList(),
+            )
             draftId = store.saveDraft(draftId, draft)
         }
         drafts = store.drafts()
@@ -115,6 +135,11 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         locked = false
     }
 
+    /** The camera or a file picker is about to open; coming back from it does not lock the app. */
+    fun expectReturn() {
+        expectingSince = SystemClock.elapsedRealtime()
+    }
+
     fun left() {
         if (!locked) leftAt = SystemClock.elapsedRealtime()
     }
@@ -122,7 +147,9 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun returned() {
         val away = leftAt != 0L && SystemClock.elapsedRealtime() - leftAt > 30_000
         leftAt = 0L
-        if (away && lockEnabled && hasScreenLock(getApplication())) locked = true
+        val expected = expectingSince != 0L && SystemClock.elapsedRealtime() - expectingSince < 5 * 60_000
+        expectingSince = 0L
+        if (!expected && away && lockEnabled && hasScreenLock(getApplication())) locked = true
     }
 
     fun chooseSpeech(language: String) {
@@ -196,7 +223,11 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         if (entries.isEmpty()) return
         val sentences = entries.map { it.text }.toSet()
         items.removeAll { it.source.isNotEmpty() && it.source !in sentences }
-        sentences.filterNot { it in extracted }.forEach { items.addAll(Extractor.items(it)) }
+        followUps.removeAll { it.source.isNotEmpty() && it.source !in sentences }
+        sentences.filterNot { it in extracted }.forEach {
+            items.addAll(Extractor.items(it))
+            followUps.addAll(FollowUps.planned(it))
+        }
         extracted.retainAll(sentences)
         extracted.addAll(sentences)
         screen = Screen.REVIEW
@@ -227,8 +258,12 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun save() {
         val patient = selected?.patient ?: return
         if (!canSave || screen != Screen.REVIEW) return
-        store.save(patient.id, agreed, entries.toList(), items.toList(), draftId)
+        store.save(
+            patient.id, agreed, entries.toList(), items.toList(), draftId,
+            amends, followUps.toList(), photos.toList(), LocalDate.now().toEpochDay(),
+        )
         records = load()
+        reminders = store.followUps()
         clear()
         view(records.first { it.patient.id == patient.id })
     }
@@ -249,17 +284,22 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         entries.addAll(draft.entries)
         items.addAll(draft.items)
         extracted.addAll(draft.extracted)
+        amends = draft.amends
+        followUps.addAll(draft.followUps)
+        photos.addAll(draft.photos)
         nextId = (draft.entries.maxOfOrNull { it.id } ?: -1) + 1
         screen = Screen.RECORD
         drafts = store.drafts()
     }
 
     fun deleteDraft(saved: SavedDraft) {
+        store.dropPhotos(saved.draft.photos)
         store.deleteDraft(saved.id)
         drafts = store.drafts()
     }
 
     fun discard() {
+        store.dropPhotos(photos.toList())
         draftId?.let(store::deleteDraft)
         clear()
     }
@@ -268,6 +308,9 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         entries.clear()
         items.clear()
         extracted.clear()
+        followUps.clear()
+        photos.clear()
+        amends = null
         agreed = false
         selected = null
         visitProfile = null
@@ -279,9 +322,122 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         store.deleteAll()
         Report.clear(getApplication())
         records = emptyList()
+        reminders = emptyList()
         viewed = null
         clear()
         screen = Screen.PATIENTS
+    }
+
+    /** Opens a copy of a saved visit. The original is kept. */
+    fun correct(record: PatientRecord, saved: SavedVisit) {
+        clear()
+        amends = saved.id
+        agreed = saved.recordingAgreed
+        selected = record
+        saved.note.forEach { entries.add(Entry(nextId++, it.text, it.section)) }
+        items.addAll(saved.items)
+        extracted.addAll(saved.note.map { it.text })
+        photos.addAll(saved.photos)
+        screen = Screen.RECORD
+        persist()
+    }
+
+    private fun refresh() {
+        records = load()
+        reminders = store.followUps()
+        drafts = store.drafts()
+        viewed = records.find { it.patient.id == viewed?.patient?.id }
+    }
+
+    fun updatePatient(id: Long, name: String, birthDate: String) {
+        if (name.isBlank()) return
+        store.updatePatient(id, name, birthDate)
+        refresh()
+        selected = records.find { it.patient.id == selected?.patient?.id }
+    }
+
+    /** Moves the records of a duplicate into the patient being viewed. */
+    fun merge(from: Long, into: Long) {
+        val wasSelected = selected?.patient?.id
+        store.merge(from, into)
+        refresh()
+        selected = records.find { it.patient.id == if (wasSelected == from) into else wasSelected }
+    }
+
+    fun addFollowUp(days: Int, text: String) {
+        followUps.add(Planned(days, text.trim(), confirmed = true))
+        persist()
+    }
+
+    fun tickFollowUp(index: Int, confirmed: Boolean) {
+        followUps[index] = followUps[index].copy(confirmed = confirmed)
+        persist()
+    }
+
+    fun removeFollowUp(index: Int) {
+        followUps.removeAt(index)
+        persist()
+    }
+
+    fun finish(reminder: FollowUp) {
+        store.finishFollowUp(reminder.id)
+        reminders = store.followUps()
+    }
+
+    fun addPhoto(data: ByteArray) {
+        photos.add(store.addPhoto(data))
+        persist()
+    }
+
+    fun removePhoto(id: Long) {
+        photos.remove(id)
+        store.dropPhotos(listOf(id))
+        persist()
+    }
+
+    fun photo(id: Long) = store.photo(id)
+
+    val phrases: List<String>
+        get() {
+            phraseChanges
+            return settings.phrases(profile.id)
+        }
+
+    fun addPhrase(text: String) = keepPhrases((phrases + text.trim()).distinct())
+
+    fun removePhrase(text: String) = keepPhrases(phrases - text)
+
+    private fun keepPhrases(list: List<String>) {
+        settings.setPhrases(profile.id, list)
+        phraseChanges++
+    }
+
+    fun write(kind: LetterKind, record: PatientRecord, saved: SavedVisit) {
+        letter = Letter(kind, record, saved)
+        screen = Screen.LETTER
+    }
+
+    /** The records and this phone's departments and phrases, as text. */
+    fun export(): String = JSONObject()
+        .put("records", store.export())
+        .put("profiles", CustomProfiles.toJson(changed))
+        .put("phrases", JSONObject().also { all -> profiles.forEach { all.put(it.id, JSONArray(settings.phrases(it.id))) } })
+        .toString()
+
+    fun restore(backup: String) {
+        val root = JSONObject(backup)
+        val departments = Profiles.parse(root.getString("profiles"))
+        store.restore(root.getJSONObject("records"))
+        keep(departments)
+        val all = root.getJSONObject("phrases")
+        all.keys().forEach { id ->
+            val list = all.getJSONArray(id)
+            settings.setPhrases(id, (0 until list.length()).map(list::getString))
+        }
+        phraseChanges++
+        clear()
+        viewed = null
+        refresh()
     }
 
     override fun onCleared() = store.close()

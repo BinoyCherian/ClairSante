@@ -46,6 +46,8 @@ fun SettingsScreen(visit: VisitViewModel) {
         LanguageSetting(
             stringResource(R.string.speech_language), APP_LANGUAGES, visit.speech, { languageName(it) },
         ) { visit.chooseSpeech(it) }
+        PhraseSettings(visit)
+        BackupSettings(visit)
         Panel(stringResource(R.string.security)) {
             val possible = hasScreenLock(context)
             Row(

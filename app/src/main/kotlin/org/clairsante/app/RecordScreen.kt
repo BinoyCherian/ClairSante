@@ -1,5 +1,7 @@
 package org.clairsante.app
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.AssistChip
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -63,7 +65,7 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.new_visit), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(if (visit.amends == null) R.string.new_visit else R.string.correct_visit), style = MaterialTheme.typography.headlineMedium)
             Text("${visit.profile.name(shown)} · ${languageName(visit.speech)}", style = MaterialTheme.typography.bodySmall)
             if (visit.entries.isEmpty()) {
                 Panel {
@@ -84,7 +86,9 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
                     Panel(title) { lines.forEach { EntryRow(it, visit, headings) { editing = it } } }
                 }
             }
-            if (visit.entries.isNotEmpty()) {
+            visit.photos.forEach { id -> Photo(visit, id) { visit.removePhoto(id) } }
+            AddPhoto(visit)
+            if (visit.entries.isNotEmpty() || visit.photos.isNotEmpty()) {
                 Row {
                     TextButton(onClick = { dictation.release(); visit.setAside() }) { Text(stringResource(R.string.set_aside)) }
                     TextButton(onClick = { askDiscard = true }) { Text(stringResource(R.string.discard_visit)) }
@@ -99,6 +103,14 @@ fun RecordScreen(visit: VisitViewModel, dictation: Dictation, hasMicrophone: () 
         ) {
             dictation.problem?.let { (message, code) -> Text(stringResource(message, code), color = MaterialTheme.colorScheme.error) }
             if (dictation.partial.isNotEmpty()) Text(dictation.partial)
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                visit.phrases.forEach { phrase ->
+                    AssistChip(onClick = { visit.add(phrase) }, label = { Text(phrase, maxLines = 1) })
+                }
+            }
             if (typing) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
