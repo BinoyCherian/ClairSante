@@ -70,13 +70,14 @@ fun LetterScreen(visit: VisitViewModel) {
     var text by rememberSaveable(letter.visit.id, letter.kind) {
         mutableStateOf(draftLetter(context, letter, visit.profiles, language))
     }
-    Page(stringResource(letter.kind.title)) {
+    val title = stringResource(letter.kind.title)
+    Page(title) {
         TextButton(onClick = { visit.show(Screen.PATIENT) }) { Text(stringResource(R.string.cancel)) }
         OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth())
         Button(
             onClick = {
                 visit.expectReturn()
-                Report.share(context, listOf(Block(context.getString(letter.kind.title), 16f, true), Block(text)))
+                Report.share(context, listOf(Block(title, 16f, true), Block(text)))
             },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.share_pdf)) }
