@@ -25,6 +25,10 @@ class ExtractorTest {
         assertEquals(listOf(listOf("Temperature", "38,5", "")), values("Température à 38,5."))
     }
 
+    @Test fun frenchSonIsNotAFamilyMember() {
+        assertEquals(listOf(listOf("Pulse", "80", "")), values("Son pouls à 80."))
+    }
+
     @Test fun unclearSentencesSuggestNothing() {
         listOf(
             "Je ne prends plus de metformine 500 mg.",
@@ -33,6 +37,8 @@ class ExtractorTest {
             "Metformine 500 mg interrompue.",
             "Grandmother is allergic to penicillin.",
             "His wife takes aspirin 75 mg.",
+            "Her son is allergic to penicillin.",
+            "Son has an allergy to penicillin.",
             "I will prescribe amoxicillin 500 mg.",
             "Peut-être allergique à l'aspirine.",
             "Sa mère est allergique à la pénicilline.",

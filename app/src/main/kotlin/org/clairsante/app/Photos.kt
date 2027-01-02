@@ -57,6 +57,7 @@ fun AddPhoto(visit: VisitViewModel) {
     val take = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
         val file = camera(context)
         if (taken) shrink(context, Uri.fromFile(file))?.let(visit::addPhoto)
+        visit.cameraClosed()
         // The unencrypted copy does not stay.
         file.delete()
     }
@@ -67,7 +68,7 @@ fun AddPhoto(visit: VisitViewModel) {
         OutlinedButton(
             onClick = {
                 val file = camera(context).apply { parentFile?.mkdirs() }
-                visit.expectReturn()
+                visit.cameraOpening()
                 runCatching { take.launch(FileProvider.getUriForFile(context, "${context.packageName}.reports", file)) }
             },
         ) { Text(stringResource(R.string.add_photo)) }

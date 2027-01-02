@@ -38,6 +38,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("locked", false)
         set(value) = prefs.edit().putBoolean("locked", value).apply()
 
+    /** While the camera is open: the id of the unfinished visit, or -1 if nothing is written yet. */
+    var photoFor: Long?
+        get() = if (prefs.contains("photo_for")) prefs.getLong("photo_for", -1) else null
+        set(value) = prefs.edit().apply { if (value == null) remove("photo_for") else putLong("photo_for", value) }.apply()
+
     /** One of APP_LANGUAGES. Follows the phone until chosen. */
     var speech: String
         get() = prefs.getString("speech", null) ?: Locale.getDefault().language.takeIf { it in APP_LANGUAGES } ?: "en"

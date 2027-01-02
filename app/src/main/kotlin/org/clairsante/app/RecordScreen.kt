@@ -129,7 +129,7 @@ fun RecordScreen(visit: VisitViewModel, dictation: SpeechEngine, hasMicrophone: 
                 RecordButton(dictation.listening) {
                     when {
                         dictation.listening -> dictation.stop()
-                        visit.agreed -> record()
+                        visit.mayRecord -> record()
                         else -> askAgreement = true
                     }
                 }

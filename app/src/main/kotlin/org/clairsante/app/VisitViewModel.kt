@@ -1,5 +1,10 @@
 package org.clairsante.app
 
+import android.net.Uri
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +33,11 @@ data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
 
 /** Every change to a visit is written to the phone straight away, so closing the app loses nothing. */
 class VisitViewModel(app: Application) : AndroidViewModel(app) {
+    init {
+        // A shared report is only needed while the other app reads it.
+        Report.clear(app)
+    }
+
     private val store = RecordStore(app)
     private val settings = Settings(app)
     private val shipped = CustomProfiles.defaults(app)
@@ -92,6 +102,9 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     private var nextId = 0
 
     var agreed by mutableStateOf(false)
+        private set
+    /** Agreement given for the visit as open now. A resumed or corrected visit asks again before recording. */
+    var mayRecord by mutableStateOf(false)
         private set
     var screen by mutableStateOf(Screen.HOME)
         private set
@@ -200,6 +213,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun agree() {
         agreed = true
+        mayRecord = true
         persist()
     }
 
@@ -361,6 +375,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         photos.clear()
         amends = null
         agreed = false
+        mayRecord = false
         selected = null
         visitProfile = null
         draftId = null
@@ -436,6 +451,15 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         reminders = store.followUps()
     }
 
+    fun cameraOpening() {
+        expectReturn()
+        settings.photoFor = draftId ?: -1
+    }
+
+    fun cameraClosed() {
+        settings.photoFor = null
+    }
+
     fun addPhoto(data: ByteArray) {
         photos.add(store.addPhoto(data))
         persist()
@@ -469,19 +493,37 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.LETTER
     }
 
+    /** True while a backup is written or read, which can take a while with many pictures. */
+    var backupBusy by mutableStateOf(false)
+        private set
+    /** The message about the last backup or restore. */
+    var backupResult by mutableStateOf<Int?>(null)
+
     /** The records and this phone's departments and phrases, as text. */
-    fun export(): String = JSONObject()
+    private fun export(): String = JSONObject()
         .put("records", store.export())
         .put("profiles", CustomProfiles.toJson(changed))
         .put("phrases", JSONObject().also { all -> profiles.forEach { all.put(it.id, JSONArray(settings.phrases(it.id))) } })
         .toString()
 
-    fun backedUp() = logged(Action.BACKUP_MADE)
+    fun backUp(uri: Uri, password: String) = inBackground {
+        withContext(Dispatchers.IO) {
+            // Made before the file is opened, so that a failure does not empty an older backup.
+            val locked = Backup.lock(export(), password)
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(locked) }
+        }
+        logged(Action.BACKUP_MADE)
+        R.string.backup_done
+    }
 
-    fun restore(backup: String) {
-        val root = JSONObject(backup)
-        val departments = Profiles.parse(root.getString("profiles"))
-        store.restore(root.getJSONObject("records"))
+    fun restoreFrom(uri: Uri, password: String) = inBackground {
+        val (root, departments) = withContext(Dispatchers.IO) {
+            val bytes = getApplication<Application>().contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+            val root = JSONObject(Backup.open(bytes, password))
+            val departments = Profiles.parse(root.getString("profiles"))
+            store.restore(root.getJSONObject("records"))
+            root to departments
+        }
         keep(departments)
         logged(Action.BACKUP_RESTORED)
         val all = root.getJSONObject("phrases")
@@ -493,6 +535,25 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         clear()
         viewed = null
         refresh()
+        R.string.restore_done
+    }
+
+    private fun inBackground(work: suspend () -> Int) {
+        backupBusy = true
+        backupResult = null
+        viewModelScope.launch {
+            backupResult = runCatching { work() }.getOrElse { R.string.backup_failed }
+            backupBusy = false
+        }
+    }
+
+    // Android may close the app while the camera is open. The visit is then opened again,
+    // so that the picture arrives in it. Runs last, once every property above exists.
+    init {
+        settings.photoFor?.let { id ->
+            val saved = drafts.find { it.id == id }
+            if (saved != null) resume(saved) else screen = Screen.RECORD
+        }
     }
 
     override fun onCleared() = store.close()

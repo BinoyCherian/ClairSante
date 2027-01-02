@@ -43,7 +43,9 @@ object Extractor {
     private val doubt = words("peut-être|possible|possiblement|probable|maybe|might|perhaps|unsure|ne sait")
     private val family = words(
         "mère|père|frères?|sœurs?|soeurs?|fils|filles?|parents?|mari|épouse|oncle|tante|" +
-            "mother|father|brothers?|sisters?|son|daughter|parents?|grandmother|grandfather|wife|husband|aunt|uncle",
+            "mother|father|brothers?|sisters?|daughter|parents?|grandmother|grandfather|wife|husband|aunt|uncle|" +
+            // "son" alone is also French for "his" or "her", so only the English uses count.
+            "(?:my|his|her|their|our|the) son|son(?='s| (?:is|has|was|had|takes))",
     )
     private val negation = words(
         "pas|ne|jamais|aucun|aucune|arrêt|arrêté|arrêtée|arrête|arrêter|cessé|cessée|interrompu|interrompue|" +
