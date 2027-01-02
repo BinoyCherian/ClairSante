@@ -182,4 +182,6 @@
     <string name="engine_phone">Reconocimiento de voz del teléfono</string>
     <string name="engine_rules">Reglas de palabras (sin IA)</string>
     <string name="engine_line">Preparado con: %1$s</string>
+    <string name="patient_name">Nombre</string>
+    <string name="any_known">Cualquier sustancia conocida</string>
 </resources>

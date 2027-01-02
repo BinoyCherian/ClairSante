@@ -6,7 +6,7 @@ object Checks {
     fun conflictingAllergies(allergies: List<Item>): List<String> {
         fun present(item: Item) = item.values[1].trim().lowercase() == "present"
         // "No known allergies" disagrees with every allergy recorded as present.
-        val noneKnown = allergies.any { it.values[0] == "any known" && !present(it) }
+        val noneKnown = allergies.any { it.values[0] == ANY_KNOWN && !present(it) }
         return allergies.groupBy { NoteSorter.normalise(it.values[0]) }
             .filter { (_, same) -> same.map(::present).toSet().size > 1 || (noneKnown && same.any(::present)) }
             .map { it.value.first().values[0] }

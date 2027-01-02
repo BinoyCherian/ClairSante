@@ -182,4 +182,6 @@
     <string name="engine_phone">手机语音识别</string>
     <string name="engine_rules">关键词规则（非 AI）</string>
     <string name="engine_line">生成方式：%1$s</string>
+    <string name="patient_name">姓名</string>
+    <string name="any_known">任何已知过敏原</string>
 </resources>

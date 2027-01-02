@@ -187,7 +187,7 @@ private fun PatientChanges(visit: VisitViewModel, record: PatientRecord) {
         var birth by remember(patient) { mutableStateOf(patient.birthDate) }
         var identifier by remember(patient) { mutableStateOf(patient.identifier) }
         Panel {
-            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.name)) })
+            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.patient_name)) })
             OutlinedTextField(value = birth, onValueChange = { birth = it }, label = { Text(stringResource(R.string.birth_optional)) })
             OutlinedTextField(value = identifier, onValueChange = { identifier = it }, label = { Text(stringResource(R.string.identifier)) })
             Button(enabled = name.isNotBlank(), onClick = { visit.updatePatient(patient.id, name, birth, identifier); editing = false }) {

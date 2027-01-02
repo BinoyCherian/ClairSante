@@ -9,6 +9,9 @@ enum class Kind(val title: Int, val labels: List<Int>) {
     IMAGING(R.string.kind_imaging, listOf(R.string.exam, R.string.report)),
 }
 
+/** Stored as the substance of "no known allergies". */
+const val ANY_KNOWN = "any known"
+
 /** Stored codes. A prescription is not proof that a medicine was taken or given. */
 val MEDICINE_STATUSES = listOf("taking", "given", "stopped")
 
@@ -78,7 +81,7 @@ object Extractor {
         if (doubt.containsMatchIn(text) || family.containsMatchIn(text) || text.endsWith("?")) return emptyList()
         fun item(kind: Kind, vararg values: String) = Item(kind, values.toList(), sentence)
 
-        if (noKnownAllergy.matches(text)) return listOf(item(Kind.ALLERGY, "any known", "none"))
+        if (noKnownAllergy.matches(text)) return listOf(item(Kind.ALLERGY, ANY_KNOWN, "none"))
         noAllergy.find(text)?.let { return listOf(item(Kind.ALLERGY, it.groupValues[1], "none")) }
         if (allergyWord.containsMatchIn(text)) {
             val match = allergy.find(text)

@@ -182,4 +182,6 @@
     <string name="engine_phone">फ़ोन की आवाज़ पहचान</string>
     <string name="engine_rules">शब्द नियम (AI नहीं)</string>
     <string name="engine_line">तैयार किया गया: %1$s</string>
+    <string name="patient_name">नाम</string>
+    <string name="any_known">कोई ज्ञात</string>
 </resources>

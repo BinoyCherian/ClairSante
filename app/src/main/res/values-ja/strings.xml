@@ -182,4 +182,6 @@
     <string name="engine_phone">端末の音声認識</string>
     <string name="engine_rules">単語ルール（AIではない）</string>
     <string name="engine_line">作成方法：%1$s</string>
+    <string name="patient_name">氏名</string>
+    <string name="any_known">既知のものすべて</string>
 </resources>

@@ -182,4 +182,6 @@
     <string name="engine_phone">தொலைபேசி பேச்சறிதல்</string>
     <string name="engine_rules">சொல் விதிகள் (AI அல்ல)</string>
     <string name="engine_line">தயாரித்தது: %1$s</string>
+    <string name="patient_name">பெயர்</string>
+    <string name="any_known">அறியப்பட்ட எதுவும்</string>
 </resources>

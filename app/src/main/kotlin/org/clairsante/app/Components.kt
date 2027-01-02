@@ -97,6 +97,7 @@ fun currentLanguage(): String = LocalConfiguration.current.locales[0].language
 /** Stored codes are shown in the screen's language. */
 fun describe(context: Context, item: Item): String = item.values.mapIndexed { index, value ->
     val word = when {
+        item.kind == Kind.ALLERGY && index == 0 && value == ANY_KNOWN -> R.string.any_known
         item.kind == Kind.ALLERGY && index == 1 && value == "present" -> R.string.allergic
         item.kind == Kind.ALLERGY && index == 1 && value == "none" -> R.string.not_allergic
         item.kind == Kind.OBSERVATION && value == "Blood pressure" -> R.string.blood_pressure

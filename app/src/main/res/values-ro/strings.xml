@@ -182,4 +182,6 @@
     <string name="engine_phone">Recunoașterea vocală a telefonului</string>
     <string name="engine_rules">Reguli pe cuvinte (fără AI)</string>
     <string name="engine_line">Pregătit cu: %1$s</string>
+    <string name="patient_name">Nume</string>
+    <string name="any_known">Orice substanță cunoscută</string>
 </resources>
