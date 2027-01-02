@@ -6,7 +6,7 @@
     <string name="tab_settings">Setări</string>
     <string name="new_visit">Consultație nouă</string>
     <string name="start_hint">Atingeți butonul roșu și dictați consultația.</string>
-    <string name="name_hint">Spuneți numele pacientului și fișa lui va fi propusă la verificare.</string>
+    <string name="name_hint">Spuneți numele pacientului și fișa lui va fi propusă.</string>
     <string name="demo_only">Demo: doar pacienți inventați.</string>
     <string name="unfinished">Consultații neterminate</string>
     <string name="resume">Reluare</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">Acord de înregistrare</string>
     <string name="agreement_question">Pacientul a fost informat și a acceptat înregistrarea?</string>
     <string name="agreed_yes">Da, a acceptat</string>
-    <string name="no">Nu</string>
     <string name="edit">Editează</string>
     <string name="edit_sentence">Editează propoziția</string>
     <string name="save">Salvează</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">Nume</string>
     <string name="any_known">Orice substanță cunoscută</string>
     <string name="ai_mention">Părți din acest document au fost dictate prin recunoaștere vocală.</string>
+    <string name="patient_declined">Pacientul a refuzat</string>
+    <string name="dictate_alone">Dictează fără pacient</string>
+    <string name="dictating_alone">Dictare fără pacient</string>
+    <string name="declined_noted">Pacientul a refuzat înregistrarea</string>
+    <string name="alone_noted">Dictat fără pacient de față</string>
 </resources>

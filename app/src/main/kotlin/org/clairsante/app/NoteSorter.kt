@@ -7,10 +7,18 @@ import java.text.Normalizer
  * It never rewrites the sentence. This is a simple rule, not AI.
  */
 object NoteSorter {
-    fun sectionFor(sentence: String, profile: Profile): String {
+    fun sectionFor(sentence: String, profile: Profile, language: String = "en"): String {
         val text = " " + normalise(sentence) + " "
+        // Chinese and Japanese have no spaces; Malayalam and Tamil add endings to words.
+        fun found(word: String) = when (language) {
+            "zh", "ja" -> word in text
+            "ml", "ta" -> " $word" in text
+            else -> " $word " in text
+        }
         return profile.sections.sortedBy { it.priority }
-            .firstOrNull { section -> section.keywords.any { " $it " in text } }?.id
+            .firstOrNull { section ->
+                section.keywords.any(::found) || section.more[language].orEmpty().any { found(normalise(it)) }
+            }?.id
             ?: Section.UNSORTED
     }
 

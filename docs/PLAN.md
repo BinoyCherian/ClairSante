@@ -20,11 +20,12 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - Password-protected backup and restore, including the activity log.
 - Conflicting allergies and possible duplicates pointed out; medicine status; hospital number marked unverified.
 - Speech and note writing behind replaceable interfaces.
+- A refused recording agreement is noted; the professional can dictate without the patient.
+- The patient can be chosen as soon as their name is said.
 
 ## Where the demo differs from the design documents
 The design documents describe the target. The demo does not yet do the following.
 - No audio is kept: the phone turns speech into text directly, so a note cannot be checked against a recording or transcript.
-- A refused recording agreement is not recorded, and dictation without the patient present is not offered separately.
 - One user per phone: the name and role are typed, not verified.
 - The activity log records changes and sharing, not who read a record.
 - Local storage is SQLite with SQLCipher, not Room.

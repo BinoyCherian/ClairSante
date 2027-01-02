@@ -6,7 +6,7 @@
     <string name="tab_settings">Réglages</string>
     <string name="new_visit">Nouvelle visite</string>
     <string name="start_hint">Touchez le bouton rouge et dictez la visite.</string>
-    <string name="name_hint">Dites le nom du patient : son dossier vous sera proposé à la vérification.</string>
+    <string name="name_hint">Dites le nom du patient : son dossier vous sera proposé.</string>
     <string name="demo_only">Démo : patients fictifs uniquement.</string>
     <string name="unfinished">Visites non terminées</string>
     <string name="resume">Reprendre</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">Accord d\'enregistrement</string>
     <string name="agreement_question">Le patient a-t-il été informé et a-t-il accepté l\'enregistrement ?</string>
     <string name="agreed_yes">Oui, accepté</string>
-    <string name="no">Non</string>
     <string name="edit">Modifier</string>
     <string name="edit_sentence">Modifier la phrase</string>
     <string name="save">Enregistrer</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">Nom</string>
     <string name="any_known">Toute substance connue</string>
     <string name="ai_mention">Des parties de ce document ont été dictées avec la reconnaissance vocale.</string>
+    <string name="patient_declined">Le patient refuse</string>
+    <string name="dictate_alone">Dicter hors présence du patient</string>
+    <string name="dictating_alone">Dictée hors présence du patient</string>
+    <string name="declined_noted">Enregistrement refusé par le patient</string>
+    <string name="alone_noted">Dicté hors présence du patient</string>
 </resources>

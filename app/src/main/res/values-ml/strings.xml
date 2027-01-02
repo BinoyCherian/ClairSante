@@ -6,7 +6,7 @@
     <string name="tab_settings">ക്രമീകരണങ്ങൾ</string>
     <string name="new_visit">പുതിയ പരിശോധന</string>
     <string name="start_hint">ചുവന്ന ബട്ടൺ അമർത്തി പരിശോധനാ വിവരങ്ങൾ പറയൂ.</string>
-    <string name="name_hint">രോഗിയുടെ പേര് പറഞ്ഞാൽ, പരിശോധിക്കുമ്പോൾ അവരുടെ രേഖ നിർദ്ദേശിക്കും.</string>
+    <string name="name_hint">രോഗിയുടെ പേര് പറഞ്ഞാൽ അവരുടെ രേഖ നിർദ്ദേശിക്കും.</string>
     <string name="demo_only">ഡെമോ: സാങ്കൽപ്പിക രോഗികൾ മാത്രം.</string>
     <string name="unfinished">പൂർത്തിയാകാത്ത പരിശോധനകൾ</string>
     <string name="resume">തുടരുക</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">റെക്കോർഡിംഗ് സമ്മതം</string>
     <string name="agreement_question">രോഗിയെ അറിയിച്ച് റെക്കോർഡിംഗിന് സമ്മതം വാങ്ങിയോ?</string>
     <string name="agreed_yes">അതെ, സമ്മതിച്ചു</string>
-    <string name="no">ഇല്ല</string>
     <string name="edit">തിരുത്തുക</string>
     <string name="edit_sentence">വാക്യം തിരുത്തുക</string>
     <string name="save">സേവ് ചെയ്യുക</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">പേര്</string>
     <string name="any_known">അറിയപ്പെടുന്ന ഏതെങ്കിലും</string>
     <string name="ai_mention">ഈ രേഖയുടെ ചില ഭാഗങ്ങൾ ശബ്ദം തിരിച്ചറിയൽ ഉപയോഗിച്ച് പറഞ്ഞു ചേർത്തതാണ്.</string>
+    <string name="patient_declined">രോഗി വിസമ്മതിച്ചു</string>
+    <string name="dictate_alone">രോഗിയില്ലാതെ പറയുക</string>
+    <string name="dictating_alone">രോഗിയില്ലാതെ പറയുന്നു</string>
+    <string name="declined_noted">രോഗി റെക്കോർഡിംഗ് വിസമ്മതിച്ചു</string>
+    <string name="alone_noted">രോഗിയുടെ അസാന്നിധ്യത്തിൽ പറഞ്ഞത്</string>
 </resources>

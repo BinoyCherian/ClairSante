@@ -6,7 +6,7 @@
     <string name="tab_settings">Impostazioni</string>
     <string name="new_visit">Nuova visita</string>
     <string name="start_hint">Tocca il pulsante rosso e detta la visita.</string>
-    <string name="name_hint">Pronuncia il nome del paziente: la sua cartella sarà proposta alla verifica.</string>
+    <string name="name_hint">Pronuncia il nome del paziente: ti sarà proposta la sua cartella.</string>
     <string name="demo_only">Demo: solo pazienti inventati.</string>
     <string name="unfinished">Visite non terminate</string>
     <string name="resume">Riprendi</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">Consenso alla registrazione</string>
     <string name="agreement_question">Il paziente è stato informato e ha accettato la registrazione?</string>
     <string name="agreed_yes">Sì, accetta</string>
-    <string name="no">No</string>
     <string name="edit">Modifica</string>
     <string name="edit_sentence">Modifica frase</string>
     <string name="save">Salva</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">Nome</string>
     <string name="any_known">Qualsiasi sostanza nota</string>
     <string name="ai_mention">Parti di questo documento sono state dettate con il riconoscimento vocale.</string>
+    <string name="patient_declined">Il paziente rifiuta</string>
+    <string name="dictate_alone">Detta senza il paziente</string>
+    <string name="dictating_alone">Dettatura senza il paziente</string>
+    <string name="declined_noted">Registrazione rifiutata dal paziente</string>
+    <string name="alone_noted">Dettato senza il paziente presente</string>
 </resources>

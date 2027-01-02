@@ -15,4 +15,9 @@ class PatientMatchTest {
     @Test fun fullNameComesFirst() = assertEquals(listOf(anne, paul), heard("I am seeing Anne Martin today."))
 
     @Test fun matchesWholeWordsOnly() = assertEquals(emptyList<Patient>(), heard("The paulownia is blooming."))
+
+    @Test fun namesAreFoundInTextWithoutSpaces() {
+        val patients = listOf(Patient(1, "王 小明", ""), Patient(2, "李雷", ""))
+        assertEquals(listOf(1L), patientsHeard(patients, listOf("今天王小明来复诊。")).map { it.id })
+    }
 }

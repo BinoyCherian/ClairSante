@@ -6,7 +6,7 @@
     <string name="tab_settings">設定</string>
     <string name="new_visit">新しい診察</string>
     <string name="start_hint">赤いボタンを押して、診察内容を話してください。</string>
-    <string name="name_hint">患者名を話すと、確認時にそのカルテが候補に表示されます。</string>
+    <string name="name_hint">患者名を話すと、そのカルテが候補に表示されます。</string>
     <string name="demo_only">デモ版：架空の患者のみ。</string>
     <string name="unfinished">未完了の診察</string>
     <string name="resume">再開</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">録音の同意</string>
     <string name="agreement_question">患者に説明し、録音の同意を得ましたか？</string>
     <string name="agreed_yes">はい、同意あり</string>
-    <string name="no">いいえ</string>
     <string name="edit">編集</string>
     <string name="edit_sentence">文を編集</string>
     <string name="save">保存</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">氏名</string>
     <string name="any_known">既知のものすべて</string>
     <string name="ai_mention">この文書の一部は音声認識で入力されました。</string>
+    <string name="patient_declined">患者が拒否</string>
+    <string name="dictate_alone">患者のいない場で口述</string>
+    <string name="dictating_alone">患者のいない場で口述中</string>
+    <string name="declined_noted">患者が録音を拒否</string>
+    <string name="alone_noted">患者のいない場で口述</string>
 </resources>

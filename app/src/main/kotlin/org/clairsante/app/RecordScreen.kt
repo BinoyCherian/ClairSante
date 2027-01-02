@@ -1,5 +1,6 @@
 package org.clairsante.app
 
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.ui.res.stringResource
@@ -74,6 +75,7 @@ fun RecordScreen(visit: VisitViewModel, dictation: SpeechEngine, hasMicrophone: 
                     Text(stringResource(R.string.demo_only), style = MaterialTheme.typography.bodySmall)
                 }
             }
+            PatientSpoken(visit)
             // Empty headings stay hidden. Headings from another profile count as unsorted.
             val known = visit.profile.sections.map { it.id }.toSet()
             val headings = visit.profile.sections.map { it.id to it.name(shown) } +
@@ -101,6 +103,8 @@ fun RecordScreen(visit: VisitViewModel, dictation: SpeechEngine, hasMicrophone: 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (visit.declined) Text(stringResource(R.string.declined_noted), color = MaterialTheme.colorScheme.error)
+            if (visit.alone) Text(stringResource(R.string.dictating_alone))
             dictation.problem?.let { (message, code) -> Text(stringResource(message, code), color = MaterialTheme.colorScheme.error) }
             if (dictation.partial.isNotEmpty()) Text(dictation.partial)
             Row(
@@ -169,10 +173,37 @@ fun RecordScreen(visit: VisitViewModel, dictation: SpeechEngine, hasMicrophone: 
             title = { Text(stringResource(R.string.agreement_title)) },
             text = { Text(stringResource(R.string.agreement_question)) },
             confirmButton = {
-                TextButton(onClick = { visit.agree(); askAgreement = false; record() }) { Text(stringResource(R.string.agreed_yes)) }
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(onClick = { visit.agree(); askAgreement = false; record() }) { Text(stringResource(R.string.agreed_yes)) }
+                    TextButton(onClick = { visit.decline(); askAgreement = false }) { Text(stringResource(R.string.patient_declined)) }
+                    TextButton(onClick = { visit.dictateAlone(); askAgreement = false; record() }) {
+                        Text(stringResource(R.string.dictate_alone))
+                    }
+                    TextButton(onClick = { askAgreement = false }) { Text(stringResource(R.string.cancel)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { askAgreement = false }) { Text(stringResource(R.string.no)) } },
         )
+    }
+}
+
+/** The patient can be chosen as soon as their name has been said. The app never chooses by itself. */
+@Composable
+private fun PatientSpoken(visit: VisitViewModel) {
+    val chosen = visit.selected
+    if (chosen != null) {
+        Panel(stringResource(R.string.check_patient), MaterialTheme.colorScheme.primaryContainer) {
+            PatientFacts(chosen)
+            TextButton(onClick = { visit.select(null) }) { Text(stringResource(R.string.change_patient)) }
+        }
+    } else if (visit.heard.isNotEmpty()) {
+        Panel(stringResource(R.string.name_heard)) {
+            visit.heard.take(3).forEach { record ->
+                Panel(color = MaterialTheme.colorScheme.background) {
+                    PatientFacts(record)
+                    OutlinedButton(onClick = { visit.select(record) }) { Text(stringResource(R.string.this_patient)) }
+                }
+            }
+        }
     }
 }
 

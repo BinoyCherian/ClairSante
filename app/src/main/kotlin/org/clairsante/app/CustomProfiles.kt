@@ -17,7 +17,12 @@ object CustomProfiles {
 
     fun merge(defaults: List<Profile>, changed: List<Profile>): List<Profile> {
         val byId = changed.associateBy { it.id }
-        return defaults.map { byId[it.id] ?: it }
+        return defaults.map { shipped ->
+            val own = byId[shipped.id] ?: return@map shipped
+            // The words for other languages are not edited on the phone, so they stay as shipped.
+            val more = shipped.sections.associate { it.id to it.more }
+            own.copy(sections = own.sections.map { it.copy(more = more[it.id].orEmpty()) })
+        }
     }
 
     fun write(context: Context, profiles: List<Profile>) = file(context).writeText(toJson(profiles))

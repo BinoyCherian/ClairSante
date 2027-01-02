@@ -6,7 +6,7 @@
     <string name="tab_settings">Ajustes</string>
     <string name="new_visit">Nueva visita</string>
     <string name="start_hint">Toque el botón rojo y dicte la visita.</string>
-    <string name="name_hint">Diga el nombre del paciente y se le ofrecerá su historial al revisar.</string>
+    <string name="name_hint">Diga el nombre del paciente y se le ofrecerá su historial.</string>
     <string name="demo_only">Demostración: solo pacientes ficticios.</string>
     <string name="unfinished">Visitas sin terminar</string>
     <string name="resume">Continuar</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">Consentimiento de grabación</string>
     <string name="agreement_question">¿Se ha informado al paciente y ha aceptado la grabación?</string>
     <string name="agreed_yes">Sí, acepta</string>
-    <string name="no">No</string>
     <string name="edit">Editar</string>
     <string name="edit_sentence">Editar frase</string>
     <string name="save">Guardar</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">Nombre</string>
     <string name="any_known">Cualquier sustancia conocida</string>
     <string name="ai_mention">Partes de este documento se dictaron con reconocimiento de voz.</string>
+    <string name="patient_declined">El paciente no acepta</string>
+    <string name="dictate_alone">Dictar sin el paciente</string>
+    <string name="dictating_alone">Dictado sin el paciente</string>
+    <string name="declined_noted">El paciente rechazó la grabación</string>
+    <string name="alone_noted">Dictado sin el paciente presente</string>
 </resources>

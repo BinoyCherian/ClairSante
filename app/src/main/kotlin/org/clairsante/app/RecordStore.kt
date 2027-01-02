@@ -37,7 +37,16 @@ data class SavedVisit(
     val author: String = "",
     /** What made the draft. */
     val engine: String = "",
+    /** The patient said no to being recorded. */
+    val declined: Boolean = false,
+    /** Dictated with the patient not present. */
+    val alone: Boolean = false,
 )
+
+/** The bits of the recording_agreed column. */
+private const val AGREED = 1
+private const val DECLINED = 2
+private const val ALONE = 4
 
 /** Demo database on the phone, encrypted. Still made-up data only: reading a record is not logged. */
 class RecordStore(context: Context, name: String? = NAME) :
@@ -166,6 +175,8 @@ class RecordStore(context: Context, name: String? = NAME) :
         today: Long = 0,
         author: String = "",
         engine: String = "",
+        declined: Boolean = false,
+        alone: Boolean = false,
     ) {
         require(items.all { it.confirmed && it.complete }) { "Every item must be confirmed" }
         require(followUps.all { it.confirmed }) { "Every follow-up must be confirmed" }
@@ -176,7 +187,9 @@ class RecordStore(context: Context, name: String? = NAME) :
                 "visit",
                 "patient_id" to patientId,
                 "saved_at" to System.currentTimeMillis(),
-                "recording_agreed" to if (recordingAgreed) 1L else 0L,
+                "recording_agreed" to (
+                    (if (recordingAgreed) AGREED else 0) or (if (declined) DECLINED else 0) or (if (alone) ALONE else 0)
+                    ).toLong(),
             )
             amends?.let { db.execSQL("UPDATE visit SET amends = $it WHERE id = $visit") }
             val made = ContentValues()
@@ -231,9 +244,9 @@ class RecordStore(context: Context, name: String? = NAME) :
         return rows("SELECT id, patient_id, saved_at, recording_agreed, amends, author, engine FROM visit ORDER BY id DESC") { row ->
             val id = row.getLong(0)
             row.getLong(1) to SavedVisit(
-                id, row.getLong(2), row.getInt(3) == 1, notes[id].orEmpty(), items[id].orEmpty(),
+                id, row.getLong(2), row.getInt(3) and AGREED != 0, notes[id].orEmpty(), items[id].orEmpty(),
                 if (row.isNull(4)) null else row.getLong(4), photos[id].orEmpty(), id in replaced,
-                row.getString(5), row.getString(6),
+                row.getString(5), row.getString(6), row.getInt(3) and DECLINED != 0, row.getInt(3) and ALONE != 0,
             )
         }.groupBy({ it.first }, { it.second })
     }

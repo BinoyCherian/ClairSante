@@ -6,7 +6,7 @@
     <string name="tab_settings">सेटिंग्स</string>
     <string name="new_visit">नया परामर्श</string>
     <string name="start_hint">लाल बटन दबाएँ और परामर्श बोलें।</string>
-    <string name="name_hint">मरीज़ का नाम बोलें, जाँच के समय उनका रिकॉर्ड सुझाया जाएगा।</string>
+    <string name="name_hint">मरीज़ का नाम बोलें, उनका रिकॉर्ड सुझाया जाएगा।</string>
     <string name="demo_only">डेमो: केवल काल्पनिक मरीज़।</string>
     <string name="unfinished">अधूरे परामर्श</string>
     <string name="resume">जारी रखें</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">रिकॉर्डिंग की सहमति</string>
     <string name="agreement_question">क्या मरीज़ को बताया गया और वे रिकॉर्डिंग के लिए सहमत हैं?</string>
     <string name="agreed_yes">हाँ, सहमत</string>
-    <string name="no">नहीं</string>
     <string name="edit">बदलें</string>
     <string name="edit_sentence">वाक्य बदलें</string>
     <string name="save">सहेजें</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">नाम</string>
     <string name="any_known">कोई ज्ञात</string>
     <string name="ai_mention">इस दस्तावेज़ के कुछ भाग आवाज़ पहचान से बोलकर लिखे गए हैं।</string>
+    <string name="patient_declined">मरीज़ ने मना किया</string>
+    <string name="dictate_alone">मरीज़ के बिना बोलें</string>
+    <string name="dictating_alone">मरीज़ के बिना बोला जा रहा है</string>
+    <string name="declined_noted">मरीज़ ने रिकॉर्डिंग से मना किया</string>
+    <string name="alone_noted">मरीज़ की अनुपस्थिति में बोला गया</string>
 </resources>
