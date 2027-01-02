@@ -9,6 +9,9 @@ enum class Kind(val title: Int, val labels: List<Int>) {
     IMAGING(R.string.kind_imaging, listOf(R.string.exam, R.string.report)),
 }
 
+/** Stored as the substance of "no known allergies". */
+const val ANY_KNOWN = "any known"
+
 /** Stored codes. A prescription is not proof that a medicine was taken or given. */
 val MEDICINE_STATUSES = listOf("taking", "given", "stopped")
 
@@ -41,8 +44,16 @@ object Extractor {
     private fun words(list: String) = regex("(?<![\\p{L}])(?:$list)(?![\\p{L}])")
 
     private val doubt = words("peut-être|possible|possiblement|probable|maybe|might|perhaps|unsure|ne sait")
-    private val family = words("mère|père|frère|sœur|soeur|fils|fille|mother|father|brother|sister|son|daughter")
-    private val negation = words("pas|ne|jamais|aucun|aucune|arrêt|arrêté|arrête|stop|stopped|no|not|never|don't|doesn't")
+    private val family = words(
+        "mère|père|frères?|sœurs?|soeurs?|fils|filles?|parents?|mari|épouse|oncle|tante|" +
+            "mother|father|brothers?|sisters?|daughter|parents?|grandmother|grandfather|wife|husband|aunt|uncle|" +
+            // "son" alone is also French for "his" or "her", so only the English uses count.
+            "(?:my|his|her|their|our|the) son|son(?='s| (?:is|has|was|had|takes))",
+    )
+    private val negation = words(
+        "pas|ne|jamais|aucun|aucune|arrêt|arrêté|arrêtée|arrête|arrêter|cessé|cessée|interrompu|interrompue|" +
+            "stop|stopped|stopping|discontinue|discontinued|no|not|never|don't|doesn't",
+    )
     private val intent = words("prescris|prescrire|prescribe|will|vais|allons|should|devrait")
 
     private val allergyWord = words("allergique|allergie|allergic|allergy")
@@ -70,7 +81,7 @@ object Extractor {
         if (doubt.containsMatchIn(text) || family.containsMatchIn(text) || text.endsWith("?")) return emptyList()
         fun item(kind: Kind, vararg values: String) = Item(kind, values.toList(), sentence)
 
-        if (noKnownAllergy.matches(text)) return listOf(item(Kind.ALLERGY, "any known", "none"))
+        if (noKnownAllergy.matches(text)) return listOf(item(Kind.ALLERGY, ANY_KNOWN, "none"))
         noAllergy.find(text)?.let { return listOf(item(Kind.ALLERGY, it.groupValues[1], "none")) }
         if (allergyWord.containsMatchIn(text)) {
             val match = allergy.find(text)

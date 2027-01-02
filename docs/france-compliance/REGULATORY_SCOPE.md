@@ -15,8 +15,8 @@ The initial intended purpose is to assist healthcare professionals with document
 
 - Record a consultation when deliberately activated by the professional.
 - Transcribe the recording.
-- Let the professional check the draft against the transcript and correct both.
 - Draft a consultation note from supplied source material.
+- Let the professional check the draft against the transcript and correct both.
 - Let the professional review, edit and approve the note.
 
 Initial non-goals are diagnosis, treatment or medication recommendations, prescribing, autonomous triage, replacing professional judgement or taking clinical action without review.

@@ -182,4 +182,7 @@
     <string name="engine_phone">Spraakherkenning van de telefoon</string>
     <string name="engine_rules">Woordregels (geen AI)</string>
     <string name="engine_line">Opgesteld met: %1$s</string>
+    <string name="patient_name">Naam</string>
+    <string name="any_known">Alle bekende stoffen</string>
+    <string name="ai_mention">Delen van dit document zijn met spraakherkenning gedicteerd.</string>
 </resources>

@@ -1,5 +1,10 @@
 package org.clairsante.app
 
+import android.net.Uri
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +33,11 @@ data class PatientRecord(val patient: Patient, val visits: List<SavedVisit>) {
 
 /** Every change to a visit is written to the phone straight away, so closing the app loses nothing. */
 class VisitViewModel(app: Application) : AndroidViewModel(app) {
+    init {
+        // A shared report is only needed while the other app reads it.
+        Report.clear(app)
+    }
+
     private val store = RecordStore(app)
     private val settings = Settings(app)
     private val shipped = CustomProfiles.defaults(app)
@@ -37,6 +47,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     val items = mutableStateListOf<Item>()
     private val extracted = mutableSetOf<String>()
     private var draftId: Long? = null
+    private var dictated = false
     val followUps = mutableStateListOf<Planned>()
     val photos = mutableStateListOf<Long>()
     /** Set while a saved visit is being corrected. */
@@ -93,6 +104,9 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     var agreed by mutableStateOf(false)
         private set
+    /** Agreement given for the visit as open now. A resumed or corrected visit asks again before recording. */
+    var mayRecord by mutableStateOf(false)
+        private set
     var screen by mutableStateOf(Screen.HOME)
         private set
     var records by mutableStateOf(load())
@@ -139,7 +153,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             val draft = Draft(
                 profile.id, agreed, selected?.patient?.id, entries.toList(), items.toList(), extracted.toSet(),
-                amends, followUps.toList(), photos.toList(),
+                amends, followUps.toList(), photos.toList(), dictated,
             )
             draftId = store.saveDraft(draftId, draft)
         }
@@ -200,6 +214,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun agree() {
         agreed = true
+        mayRecord = true
         persist()
     }
 
@@ -240,6 +255,13 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
             entries.add(Entry(nextId++, it, writer.section(it, profile)))
         }
         persist()
+    }
+
+    /** Words from speech recognition, as opposed to typed text or a quick phrase. */
+    fun addSpoken(text: String) {
+        if (screen != Screen.RECORD) return
+        dictated = true
+        add(text)
     }
 
     fun move(entry: Entry, section: String) = change(entry) { it.copy(section = section) }
@@ -307,7 +329,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         if (!canSave || screen != Screen.REVIEW) return
         store.save(
             patient.id, agreed, entries.toList(), items.toList(), draftId,
-            amends, followUps.toList(), photos.toList(), LocalDate.now().toEpochDay(), author, "${Engines.SPEECH_ID}; ${writer.id}",
+            amends, followUps.toList(), photos.toList(), LocalDate.now().toEpochDay(), author, listOfNotNull(Engines.SPEECH_ID.takeIf { dictated }, writer.id).joinToString("; "),
         )
         logged(if (amends == null) Action.VISIT_SAVED else Action.VISIT_CORRECTED, "#${patient.id}")
         records = load()
@@ -333,6 +355,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         items.addAll(draft.items)
         extracted.addAll(draft.extracted)
         amends = draft.amends
+        dictated = draft.dictated
         followUps.addAll(draft.followUps)
         photos.addAll(draft.photos)
         nextId = (draft.entries.maxOfOrNull { it.id } ?: -1) + 1
@@ -343,7 +366,8 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteDraft(saved: SavedDraft) {
         store.dropPhotos(saved.draft.photos)
         store.deleteDraft(saved.id)
-        drafts = store.drafts()
+        // The deleted visit may still be the one open on the Visit tab, which would bring it back.
+        if (saved.id == draftId) clear() else drafts = store.drafts()
     }
 
     fun discard() {
@@ -359,7 +383,9 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         followUps.clear()
         photos.clear()
         amends = null
+        dictated = false
         agreed = false
+        mayRecord = false
         selected = null
         visitProfile = null
         draftId = null
@@ -381,6 +407,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun correct(record: PatientRecord, saved: SavedVisit) {
         clear()
         amends = saved.id
+        dictated = Engines.SPEECH_ID in saved.engine
         agreed = saved.recordingAgreed
         selected = record
         saved.note.forEach { entries.add(Entry(nextId++, it.text, it.section)) }
@@ -435,6 +462,15 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         reminders = store.followUps()
     }
 
+    fun cameraOpening() {
+        expectReturn()
+        settings.photoFor = draftId ?: -1
+    }
+
+    fun cameraClosed() {
+        settings.photoFor = null
+    }
+
     fun addPhoto(data: ByteArray) {
         photos.add(store.addPhoto(data))
         persist()
@@ -468,19 +504,37 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.LETTER
     }
 
+    /** True while a backup is written or read, which can take a while with many pictures. */
+    var backupBusy by mutableStateOf(false)
+        private set
+    /** The message about the last backup or restore. */
+    var backupResult by mutableStateOf<Int?>(null)
+
     /** The records and this phone's departments and phrases, as text. */
-    fun export(): String = JSONObject()
+    private fun export(): String = JSONObject()
         .put("records", store.export())
         .put("profiles", CustomProfiles.toJson(changed))
         .put("phrases", JSONObject().also { all -> profiles.forEach { all.put(it.id, JSONArray(settings.phrases(it.id))) } })
         .toString()
 
-    fun backedUp() = logged(Action.BACKUP_MADE)
+    fun backUp(uri: Uri, password: String) = inBackground {
+        withContext(Dispatchers.IO) {
+            // Made before the file is opened, so that a failure does not empty an older backup.
+            val locked = Backup.lock(export(), password)
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { it.write(locked) }
+        }
+        logged(Action.BACKUP_MADE)
+        R.string.backup_done
+    }
 
-    fun restore(backup: String) {
-        val root = JSONObject(backup)
-        val departments = Profiles.parse(root.getString("profiles"))
-        store.restore(root.getJSONObject("records"))
+    fun restoreFrom(uri: Uri, password: String) = inBackground {
+        val (root, departments) = withContext(Dispatchers.IO) {
+            val bytes = getApplication<Application>().contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+            val root = JSONObject(Backup.open(bytes, password))
+            val departments = Profiles.parse(root.getString("profiles"))
+            store.restore(root.getJSONObject("records"))
+            root to departments
+        }
         keep(departments)
         logged(Action.BACKUP_RESTORED)
         val all = root.getJSONObject("phrases")
@@ -492,6 +546,25 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         clear()
         viewed = null
         refresh()
+        R.string.restore_done
+    }
+
+    private fun inBackground(work: suspend () -> Int) {
+        backupBusy = true
+        backupResult = null
+        viewModelScope.launch {
+            backupResult = runCatching { work() }.getOrElse { R.string.backup_failed }
+            backupBusy = false
+        }
+    }
+
+    // Android may close the app while the camera is open. The visit is then opened again,
+    // so that the picture arrives in it. Runs last, once every property above exists.
+    init {
+        settings.photoFor?.let { id ->
+            val saved = drafts.find { it.id == id }
+            if (saved != null) resume(saved) else screen = Screen.RECORD
+        }
     }
 
     override fun onCleared() = store.close()

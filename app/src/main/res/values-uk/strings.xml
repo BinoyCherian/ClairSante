@@ -12,10 +12,10 @@
     <string name="resume">Продовжити</string>
     <string name="delete">Видалити</string>
     <string name="set_aside">Завершити пізніше</string>
-    <string name="discard_visit">Скасувати прийом</string>
-    <string name="discard_question">Скасувати цей прийом?</string>
+    <string name="discard_visit">Відкинути прийом</string>
+    <string name="discard_question">Відкинути цей прийом?</string>
     <string name="discard_text">Його не збережено в жодного пацієнта.</string>
-    <string name="discard">Скасувати</string>
+    <string name="discard">Відкинути</string>
     <string name="keep">Залишити</string>
     <string name="type_sentence">Введіть речення</string>
     <string name="add">Додати</string>
@@ -33,7 +33,7 @@
     <string name="edit">Редагувати</string>
     <string name="edit_sentence">Редагувати речення</string>
     <string name="save">Зберегти</string>
-    <string name="cancel">Закрити</string>
+    <string name="cancel">Скасувати</string>
     <string name="move_to">Перемістити до: %1$s</string>
     <string name="unsorted">Не розподілено</string>
     <string name="no_recognition">На цьому телефоні немає офлайн-розпізнавання мовлення. Введіть речення вручну.</string>
@@ -182,4 +182,7 @@
     <string name="engine_phone">Розпізнавання мовлення телефону</string>
     <string name="engine_rules">Правила за словами (не ШІ)</string>
     <string name="engine_line">Підготовлено за допомогою: %1$s</string>
+    <string name="patient_name">Ім\'я та прізвище</string>
+    <string name="any_known">Будь-яка відома речовина</string>
+    <string name="ai_mention">Частини цього документа надиктовано за допомогою розпізнавання мовлення.</string>
 </resources>

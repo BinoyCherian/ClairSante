@@ -55,8 +55,10 @@ fun ReviewScreen(visit: VisitViewModel) {
                                     }
                                 }
                             } else {
+                                val code = item.kind == Kind.ALLERGY && field == 0 && item.values[field] == ANY_KNOWN
                                 OutlinedTextField(
-                                    value = item.values[field],
+                                    value = if (code) stringResource(R.string.any_known) else item.values[field],
+                                    readOnly = code,
                                     onValueChange = { visit.edit(index, field, it) },
                                     label = { Text(stringResource(label)) },
                                     modifier = Modifier.fillMaxWidth(),

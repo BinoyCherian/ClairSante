@@ -2,7 +2,7 @@
 
 A local-first, open-source clinical documentation and patient-information assistant designed for French healthcare workflows.
 
-**Project status:** early Android demo (`app/`): patient records, visit notes and confirmed entries stored on the phone; no AI or backend yet. Use made-up data only.
+**Project status:** early Android demo (`app/`): patient records, visit notes and confirmed entries stored on the phone. Dictation uses the phone's own speech recognition and no audio is kept; there is no AI note writing or backend yet. Use made-up data only.
 
 ## Mission
 

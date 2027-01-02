@@ -81,9 +81,17 @@ class NoteSorterTest {
         val no = Item(Kind.ALLERGY, listOf("latex", "none"), "")
         assertEquals(listOf("Latex"), Checks.conflictingAllergies(listOf(yes, no)))
         assertEquals(emptyList<String>(), Checks.conflictingAllergies(listOf(yes, yes)))
+        val noneKnown = Item(Kind.ALLERGY, listOf("any known", "none"), "")
+        assertEquals(listOf("Latex"), Checks.conflictingAllergies(listOf(noneKnown, yes)))
+        assertEquals(emptyList<String>(), Checks.conflictingAllergies(listOf(noneKnown, no)))
         val first = Patient(1, "Hélène Demo", "")
         val others = listOf(first, Patient(2, "helene demo", ""), Patient(3, "Other", ""))
         assertEquals(listOf(2L), Checks.duplicates(first, others).map { it.id })
+    }
+
+    @Test fun anUnfinishedVisitRemembersDictation() {
+        val draft = Draft("general", false, null, emptyList(), emptyList(), emptySet(), dictated = true)
+        assertEquals(true, Draft.fromJson(draft.toJson()).dictated)
     }
 
     @Test fun anUnfinishedVisitSurvivesSaving() {

@@ -14,7 +14,7 @@
     <string name="set_aside">Später beenden</string>
     <string name="discard_visit">Besuch verwerfen</string>
     <string name="discard_question">Diesen Besuch verwerfen?</string>
-    <string name="discard_text">Er wurde keinem Patienten zugeordnet gespeichert.</string>
+    <string name="discard_text">Er wurde noch bei keinem Patienten gespeichert.</string>
     <string name="discard">Verwerfen</string>
     <string name="keep">Behalten</string>
     <string name="type_sentence">Satz eingeben</string>
@@ -156,7 +156,7 @@
     <string name="your_name">Ihr Name</string>
     <string name="your_role">Ihre Funktion</string>
     <string name="approved_by">Bestätigt von %1$s</string>
-    <string name="no_author">Tragen Sie zum Zeichnen Ihren Namen in den Einstellungen ein.</string>
+    <string name="no_author">Tragen Sie in den Einstellungen Ihren Namen ein, um Besuche zu unterzeichnen.</string>
     <string name="share_again">Erneut teilen</string>
     <string name="activity">Aktivitätsprotokoll</string>
     <string name="act_saved">Besuch gespeichert</string>
@@ -182,4 +182,7 @@
     <string name="engine_phone">Spracherkennung des Telefons</string>
     <string name="engine_rules">Wortregeln (keine KI)</string>
     <string name="engine_line">Erstellt mit: %1$s</string>
+    <string name="patient_name">Name</string>
+    <string name="any_known">Alle bekannten Substanzen</string>
+    <string name="ai_mention">Teile dieses Dokuments wurden per Spracherkennung diktiert.</string>
 </resources>

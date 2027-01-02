@@ -141,6 +141,15 @@ class RecordStoreTest {
         assertEquals(Action.DOCUMENT_SHARED.name, store.logEntries().single().action)
     }
 
+    @Test fun restoringAddsToTheLogWithoutRepeatingIt() {
+        store.log("Dr Demo", Action.PATIENT_ADDED, "#1")
+        val backup = store.export().toString()
+        store.log("Dr Demo", Action.BACKUP_MADE)
+        store.restore(org.json.JSONObject(backup))
+        store.restore(org.json.JSONObject(backup))
+        assertEquals(2, store.logEntries().size)
+    }
+
     @Test fun deletingRemovesEverything() {
         store.save(store.addPatient("Test Patient", ""), false, note, items)
         store.deleteAll()

@@ -45,18 +45,27 @@ fun draftLetter(context: Context, letter: Letter, profiles: List<Profile>, langu
         val shown = if (referral) listOf(Kind.ALLERGY, Kind.MEDICATION, Kind.OBSERVATION, Kind.TEST, Kind.IMAGING)
             else listOf(Kind.MEDICATION, Kind.TEST, Kind.IMAGING)
         shown.forEach { item ->
-            // Allergies and medicines come from the whole record, the rest from this visit.
-            val items = when (item) {
-                Kind.ALLERGY -> record.allergies
-                else -> visit.items.filter { it.kind == item }
+            // Allergies, and for a colleague medicines, come from the whole record; the rest from this visit.
+            val lines = when {
+                item == Kind.ALLERGY -> record.allergies.map { describe(context, it) }
+                item == Kind.MEDICATION && referral -> record.current.flatMap { saved ->
+                    // Each with its date, because an older entry may no longer be true.
+                    val day = DateFormat.getDateInstance().format(Date(saved.savedAt))
+                    saved.items.filter { it.kind == item }.map { "${describe(context, it)} ($day)" }
+                }
+                else -> visit.items.filter { it.kind == item }.map { describe(context, it) }
             }
-            if (items.isNotEmpty()) {
+            if (lines.isNotEmpty()) {
                 appendLine()
                 appendLine(context.getString(item.title))
-                items.forEach { appendLine(describe(context, it)) }
+                lines.forEach { appendLine(it) }
             }
         }
         appendLine()
+        if (Engines.SPEECH_ID in visit.engine) {
+            appendLine(context.getString(R.string.ai_mention))
+            appendLine()
+        }
         appendLine(context.getString(R.string.regards))
         append(author)
     }

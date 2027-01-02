@@ -1,5 +1,6 @@
 package org.clairsante.app
 
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -51,28 +52,18 @@ fun PhraseSettings(visit: VisitViewModel) {
 fun BackupSettings(visit: VisitViewModel) {
     val context = LocalContext.current
     var password by remember { mutableStateOf("") }
-    var result by remember { mutableStateOf<Int?>(null) }
     var confirm by remember { mutableStateOf(false) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        if (uri != null) {
-            result = runCatching {
-                context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(Backup.lock(visit.export(), password)) }
-            }.fold({ visit.backedUp(); R.string.backup_done }, { R.string.backup_failed })
-        }
+        if (uri != null) visit.backUp(uri, password)
     }
     val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            result = runCatching {
-                val bytes = context.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-                visit.restore(Backup.open(bytes, password))
-            }.fold({ R.string.restore_done }, { R.string.backup_failed })
-        }
+        if (uri != null) visit.restoreFrom(uri, password)
     }
     val ready = password.length >= Backup.MINIMUM_PASSWORD
     Panel(stringResource(R.string.backup)) {
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it; result = null },
+            onValueChange = { password = it; visit.backupResult = null },
             label = { Text(stringResource(R.string.password)) },
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
@@ -85,8 +76,15 @@ fun BackupSettings(visit: VisitViewModel) {
             }
             OutlinedButton(enabled = ready, onClick = { confirm = true }) { Text(stringResource(R.string.backup_restore)) }
         }
-        result?.let { Text(stringResource(it)) }
+        visit.backupResult?.let { Text(stringResource(it)) }
     }
+    // Nothing else can be changed until the work is finished.
+    if (visit.backupBusy) AlertDialog(
+        onDismissRequest = {},
+        title = { Text(stringResource(R.string.backup)) },
+        text = { CircularProgressIndicator() },
+        confirmButton = {},
+    )
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text(stringResource(R.string.backup_restore)) },

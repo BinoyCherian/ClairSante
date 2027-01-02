@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        dictation = Dictation(this) { visit.add(it) }
+        dictation = Dictation(this) { visit.addSpoken(it) }
         setContent {
             ClairTheme {
                 // Screenshots and the recent-apps preview are blocked while the lock is on.

@@ -44,6 +44,7 @@ object Report {
         add(Block(DateFormat.getDateTimeInstance().format(Date(visit.savedAt))))
         add(Block(context.getString(if (visit.recordingAgreed) R.string.agreed_noted else R.string.no_agreement)))
         if (visit.author.isNotBlank()) add(Block(context.getString(R.string.approved_by, visit.author)))
+        if (Engines.SPEECH_ID in visit.engine) add(Block(context.getString(R.string.ai_mention), 9f))
         val sections = profiles.flatMap { it.sections }.associateBy { it.id }
         visit.note.groupBy { sections[it.section]?.name(language) ?: context.getString(R.string.unsorted) }
             .forEach { (title, lines) ->

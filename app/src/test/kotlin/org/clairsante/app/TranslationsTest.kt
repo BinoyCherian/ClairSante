@@ -24,4 +24,7 @@ class TranslationsTest {
             .findAll(File("src/main/res/xml/locales_config.xml").readText()).map { it.groupValues[1] }.toList()
         assertEquals(APP_LANGUAGES.sorted(), listed.sorted())
     }
+
+    @Test fun everyLanguageHasItsOwnQuickPhrases() =
+        assertEquals(APP_LANGUAGES.sorted(), DEFAULT_PHRASES.keys.sorted())
 }

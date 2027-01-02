@@ -182,4 +182,7 @@
     <string name="engine_phone">Rozpoznawanie mowy telefonu</string>
     <string name="engine_rules">Reguły słów (bez AI)</string>
     <string name="engine_line">Przygotowano za pomocą: %1$s</string>
+    <string name="patient_name">Imię i nazwisko</string>
+    <string name="any_known">Wszystkie znane substancje</string>
+    <string name="ai_mention">Części tego dokumentu podyktowano z użyciem rozpoznawania mowy.</string>
 </resources>

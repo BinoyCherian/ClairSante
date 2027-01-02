@@ -182,4 +182,7 @@
     <string name="engine_phone">ഫോണിലെ ശബ്ദം തിരിച്ചറിയൽ</string>
     <string name="engine_rules">വാക്ക് നിയമങ്ങൾ (AI അല്ല)</string>
     <string name="engine_line">തയ്യാറാക്കിയത്: %1$s</string>
+    <string name="patient_name">പേര്</string>
+    <string name="any_known">അറിയപ്പെടുന്ന ഏതെങ്കിലും</string>
+    <string name="ai_mention">ഈ രേഖയുടെ ചില ഭാഗങ്ങൾ ശബ്ദം തിരിച്ചറിയൽ ഉപയോഗിച്ച് പറഞ്ഞു ചേർത്തതാണ്.</string>
 </resources>

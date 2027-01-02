@@ -39,7 +39,7 @@ data class SavedVisit(
     val engine: String = "",
 )
 
-/** Demo database on the phone, encrypted. Still made-up data only: there is no backup or access log. */
+/** Demo database on the phone, encrypted. Still made-up data only: reading a record is not logged. */
 class RecordStore(context: Context, name: String? = NAME) :
     SQLiteOpenHelper(context, name, password(context), null, 5, 0, null, null, false) {
     override fun onConfigure(db: SQLiteDatabase) = db.setForeignKeyConstraintsEnabled(true)
@@ -121,7 +121,7 @@ class RecordStore(context: Context, name: String? = NAME) :
         writableDatabase.add("audit", "at" to System.currentTimeMillis(), "who" to who, "action" to action.name, "detail" to detail)
     }
 
-    fun logEntries(): List<LogEntry> = rows("SELECT at, who, action, detail FROM audit ORDER BY id DESC LIMIT 200") {
+    fun logEntries(): List<LogEntry> = rows("SELECT at, who, action, detail FROM audit ORDER BY at DESC, id DESC LIMIT 200") {
         LogEntry(it.getLong(0), it.getString(1), it.getString(2), it.getString(3))
     }
 
@@ -297,7 +297,7 @@ class RecordStore(context: Context, name: String? = NAME) :
 
     /** Every table as text, for a backup. */
     fun export(): JSONObject = JSONObject().also { all ->
-        TABLES.forEach { table ->
+        (TABLES + "audit").forEach { table ->
             all.put(
                 table,
                 JSONArray(
@@ -343,9 +343,23 @@ class RecordStore(context: Context, name: String? = NAME) :
                     db.insertOrThrow(table, null, row)
                 }
             }
+            restoreLog(db, all.optJSONArray("audit") ?: JSONArray())
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
+        }
+    }
+
+    /** Adds the backup's log entries that this phone lacks. The log is never replaced or shortened. */
+    private fun restoreLog(db: SQLiteDatabase, list: JSONArray) {
+        for (n in 0 until list.length()) {
+            val entry = list.getJSONObject(n)
+            val values = listOf("at", "who", "action", "detail").map { entry.get(it).toString() }
+            db.execSQL(
+                "INSERT INTO audit(at, who, action, detail) SELECT ?1, ?2, ?3, ?4 WHERE NOT EXISTS " +
+                    "(SELECT 1 FROM audit WHERE at = CAST(?1 AS INTEGER) AND who = ?2 AND action = ?3 AND detail = ?4)",
+                values.toTypedArray(),
+            )
         }
     }
 

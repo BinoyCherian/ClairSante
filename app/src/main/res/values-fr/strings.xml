@@ -182,4 +182,7 @@
     <string name="engine_phone">Reconnaissance vocale du téléphone</string>
     <string name="engine_rules">Règles de mots-clés (sans IA)</string>
     <string name="engine_line">Préparé avec : %1$s</string>
+    <string name="patient_name">Nom</string>
+    <string name="any_known">Toute substance connue</string>
+    <string name="ai_mention">Des parties de ce document ont été dictées avec la reconnaissance vocale.</string>
 </resources>

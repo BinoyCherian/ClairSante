@@ -153,10 +153,10 @@
     <string name="restore_done">Backup ripristinato.</string>
     <string name="backup_failed">Non riuscito. Controlla password e file.</string>
     <string name="about_you">Chi approva</string>
-    <string name="your_name">Il suo nome</string>
-    <string name="your_role">Il suo ruolo</string>
+    <string name="your_name">Il tuo nome</string>
+    <string name="your_role">Il tuo ruolo</string>
     <string name="approved_by">Approvato da %1$s</string>
-    <string name="no_author">Aggiunga il nome nelle Impostazioni per firmare.</string>
+    <string name="no_author">Aggiungi il tuo nome nelle Impostazioni per firmare.</string>
     <string name="share_again">Condividi di nuovo</string>
     <string name="activity">Registro attività</string>
     <string name="act_saved">Visita salvata</string>
@@ -182,4 +182,7 @@
     <string name="engine_phone">Riconoscimento vocale del telefono</string>
     <string name="engine_rules">Regole sulle parole (non IA)</string>
     <string name="engine_line">Preparato con: %1$s</string>
+    <string name="patient_name">Nome</string>
+    <string name="any_known">Qualsiasi sostanza nota</string>
+    <string name="ai_mention">Parti di questo documento sono state dettate con il riconoscimento vocale.</string>
 </resources>
