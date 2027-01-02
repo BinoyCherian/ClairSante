@@ -29,7 +29,7 @@ The design documents describe the target. The demo does not yet do the following
 - One user per phone: the name and role are typed, not verified.
 - The activity log records changes and sharing, not who read a record.
 - Local storage is SQLite with SQLCipher, not Room.
-- Sorting sentences and finding items works only for English and French; in other languages sentences go to "To sort".
+- Finding items and follow-ups works only for English and French. Sentences are sorted under headings in all 15 languages, by word lists that no native speaker has reviewed.
 - No licence file yet, although ADR-001 intends Apache 2.0.
 
 ## Future: offline speech with Whisper
@@ -56,4 +56,4 @@ The design documents describe the target. The demo does not yet do the following
 - Speech accuracy on medical French is untested.
 - Custom fields per profile are not built.
 - Native review of translations, above all medical terms.
-- Sorting and item extraction for the other languages.
+- Item extraction for the other languages, and native review of their heading words.

@@ -62,7 +62,22 @@
             "depuis",
             "mal a",
             "fatigue"
-          ]
+          ],
+          "more": {
+            "es": ["dolor", "duele", "tos", "fiebre", "desde", "consulta por", "cansado", "cansada"],
+            "de": ["schmerzen", "husten", "fieber", "seit", "kommt wegen", "klagt", "mude"],
+            "it": ["dolore", "male a", "tosse", "febbre", "da ieri", "viene per", "stanco", "stanca"],
+            "nl": ["pijn", "hoest", "koorts", "sinds", "klaagt", "komt voor", "moe"],
+            "pt": ["dor", "doi", "tosse", "febre", "desde", "queixa", "cansado", "cansada"],
+            "pl": ["bol", "boli", "kaszel", "goraczka", "od wczoraj", "zglasza", "zmeczony", "zmeczona"],
+            "ro": ["durere", "doare", "tuse", "febra", "de ieri", "acuza", "obosit", "obosita"],
+            "uk": ["біль", "болить", "кашель", "температура тіла", "з учора", "скаржиться", "втома"],
+            "zh": ["疼", "痛", "咳嗽", "发烧", "发热", "主诉", "乏力"],
+            "ja": ["痛み", "痛い", "咳", "発熱", "熱がある", "以前から", "倦怠感"],
+            "hi": ["दर्द", "खांसी", "बुखार", "से परेशान", "थकान"],
+            "ml": ["വേദന", "ചുമ", "പനി", "മുതൽ", "ക്ഷീണ"],
+            "ta": ["வலி", "இருமல்", "காய்ச்சல்", "முதல்", "சோர்வு"]
+          }
         },
         {
           "id": "HISTORY",
@@ -95,7 +110,22 @@
             "antecedent",
             "il y a des annees",
             "opere"
-          ]
+          ],
+          "more": {
+            "es": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirugia"],
+            "de": ["allergie", "allergisch", "vorgeschichte", "operiert", "operation"],
+            "it": ["allergia", "allergico", "allergica", "anamnesi", "operato", "operata", "intervento"],
+            "nl": ["allergie", "allergisch", "voorgeschiedenis", "geopereerd", "operatie"],
+            "pt": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirurgia"],
+            "pl": ["alergia", "uczulony", "uczulona", "uczulenie", "operowany", "operacja", "w wywiadzie"],
+            "ro": ["alergie", "alergic", "alergica", "antecedente", "operat", "operata", "operatie"],
+            "uk": ["алергія", "алергії", "анамнез", "оперований", "операція"],
+            "zh": ["过敏", "病史", "手术史", "既往"],
+            "ja": ["アレルギー", "既往", "手術歴"],
+            "hi": ["एलर्जी", "इतिहास", "ऑपरेशन", "सर्जरी"],
+            "ml": ["അലർജി", "ചരിത്രം", "ശസ്ത്രക്രിയ"],
+            "ta": ["ஒவ்வாமை", "வரலாறு", "அறுவை"]
+          }
         },
         {
           "id": "MEDICATION",
@@ -129,7 +159,22 @@
             "comprime",
             "traitement",
             "medicament"
-          ]
+          ],
+          "more": {
+            "es": ["toma", "tomo", "tomando", "comprimido", "medicacion", "tratamiento", "pastilla"],
+            "de": ["nimmt", "einnahme", "tablette", "medikament", "medikation"],
+            "it": ["assume", "prende", "compressa", "farmaco", "terapia"],
+            "nl": ["gebruikt", "slikt", "tablet", "medicatie", "medicijn"],
+            "pt": ["toma", "tomando", "comprimido", "medicacao", "medicamento"],
+            "pl": ["bierze", "przyjmuje", "tabletka", "tabletki", "leki", "lek"],
+            "ro": ["ia", "comprimat", "medicament", "medicatie", "tratament"],
+            "uk": ["приймає", "таблетка", "таблетки", "ліки", "препарат"],
+            "zh": ["服用", "药片", "药物", "用药"],
+            "ja": ["服用", "内服", "錠剤", "薬"],
+            "hi": ["दवा", "दवाई", "गोली", "लेते हैं", "लेती हैं"],
+            "ml": ["മരുന്ന്", "ഗുളിക", "കഴിക്കുന്നു"],
+            "ta": ["மருந்து", "மாத்திரை", "எடுத்துக்கொள்"]
+          }
         },
         {
           "id": "EXAM",
@@ -163,7 +208,22 @@
             "examen",
             "auscultation",
             "poumons"
-          ]
+          ],
+          "more": {
+            "es": ["tension", "temperatura", "pulso", "exploracion", "auscultacion", "pulmones"],
+            "de": ["blutdruck", "temperatur", "puls", "untersuchung", "lunge", "herztone"],
+            "it": ["pressione", "temperatura", "polso", "esame obiettivo", "polmoni", "auscultazione"],
+            "nl": ["bloeddruk", "temperatuur", "pols", "onderzoek", "longen", "harttonen"],
+            "pt": ["tensao", "temperatura", "pulso", "exame", "auscultacao", "pulmoes"],
+            "pl": ["cisnienie", "temperatura", "tetno", "badanie", "pluca", "osluchowo"],
+            "ro": ["tensiune", "temperatura", "puls", "examen", "plamani", "auscultatie"],
+            "uk": ["тиск", "температура", "пульс", "огляд", "легені", "аускультація"],
+            "zh": ["血压", "体温", "脉搏", "查体", "肺部", "心音"],
+            "ja": ["血圧", "体温", "脈拍", "診察所見", "肺音", "心音"],
+            "hi": ["रक्तचाप", "तापमान", "नाड़ी", "जांच में", "फेफड़े"],
+            "ml": ["രക്തസമ്മർദ്ദം", "താപനില", "നാഡി", "ശ്വാസകോശം"],
+            "ta": ["இரத்த அழுத்தம்", "வெப்பநிலை", "நாடி", "நுரையீரல்"]
+          }
         },
         {
           "id": "ASSESSMENT",
@@ -194,7 +254,22 @@
             "probable",
             "evoque",
             "en faveur"
-          ]
+          ],
+          "more": {
+            "es": ["diagnostico", "probable", "compatible con", "impresion"],
+            "de": ["diagnose", "wahrscheinlich", "verdacht auf", "vereinbar mit"],
+            "it": ["diagnosi", "probabile", "compatibile con", "sospetto"],
+            "nl": ["diagnose", "waarschijnlijk", "passend bij", "verdenking"],
+            "pt": ["diagnostico", "provavel", "compativel com", "suspeita"],
+            "pl": ["rozpoznanie", "diagnoza", "prawdopodobnie", "podejrzenie"],
+            "ro": ["diagnostic", "probabil", "compatibil cu", "suspiciune"],
+            "uk": ["діагноз", "ймовірно", "підозра"],
+            "zh": ["诊断", "考虑为", "可能是", "疑似"],
+            "ja": ["診断", "疑い", "と考えられ"],
+            "hi": ["निदान", "संभवतः", "आशंका"],
+            "ml": ["രോഗനിർണയം", "സാധ്യത", "സംശയം"],
+            "ta": ["நோய் கண்டறிதல்", "சாத்தியம்", "சந்தேகம்"]
+          }
         },
         {
           "id": "PLAN",
@@ -231,7 +306,22 @@
             "revoir",
             "on va",
             "ordonnance"
-          ]
+          ],
+          "more": {
+            "es": ["plan", "volver", "volvera", "control en", "derivar", "recetar", "receta", "revision"],
+            "de": ["plan", "wiedervorstellung", "wiederkommen", "uberweisung", "verschreibe", "rezept", "kontrolle"],
+            "it": ["piano", "tornare", "controllo tra", "invio a", "prescrivo", "ricetta"],
+            "nl": ["plan", "beleid", "terugkomen", "verwijzen", "voorschrijven", "recept", "controle"],
+            "pt": ["plano", "voltar", "regressar", "encaminhar", "prescrevo", "receita", "consulta de controlo"],
+            "pl": ["plan", "kontrola", "zglosic sie", "skierowanie", "przepisuje", "recepta", "zalecenia"],
+            "ro": ["plan", "revenire", "revina", "control peste", "trimitere", "prescriu", "reteta"],
+            "uk": ["план", "повторний візит", "контроль", "направлення", "призначаю", "рецепт"],
+            "zh": ["计划", "复诊", "随访", "转诊", "开药", "处方"],
+            "ja": ["方針", "再診", "再来", "紹介する", "処方します"],
+            "hi": ["योजना", "दोबारा आएं", "फॉलो अप", "रेफर", "पर्चा"],
+            "ml": ["വീണ്ടും വരണം", "തുടർപരിശോധന", "റഫർ", "കുറിപ്പടി"],
+            "ta": ["திட்டம்", "மீண்டும் வர", "பரிந்துரை", "மருந்துச் சீட்டு"]
+          }
         }
       ]
     },
@@ -292,7 +382,22 @@
             "sensible",
             "consulte",
             "depuis"
-          ]
+          ],
+          "more": {
+            "es": ["dolor", "duele", "tos", "fiebre", "desde", "consulta por", "cansado", "cansada"],
+            "de": ["schmerzen", "husten", "fieber", "seit", "kommt wegen", "klagt", "mude"],
+            "it": ["dolore", "male a", "tosse", "febbre", "da ieri", "viene per", "stanco", "stanca"],
+            "nl": ["pijn", "hoest", "koorts", "sinds", "klaagt", "komt voor", "moe"],
+            "pt": ["dor", "doi", "tosse", "febre", "desde", "queixa", "cansado", "cansada"],
+            "pl": ["bol", "boli", "kaszel", "goraczka", "od wczoraj", "zglasza", "zmeczony", "zmeczona"],
+            "ro": ["durere", "doare", "tuse", "febra", "de ieri", "acuza", "obosit", "obosita"],
+            "uk": ["біль", "болить", "кашель", "температура тіла", "з учора", "скаржиться", "втома"],
+            "zh": ["疼", "痛", "咳嗽", "发烧", "发热", "主诉", "乏力"],
+            "ja": ["痛み", "痛い", "咳", "発熱", "熱がある", "以前から", "倦怠感"],
+            "hi": ["दर्द", "खांसी", "बुखार", "से परेशान", "थकान"],
+            "ml": ["വേദന", "ചുമ", "പനി", "മുതൽ", "ക്ഷീണ"],
+            "ta": ["வலி", "இருமல்", "காய்ச்சல்", "முதல்", "சோர்வு"]
+          }
         },
         {
           "id": "HISTORY",
@@ -323,7 +428,22 @@
             "allergie",
             "antecedent",
             "prend"
-          ]
+          ],
+          "more": {
+            "es": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirugia"],
+            "de": ["allergie", "allergisch", "vorgeschichte", "operiert", "operation"],
+            "it": ["allergia", "allergico", "allergica", "anamnesi", "operato", "operata", "intervento"],
+            "nl": ["allergie", "allergisch", "voorgeschiedenis", "geopereerd", "operatie"],
+            "pt": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirurgia"],
+            "pl": ["alergia", "uczulony", "uczulona", "uczulenie", "operowany", "operacja", "w wywiadzie"],
+            "ro": ["alergie", "alergic", "alergica", "antecedente", "operat", "operata", "operatie"],
+            "uk": ["алергія", "алергії", "анамнез", "оперований", "операція"],
+            "zh": ["过敏", "病史", "手术史", "既往"],
+            "ja": ["アレルギー", "既往", "手術歴"],
+            "hi": ["एलर्जी", "इतिहास", "ऑपरेशन", "सर्जरी"],
+            "ml": ["അലർജി", "ചരിത്രം", "ശസ്ത്രക്രിയ"],
+            "ta": ["ஒவ்வாமை", "வரலாறு", "அறுவை"]
+          }
         },
         {
           "id": "TEETH",
@@ -362,7 +482,22 @@
             "gencive",
             "carie",
             "tartre"
-          ]
+          ],
+          "more": {
+            "es": ["diente", "dientes", "muela", "encia", "encias", "caries", "sarro"],
+            "de": ["zahn", "zahne", "backenzahn", "zahnfleisch", "karies", "zahnstein"],
+            "it": ["dente", "denti", "molare", "gengiva", "gengive", "carie", "tartaro"],
+            "nl": ["tand", "tanden", "kies", "tandvlees", "caries", "tandsteen"],
+            "pt": ["dente", "dentes", "molar", "gengiva", "gengivas", "carie", "tartaro"],
+            "pl": ["zab", "zeby", "trzonowiec", "dziaslo", "dziasla", "prochnica", "kamien"],
+            "ro": ["dinte", "dinti", "masea", "gingie", "gingii", "carie", "tartru"],
+            "uk": ["зуб", "зуби", "ясна", "карієс", "наліт"],
+            "zh": ["牙", "齿", "牙龈", "龋"],
+            "ja": ["歯", "虫歯", "う蝕", "歯肉", "歯石"],
+            "hi": ["दांत", "दाढ़", "मसूड़े", "कीड़ा"],
+            "ml": ["പല്ല്", "മോണ", "പോട്"],
+            "ta": ["பல்", "ஈறு", "சொத்தை"]
+          }
         },
         {
           "id": "TREATMENT",
@@ -395,7 +530,22 @@
             "anesthesie",
             "devitalisation",
             "soigne"
-          ]
+          ],
+          "more": {
+            "es": ["empaste", "obturacion", "extraccion", "limpieza", "anestesia", "endodoncia"],
+            "de": ["fullung", "extraktion", "zahnreinigung", "betaubung", "wurzelbehandlung"],
+            "it": ["otturazione", "estrazione", "detartrasi", "anestesia", "devitalizzazione"],
+            "nl": ["vulling", "extractie", "gebitsreiniging", "verdoving", "wortelkanaalbehandeling"],
+            "pt": ["restauracao", "extracao", "destartarizacao", "anestesia", "desvitalizacao"],
+            "pl": ["wypelnienie", "ekstrakcja", "usuwanie kamienia", "znieczulenie", "leczenie kanalowe"],
+            "ro": ["plomba", "obturatie", "extractie", "detartraj", "anestezie", "tratament de canal"],
+            "uk": ["пломба", "видалення", "чистка", "анестезія", "лікування каналів"],
+            "zh": ["补牙", "拔牙", "洁牙", "麻醉", "根管"],
+            "ja": ["充填", "抜歯", "歯石除去", "麻酔", "根管治療"],
+            "hi": ["फिलिंग", "निकालना", "सफाई", "एनेस्थीसिया", "रूट कैनाल"],
+            "ml": ["ഫില്ലിംഗ്", "പല്ലെടുക്ക", "അനസ്തേഷ്യ", "റൂട്ട് കനാൽ"],
+            "ta": ["அடைப்பு", "பல் எடுத்த", "மயக்க மருந்து", "வேர் சிகிச்சை"]
+          }
         },
         {
           "id": "ASSESSMENT",
@@ -426,7 +576,22 @@
             "pulpite",
             "gingivitis",
             "gingivite"
-          ]
+          ],
+          "more": {
+            "es": ["diagnostico", "probable", "compatible con", "impresion"],
+            "de": ["diagnose", "wahrscheinlich", "verdacht auf", "vereinbar mit"],
+            "it": ["diagnosi", "probabile", "compatibile con", "sospetto"],
+            "nl": ["diagnose", "waarschijnlijk", "passend bij", "verdenking"],
+            "pt": ["diagnostico", "provavel", "compativel com", "suspeita"],
+            "pl": ["rozpoznanie", "diagnoza", "prawdopodobnie", "podejrzenie"],
+            "ro": ["diagnostic", "probabil", "compatibil cu", "suspiciune"],
+            "uk": ["діагноз", "ймовірно", "підозра"],
+            "zh": ["诊断", "考虑为", "可能是", "疑似"],
+            "ja": ["診断", "疑い", "と考えられ"],
+            "hi": ["निदान", "संभवतः", "आशंका"],
+            "ml": ["രോഗനിർണയം", "സാധ്യത", "സംശയം"],
+            "ta": ["நோய் கண்டறிதல்", "சாத்தியம்", "சந்தேகம்"]
+          }
         },
         {
           "id": "PLAN",
@@ -458,7 +623,22 @@
             "controle",
             "revoir",
             "on va"
-          ]
+          ],
+          "more": {
+            "es": ["plan", "volver", "volvera", "control en", "derivar", "recetar", "receta", "revision"],
+            "de": ["plan", "wiedervorstellung", "wiederkommen", "uberweisung", "verschreibe", "rezept", "kontrolle"],
+            "it": ["piano", "tornare", "controllo tra", "invio a", "prescrivo", "ricetta"],
+            "nl": ["plan", "beleid", "terugkomen", "verwijzen", "voorschrijven", "recept", "controle"],
+            "pt": ["plano", "voltar", "regressar", "encaminhar", "prescrevo", "receita", "consulta de controlo"],
+            "pl": ["plan", "kontrola", "zglosic sie", "skierowanie", "przepisuje", "recepta", "zalecenia"],
+            "ro": ["plan", "revenire", "revina", "control peste", "trimitere", "prescriu", "reteta"],
+            "uk": ["план", "повторний візит", "контроль", "направлення", "призначаю", "рецепт"],
+            "zh": ["计划", "复诊", "随访", "转诊", "开药", "处方"],
+            "ja": ["方針", "再診", "再来", "紹介する", "処方します"],
+            "hi": ["योजना", "दोबारा आएं", "फॉलो अप", "रेफर", "पर्चा"],
+            "ml": ["വീണ്ടും വരണം", "തുടർപരിശോധന", "റഫർ", "കുറിപ്പടി"],
+            "ta": ["திட்டம்", "மீண்டும் வர", "பரிந்துரை", "மருந்துச் சீட்டு"]
+          }
         }
       ]
     },
@@ -522,7 +702,22 @@
             "depuis",
             "mal a",
             "fatigue"
-          ]
+          ],
+          "more": {
+            "es": ["dolor", "duele", "tos", "fiebre", "desde", "consulta por", "cansado", "cansada"],
+            "de": ["schmerzen", "husten", "fieber", "seit", "kommt wegen", "klagt", "mude"],
+            "it": ["dolore", "male a", "tosse", "febbre", "da ieri", "viene per", "stanco", "stanca"],
+            "nl": ["pijn", "hoest", "koorts", "sinds", "klaagt", "komt voor", "moe"],
+            "pt": ["dor", "doi", "tosse", "febre", "desde", "queixa", "cansado", "cansada"],
+            "pl": ["bol", "boli", "kaszel", "goraczka", "od wczoraj", "zglasza", "zmeczony", "zmeczona"],
+            "ro": ["durere", "doare", "tuse", "febra", "de ieri", "acuza", "obosit", "obosita"],
+            "uk": ["біль", "болить", "кашель", "температура тіла", "з учора", "скаржиться", "втома"],
+            "zh": ["疼", "痛", "咳嗽", "发烧", "发热", "主诉", "乏力"],
+            "ja": ["痛み", "痛い", "咳", "発熱", "熱がある", "以前から", "倦怠感"],
+            "hi": ["दर्द", "खांसी", "बुखार", "से परेशान", "थकान"],
+            "ml": ["വേദന", "ചുമ", "പനി", "മുതൽ", "ക്ഷീണ"],
+            "ta": ["வலி", "இருமல்", "காய்ச்சல்", "முதல்", "சோர்வு"]
+          }
         },
         {
           "id": "HISTORY",
@@ -555,7 +750,22 @@
             "antecedent",
             "il y a des annees",
             "opere"
-          ]
+          ],
+          "more": {
+            "es": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirugia"],
+            "de": ["allergie", "allergisch", "vorgeschichte", "operiert", "operation"],
+            "it": ["allergia", "allergico", "allergica", "anamnesi", "operato", "operata", "intervento"],
+            "nl": ["allergie", "allergisch", "voorgeschiedenis", "geopereerd", "operatie"],
+            "pt": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirurgia"],
+            "pl": ["alergia", "uczulony", "uczulona", "uczulenie", "operowany", "operacja", "w wywiadzie"],
+            "ro": ["alergie", "alergic", "alergica", "antecedente", "operat", "operata", "operatie"],
+            "uk": ["алергія", "алергії", "анамнез", "оперований", "операція"],
+            "zh": ["过敏", "病史", "手术史", "既往"],
+            "ja": ["アレルギー", "既往", "手術歴"],
+            "hi": ["एलर्जी", "इतिहास", "ऑपरेशन", "सर्जरी"],
+            "ml": ["അലർജി", "ചരിത്രം", "ശസ്ത്രക്രിയ"],
+            "ta": ["ஒவ்வாமை", "வரலாறு", "அறுவை"]
+          }
         },
         {
           "id": "MEDICATION",
@@ -593,7 +803,22 @@
             "injection",
             "administre",
             "perfusion"
-          ]
+          ],
+          "more": {
+            "es": ["toma", "tomo", "tomando", "comprimido", "medicacion", "tratamiento", "pastilla"],
+            "de": ["nimmt", "einnahme", "tablette", "medikament", "medikation"],
+            "it": ["assume", "prende", "compressa", "farmaco", "terapia"],
+            "nl": ["gebruikt", "slikt", "tablet", "medicatie", "medicijn"],
+            "pt": ["toma", "tomando", "comprimido", "medicacao", "medicamento"],
+            "pl": ["bierze", "przyjmuje", "tabletka", "tabletki", "leki", "lek"],
+            "ro": ["ia", "comprimat", "medicament", "medicatie", "tratament"],
+            "uk": ["приймає", "таблетка", "таблетки", "ліки", "препарат"],
+            "zh": ["服用", "药片", "药物", "用药"],
+            "ja": ["服用", "内服", "錠剤", "薬"],
+            "hi": ["दवा", "दवाई", "गोली", "लेते हैं", "लेती हैं"],
+            "ml": ["മരുന്ന്", "ഗുളിക", "കഴിക്കുന്നു"],
+            "ta": ["மருந்து", "மாத்திரை", "எடுத்துக்கொள்"]
+          }
         },
         {
           "id": "CARE",
@@ -628,7 +853,22 @@
             "soin",
             "toilette",
             "mobilise"
-          ]
+          ],
+          "more": {
+            "es": ["cura", "herida", "sonda", "cateter", "aseo", "movilizado", "movilizada", "vendaje"],
+            "de": ["verband", "wunde", "katheter", "pflege", "gewaschen", "mobilisiert"],
+            "it": ["medicazione", "ferita", "catetere", "igiene", "mobilizzato", "mobilizzata"],
+            "nl": ["verband", "wond", "katheter", "verzorging", "gewassen", "gemobiliseerd"],
+            "pt": ["penso", "ferida", "cateter", "higiene", "mobilizado", "mobilizada"],
+            "pl": ["opatrunek", "rana", "cewnik", "pielegnacja", "umyty", "uruchomiony"],
+            "ro": ["pansament", "plaga", "sonda", "cateter", "toaleta", "mobilizat", "mobilizata"],
+            "uk": ["пов'язка", "рана", "катетер", "догляд", "гігієна"],
+            "zh": ["换药", "伤口", "导管", "护理", "敷料"],
+            "ja": ["包帯", "創部", "カテーテル", "清拭", "ケア"],
+            "hi": ["पट्टी", "घाव", "कैथेटर", "देखभाल"],
+            "ml": ["ഡ്രസ്സിംഗ്", "മുറിവ്", "കത്തീറ്റർ", "പരിചരണം"],
+            "ta": ["கட்டு", "காயம்", "வடிகுழாய்", "பராமரிப்பு"]
+          }
         },
         {
           "id": "EXAM",
@@ -665,7 +905,22 @@
             "saturation",
             "glycaemia",
             "glycemie"
-          ]
+          ],
+          "more": {
+            "es": ["tension", "temperatura", "pulso", "exploracion", "auscultacion", "pulmones"],
+            "de": ["blutdruck", "temperatur", "puls", "untersuchung", "lunge", "herztone"],
+            "it": ["pressione", "temperatura", "polso", "esame obiettivo", "polmoni", "auscultazione"],
+            "nl": ["bloeddruk", "temperatuur", "pols", "onderzoek", "longen", "harttonen"],
+            "pt": ["tensao", "temperatura", "pulso", "exame", "auscultacao", "pulmoes"],
+            "pl": ["cisnienie", "temperatura", "tetno", "badanie", "pluca", "osluchowo"],
+            "ro": ["tensiune", "temperatura", "puls", "examen", "plamani", "auscultatie"],
+            "uk": ["тиск", "температура", "пульс", "огляд", "легені", "аускультація"],
+            "zh": ["血压", "体温", "脉搏", "查体", "肺部", "心音"],
+            "ja": ["血圧", "体温", "脈拍", "診察所見", "肺音", "心音"],
+            "hi": ["रक्तचाप", "तापमान", "नाड़ी", "जांच में", "फेफड़े"],
+            "ml": ["രക്തസമ്മർദ്ദം", "താപനില", "നാഡി", "ശ്വാസകോശം"],
+            "ta": ["இரத்த அழுத்தம்", "வெப்பநிலை", "நாடி", "நுரையீரல்"]
+          }
         },
         {
           "id": "PLAN",
@@ -705,7 +960,22 @@
             "monitor",
             "surveiller",
             "transmission"
-          ]
+          ],
+          "more": {
+            "es": ["plan", "volver", "volvera", "control en", "derivar", "recetar", "receta", "revision"],
+            "de": ["plan", "wiedervorstellung", "wiederkommen", "uberweisung", "verschreibe", "rezept", "kontrolle"],
+            "it": ["piano", "tornare", "controllo tra", "invio a", "prescrivo", "ricetta"],
+            "nl": ["plan", "beleid", "terugkomen", "verwijzen", "voorschrijven", "recept", "controle"],
+            "pt": ["plano", "voltar", "regressar", "encaminhar", "prescrevo", "receita", "consulta de controlo"],
+            "pl": ["plan", "kontrola", "zglosic sie", "skierowanie", "przepisuje", "recepta", "zalecenia"],
+            "ro": ["plan", "revenire", "revina", "control peste", "trimitere", "prescriu", "reteta"],
+            "uk": ["план", "повторний візит", "контроль", "направлення", "призначаю", "рецепт"],
+            "zh": ["计划", "复诊", "随访", "转诊", "开药", "处方"],
+            "ja": ["方針", "再診", "再来", "紹介する", "処方します"],
+            "hi": ["योजना", "दोबारा आएं", "फॉलो अप", "रेफर", "पर्चा"],
+            "ml": ["വീണ്ടും വരണം", "തുടർപരിശോധന", "റഫർ", "കുറിപ്പടി"],
+            "ta": ["திட்டம்", "மீண்டும் வர", "பரிந்துரை", "மருந்துச் சீட்டு"]
+          }
         }
       ]
     },
@@ -770,7 +1040,22 @@
             "depuis",
             "mal a",
             "fatigue"
-          ]
+          ],
+          "more": {
+            "es": ["dolor", "duele", "tos", "fiebre", "desde", "consulta por", "cansado", "cansada"],
+            "de": ["schmerzen", "husten", "fieber", "seit", "kommt wegen", "klagt", "mude"],
+            "it": ["dolore", "male a", "tosse", "febbre", "da ieri", "viene per", "stanco", "stanca"],
+            "nl": ["pijn", "hoest", "koorts", "sinds", "klaagt", "komt voor", "moe"],
+            "pt": ["dor", "doi", "tosse", "febre", "desde", "queixa", "cansado", "cansada"],
+            "pl": ["bol", "boli", "kaszel", "goraczka", "od wczoraj", "zglasza", "zmeczony", "zmeczona"],
+            "ro": ["durere", "doare", "tuse", "febra", "de ieri", "acuza", "obosit", "obosita"],
+            "uk": ["біль", "болить", "кашель", "температура тіла", "з учора", "скаржиться", "втома"],
+            "zh": ["疼", "痛", "咳嗽", "发烧", "发热", "主诉", "乏力"],
+            "ja": ["痛み", "痛い", "咳", "発熱", "熱がある", "以前から", "倦怠感"],
+            "hi": ["दर्द", "खांसी", "बुखार", "से परेशान", "थकान"],
+            "ml": ["വേദന", "ചുമ", "പനി", "മുതൽ", "ക്ഷീണ"],
+            "ta": ["வலி", "இருமல்", "காய்ச்சல்", "முதல்", "சோர்வு"]
+          }
         },
         {
           "id": "HISTORY",
@@ -803,7 +1088,22 @@
             "antecedent",
             "il y a des annees",
             "opere"
-          ]
+          ],
+          "more": {
+            "es": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirugia"],
+            "de": ["allergie", "allergisch", "vorgeschichte", "operiert", "operation"],
+            "it": ["allergia", "allergico", "allergica", "anamnesi", "operato", "operata", "intervento"],
+            "nl": ["allergie", "allergisch", "voorgeschiedenis", "geopereerd", "operatie"],
+            "pt": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirurgia"],
+            "pl": ["alergia", "uczulony", "uczulona", "uczulenie", "operowany", "operacja", "w wywiadzie"],
+            "ro": ["alergie", "alergic", "alergica", "antecedente", "operat", "operata", "operatie"],
+            "uk": ["алергія", "алергії", "анамнез", "оперований", "операція"],
+            "zh": ["过敏", "病史", "手术史", "既往"],
+            "ja": ["アレルギー", "既往", "手術歴"],
+            "hi": ["एलर्जी", "इतिहास", "ऑपरेशन", "सर्जरी"],
+            "ml": ["അലർജി", "ചരിത്രം", "ശസ്ത്രക്രിയ"],
+            "ta": ["ஒவ்வாமை", "வரலாறு", "அறுவை"]
+          }
         },
         {
           "id": "MOVEMENT",
@@ -838,7 +1138,22 @@
             "marche",
             "equilibre",
             "mobilite"
-          ]
+          ],
+          "more": {
+            "es": ["flexion", "extension", "amplitud", "fuerza", "marcha", "equilibrio", "movilidad"],
+            "de": ["beugung", "streckung", "beweglichkeit", "kraft", "gang", "gleichgewicht"],
+            "it": ["flessione", "estensione", "ampiezza", "forza", "deambulazione", "equilibrio", "mobilita"],
+            "nl": ["flexie", "extensie", "bewegingsuitslag", "kracht", "looppatroon", "evenwicht", "mobiliteit"],
+            "pt": ["flexao", "extensao", "amplitude", "forca", "marcha", "equilibrio", "mobilidade"],
+            "pl": ["zgiecie", "wyprost", "zakres ruchu", "sila", "chod", "rownowaga"],
+            "ro": ["flexie", "extensie", "amplitudine", "forta", "mers", "echilibru", "mobilitate"],
+            "uk": ["згинання", "розгинання", "амплітуда", "сила", "хода", "рівновага"],
+            "zh": ["屈曲", "伸展", "活动度", "肌力", "步态", "平衡"],
+            "ja": ["屈曲", "伸展", "可動域", "筋力", "歩行", "バランス"],
+            "hi": ["मोड़ना", "सीधा करना", "ताकत", "चाल", "संतुलन"],
+            "ml": ["വളയ്ക്ക", "നിവർത്ത", "ശക്തി", "നടത്തം", "സന്തുലനം"],
+            "ta": ["மடக்கு", "நீட்டு", "வலிமை", "நடை", "சமநிலை"]
+          }
         },
         {
           "id": "EXERCISES",
@@ -872,7 +1187,22 @@
             "etirement",
             "reeducation",
             "seance"
-          ]
+          ],
+          "more": {
+            "es": ["ejercicio", "ejercicios", "masaje", "estiramiento", "rehabilitacion", "sesion"],
+            "de": ["ubung", "ubungen", "massage", "dehnung", "rehabilitation", "sitzung"],
+            "it": ["esercizio", "esercizi", "massaggio", "allungamento", "riabilitazione", "seduta"],
+            "nl": ["oefening", "oefeningen", "massage", "rekken", "revalidatie", "sessie"],
+            "pt": ["exercicio", "exercicios", "massagem", "alongamento", "reabilitacao", "sessao"],
+            "pl": ["cwiczenie", "cwiczenia", "masaz", "rozciaganie", "rehabilitacja", "sesja"],
+            "ro": ["exercitiu", "exercitii", "masaj", "intindere", "recuperare", "sedinta"],
+            "uk": ["вправа", "вправи", "масаж", "розтягування", "реабілітація", "сеанс"],
+            "zh": ["锻炼", "训练", "按摩", "拉伸", "康复"],
+            "ja": ["運動", "訓練", "マッサージ", "ストレッチ", "リハビリ"],
+            "hi": ["व्यायाम", "मालिश", "स्ट्रेचिंग", "पुनर्वास"],
+            "ml": ["വ്യായാമം", "മസാജ്", "സ്ട്രെച്ചിംഗ്", "പുനരധിവാസം"],
+            "ta": ["உடற்பயிற்சி", "மசாஜ்", "நீட்சி", "மறுவாழ்வு"]
+          }
         },
         {
           "id": "ASSESSMENT",
@@ -903,7 +1233,22 @@
             "probable",
             "evoque",
             "en faveur"
-          ]
+          ],
+          "more": {
+            "es": ["diagnostico", "probable", "compatible con", "impresion"],
+            "de": ["diagnose", "wahrscheinlich", "verdacht auf", "vereinbar mit"],
+            "it": ["diagnosi", "probabile", "compatibile con", "sospetto"],
+            "nl": ["diagnose", "waarschijnlijk", "passend bij", "verdenking"],
+            "pt": ["diagnostico", "provavel", "compativel com", "suspeita"],
+            "pl": ["rozpoznanie", "diagnoza", "prawdopodobnie", "podejrzenie"],
+            "ro": ["diagnostic", "probabil", "compatibil cu", "suspiciune"],
+            "uk": ["діагноз", "ймовірно", "підозра"],
+            "zh": ["诊断", "考虑为", "可能是", "疑似"],
+            "ja": ["診断", "疑い", "と考えられ"],
+            "hi": ["निदान", "संभवतः", "आशंका"],
+            "ml": ["രോഗനിർണയം", "സാധ്യത", "സംശയം"],
+            "ta": ["நோய் கண்டறிதல்", "சாத்தியம்", "சந்தேகம்"]
+          }
         },
         {
           "id": "PLAN",
@@ -940,7 +1285,22 @@
             "revoir",
             "on va",
             "ordonnance"
-          ]
+          ],
+          "more": {
+            "es": ["plan", "volver", "volvera", "control en", "derivar", "recetar", "receta", "revision"],
+            "de": ["plan", "wiedervorstellung", "wiederkommen", "uberweisung", "verschreibe", "rezept", "kontrolle"],
+            "it": ["piano", "tornare", "controllo tra", "invio a", "prescrivo", "ricetta"],
+            "nl": ["plan", "beleid", "terugkomen", "verwijzen", "voorschrijven", "recept", "controle"],
+            "pt": ["plano", "voltar", "regressar", "encaminhar", "prescrevo", "receita", "consulta de controlo"],
+            "pl": ["plan", "kontrola", "zglosic sie", "skierowanie", "przepisuje", "recepta", "zalecenia"],
+            "ro": ["plan", "revenire", "revina", "control peste", "trimitere", "prescriu", "reteta"],
+            "uk": ["план", "повторний візит", "контроль", "направлення", "призначаю", "рецепт"],
+            "zh": ["计划", "复诊", "随访", "转诊", "开药", "处方"],
+            "ja": ["方針", "再診", "再来", "紹介する", "処方します"],
+            "hi": ["योजना", "दोबारा आएं", "फॉलो अप", "रेफर", "पर्चा"],
+            "ml": ["വീണ്ടും വരണം", "തുടർപരിശോധന", "റഫർ", "കുറിപ്പടി"],
+            "ta": ["திட்டம்", "மீண்டும் வர", "பரிந்துரை", "மருந்துச் சீட்டு"]
+          }
         }
       ]
     },
@@ -1006,7 +1366,22 @@
             "depuis",
             "mal a",
             "fatigue"
-          ]
+          ],
+          "more": {
+            "es": ["dolor", "duele", "tos", "fiebre", "desde", "consulta por", "cansado", "cansada"],
+            "de": ["schmerzen", "husten", "fieber", "seit", "kommt wegen", "klagt", "mude"],
+            "it": ["dolore", "male a", "tosse", "febbre", "da ieri", "viene per", "stanco", "stanca"],
+            "nl": ["pijn", "hoest", "koorts", "sinds", "klaagt", "komt voor", "moe"],
+            "pt": ["dor", "doi", "tosse", "febre", "desde", "queixa", "cansado", "cansada"],
+            "pl": ["bol", "boli", "kaszel", "goraczka", "od wczoraj", "zglasza", "zmeczony", "zmeczona"],
+            "ro": ["durere", "doare", "tuse", "febra", "de ieri", "acuza", "obosit", "obosita"],
+            "uk": ["біль", "болить", "кашель", "температура тіла", "з учора", "скаржиться", "втома"],
+            "zh": ["疼", "痛", "咳嗽", "发烧", "发热", "主诉", "乏力"],
+            "ja": ["痛み", "痛い", "咳", "発熱", "熱がある", "以前から", "倦怠感"],
+            "hi": ["दर्द", "खांसी", "बुखार", "से परेशान", "थकान"],
+            "ml": ["വേദന", "ചുമ", "പനി", "മുതൽ", "ക്ഷീണ"],
+            "ta": ["வலி", "இருமல்", "காய்ச்சல்", "முதல்", "சோர்வு"]
+          }
         },
         {
           "id": "HISTORY",
@@ -1045,7 +1420,22 @@
             "vaccin",
             "vaccine",
             "naissance"
-          ]
+          ],
+          "more": {
+            "es": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirugia"],
+            "de": ["allergie", "allergisch", "vorgeschichte", "operiert", "operation"],
+            "it": ["allergia", "allergico", "allergica", "anamnesi", "operato", "operata", "intervento"],
+            "nl": ["allergie", "allergisch", "voorgeschiedenis", "geopereerd", "operatie"],
+            "pt": ["alergia", "alergico", "alergica", "antecedentes", "operado", "operada", "cirurgia"],
+            "pl": ["alergia", "uczulony", "uczulona", "uczulenie", "operowany", "operacja", "w wywiadzie"],
+            "ro": ["alergie", "alergic", "alergica", "antecedente", "operat", "operata", "operatie"],
+            "uk": ["алергія", "алергії", "анамнез", "оперований", "операція"],
+            "zh": ["过敏", "病史", "手术史", "既往"],
+            "ja": ["アレルギー", "既往", "手術歴"],
+            "hi": ["एलर्जी", "इतिहास", "ऑपरेशन", "सर्जरी"],
+            "ml": ["അലർജി", "ചരിത്രം", "ശസ്ത്രക്രിയ"],
+            "ta": ["ஒவ்வாமை", "வரலாறு", "அறுவை"]
+          }
         },
         {
           "id": "GROWTH",
@@ -1082,7 +1472,22 @@
             "lait",
             "marche",
             "parle"
-          ]
+          ],
+          "more": {
+            "es": ["peso", "talla", "crecimiento", "alimentacion", "leche", "camina", "habla"],
+            "de": ["gewicht", "grosse", "wachstum", "ernahrung", "milch", "lauft", "spricht"],
+            "it": ["peso", "altezza", "crescita", "alimentazione", "latte", "cammina", "parla"],
+            "nl": ["gewicht", "lengte", "groei", "voeding", "melk", "loopt", "praat"],
+            "pt": ["peso", "altura", "crescimento", "alimentacao", "leite", "anda", "fala"],
+            "pl": ["waga", "wzrost", "rozwoj", "karmienie", "mleko", "chodzi", "mowi"],
+            "ro": ["greutate", "inaltime", "crestere", "alimentatie", "lapte", "merge", "vorbeste"],
+            "uk": ["вага", "зріст", "розвиток", "харчування", "молоко", "ходить", "говорить"],
+            "zh": ["体重", "身高", "生长", "喂养", "奶", "走路", "说话"],
+            "ja": ["体重", "身長", "発育", "授乳", "ミルク", "歩く", "話す"],
+            "hi": ["वजन", "लंबाई", "विकास", "दूध", "चलता", "बोलता"],
+            "ml": ["തൂക്കം", "ഭാരം", "ഉയരം", "വളർച്ച", "പാൽ"],
+            "ta": ["எடை", "உயரம்", "வளர்ச்சி", "பால்"]
+          }
         },
         {
           "id": "MEDICATION",
@@ -1116,7 +1521,22 @@
             "comprime",
             "traitement",
             "medicament"
-          ]
+          ],
+          "more": {
+            "es": ["toma", "tomo", "tomando", "comprimido", "medicacion", "tratamiento", "pastilla"],
+            "de": ["nimmt", "einnahme", "tablette", "medikament", "medikation"],
+            "it": ["assume", "prende", "compressa", "farmaco", "terapia"],
+            "nl": ["gebruikt", "slikt", "tablet", "medicatie", "medicijn"],
+            "pt": ["toma", "tomando", "comprimido", "medicacao", "medicamento"],
+            "pl": ["bierze", "przyjmuje", "tabletka", "tabletki", "leki", "lek"],
+            "ro": ["ia", "comprimat", "medicament", "medicatie", "tratament"],
+            "uk": ["приймає", "таблетка", "таблетки", "ліки", "препарат"],
+            "zh": ["服用", "药片", "药物", "用药"],
+            "ja": ["服用", "内服", "錠剤", "薬"],
+            "hi": ["दवा", "दवाई", "गोली", "लेते हैं", "लेती हैं"],
+            "ml": ["മരുന്ന്", "ഗുളിക", "കഴിക്കുന്നു"],
+            "ta": ["மருந்து", "மாத்திரை", "எடுத்துக்கொள்"]
+          }
         },
         {
           "id": "EXAM",
@@ -1150,7 +1570,22 @@
             "examen",
             "auscultation",
             "poumons"
-          ]
+          ],
+          "more": {
+            "es": ["tension", "temperatura", "pulso", "exploracion", "auscultacion", "pulmones"],
+            "de": ["blutdruck", "temperatur", "puls", "untersuchung", "lunge", "herztone"],
+            "it": ["pressione", "temperatura", "polso", "esame obiettivo", "polmoni", "auscultazione"],
+            "nl": ["bloeddruk", "temperatuur", "pols", "onderzoek", "longen", "harttonen"],
+            "pt": ["tensao", "temperatura", "pulso", "exame", "auscultacao", "pulmoes"],
+            "pl": ["cisnienie", "temperatura", "tetno", "badanie", "pluca", "osluchowo"],
+            "ro": ["tensiune", "temperatura", "puls", "examen", "plamani", "auscultatie"],
+            "uk": ["тиск", "температура", "пульс", "огляд", "легені", "аускультація"],
+            "zh": ["血压", "体温", "脉搏", "查体", "肺部", "心音"],
+            "ja": ["血圧", "体温", "脈拍", "診察所見", "肺音", "心音"],
+            "hi": ["रक्तचाप", "तापमान", "नाड़ी", "जांच में", "फेफड़े"],
+            "ml": ["രക്തസമ്മർദ്ദം", "താപനില", "നാഡി", "ശ്വാസകോശം"],
+            "ta": ["இரத்த அழுத்தம்", "வெப்பநிலை", "நாடி", "நுரையீரல்"]
+          }
         },
         {
           "id": "ASSESSMENT",
@@ -1181,7 +1616,22 @@
             "probable",
             "evoque",
             "en faveur"
-          ]
+          ],
+          "more": {
+            "es": ["diagnostico", "probable", "compatible con", "impresion"],
+            "de": ["diagnose", "wahrscheinlich", "verdacht auf", "vereinbar mit"],
+            "it": ["diagnosi", "probabile", "compatibile con", "sospetto"],
+            "nl": ["diagnose", "waarschijnlijk", "passend bij", "verdenking"],
+            "pt": ["diagnostico", "provavel", "compativel com", "suspeita"],
+            "pl": ["rozpoznanie", "diagnoza", "prawdopodobnie", "podejrzenie"],
+            "ro": ["diagnostic", "probabil", "compatibil cu", "suspiciune"],
+            "uk": ["діагноз", "ймовірно", "підозра"],
+            "zh": ["诊断", "考虑为", "可能是", "疑似"],
+            "ja": ["診断", "疑い", "と考えられ"],
+            "hi": ["निदान", "संभवतः", "आशंका"],
+            "ml": ["രോഗനിർണയം", "സാധ്യത", "സംശയം"],
+            "ta": ["நோய் கண்டறிதல்", "சாத்தியம்", "சந்தேகம்"]
+          }
         },
         {
           "id": "PLAN",
@@ -1218,7 +1668,22 @@
             "revoir",
             "on va",
             "ordonnance"
-          ]
+          ],
+          "more": {
+            "es": ["plan", "volver", "volvera", "control en", "derivar", "recetar", "receta", "revision"],
+            "de": ["plan", "wiedervorstellung", "wiederkommen", "uberweisung", "verschreibe", "rezept", "kontrolle"],
+            "it": ["piano", "tornare", "controllo tra", "invio a", "prescrivo", "ricetta"],
+            "nl": ["plan", "beleid", "terugkomen", "verwijzen", "voorschrijven", "recept", "controle"],
+            "pt": ["plano", "voltar", "regressar", "encaminhar", "prescrevo", "receita", "consulta de controlo"],
+            "pl": ["plan", "kontrola", "zglosic sie", "skierowanie", "przepisuje", "recepta", "zalecenia"],
+            "ro": ["plan", "revenire", "revina", "control peste", "trimitere", "prescriu", "reteta"],
+            "uk": ["план", "повторний візит", "контроль", "направлення", "призначаю", "рецепт"],
+            "zh": ["计划", "复诊", "随访", "转诊", "开药", "处方"],
+            "ja": ["方針", "再診", "再来", "紹介する", "処方します"],
+            "hi": ["योजना", "दोबारा आएं", "फॉलो अप", "रेफर", "पर्चा"],
+            "ml": ["വീണ്ടും വരണം", "തുടർപരിശോധന", "റഫർ", "കുറിപ്പടി"],
+            "ta": ["திட்டம்", "மீண்டும் வர", "பரிந்துரை", "மருந்துச் சீட்டு"]
+          }
         }
       ]
     }
