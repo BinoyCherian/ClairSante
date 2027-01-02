@@ -184,4 +184,5 @@
     <string name="engine_line">Erstellt mit: %1$s</string>
     <string name="patient_name">Name</string>
     <string name="any_known">Alle bekannten Substanzen</string>
+    <string name="ai_mention">Teile dieses Dokuments wurden per Spracherkennung diktiert.</string>
 </resources>

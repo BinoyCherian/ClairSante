@@ -184,4 +184,5 @@
     <string name="engine_line">தயாரித்தது: %1$s</string>
     <string name="patient_name">பெயர்</string>
     <string name="any_known">அறியப்பட்ட எதுவும்</string>
+    <string name="ai_mention">இந்த ஆவணத்தின் சில பகுதிகள் பேச்சறிதல் மூலம் சொல்லிச் சேர்க்கப்பட்டவை.</string>
 </resources>

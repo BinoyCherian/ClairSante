@@ -62,6 +62,10 @@ fun draftLetter(context: Context, letter: Letter, profiles: List<Profile>, langu
             }
         }
         appendLine()
+        if (Engines.SPEECH_ID in visit.engine) {
+            appendLine(context.getString(R.string.ai_mention))
+            appendLine()
+        }
         appendLine(context.getString(R.string.regards))
         append(author)
     }

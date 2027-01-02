@@ -184,4 +184,5 @@
     <string name="engine_line">生成方式：%1$s</string>
     <string name="patient_name">姓名</string>
     <string name="any_known">任何已知过敏原</string>
+    <string name="ai_mention">本文件部分内容通过语音识别口述录入。</string>
 </resources>

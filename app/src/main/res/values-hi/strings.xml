@@ -184,4 +184,5 @@
     <string name="engine_line">तैयार किया गया: %1$s</string>
     <string name="patient_name">नाम</string>
     <string name="any_known">कोई ज्ञात</string>
+    <string name="ai_mention">इस दस्तावेज़ के कुछ भाग आवाज़ पहचान से बोलकर लिखे गए हैं।</string>
 </resources>

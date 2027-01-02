@@ -89,6 +89,11 @@ class NoteSorterTest {
         assertEquals(listOf(2L), Checks.duplicates(first, others).map { it.id })
     }
 
+    @Test fun anUnfinishedVisitRemembersDictation() {
+        val draft = Draft("general", false, null, emptyList(), emptyList(), emptySet(), dictated = true)
+        assertEquals(true, Draft.fromJson(draft.toJson()).dictated)
+    }
+
     @Test fun anUnfinishedVisitSurvivesSaving() {
         val draft = Draft(
             "dentistry", true, 4L, listOf(Entry(0, "Carie.", "TEETH")),

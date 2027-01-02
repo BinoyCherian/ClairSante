@@ -184,4 +184,5 @@
     <string name="engine_line">Prepared with: %1$s</string>
     <string name="patient_name">Name</string>
     <string name="any_known">Any known substance</string>
+    <string name="ai_mention">Parts of this document were dictated using speech recognition.</string>
 </resources>

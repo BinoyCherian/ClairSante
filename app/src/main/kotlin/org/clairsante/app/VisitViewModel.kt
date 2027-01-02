@@ -47,6 +47,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     val items = mutableStateListOf<Item>()
     private val extracted = mutableSetOf<String>()
     private var draftId: Long? = null
+    private var dictated = false
     val followUps = mutableStateListOf<Planned>()
     val photos = mutableStateListOf<Long>()
     /** Set while a saved visit is being corrected. */
@@ -152,7 +153,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             val draft = Draft(
                 profile.id, agreed, selected?.patient?.id, entries.toList(), items.toList(), extracted.toSet(),
-                amends, followUps.toList(), photos.toList(),
+                amends, followUps.toList(), photos.toList(), dictated,
             )
             draftId = store.saveDraft(draftId, draft)
         }
@@ -256,6 +257,13 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         persist()
     }
 
+    /** Words from speech recognition, as opposed to typed text or a quick phrase. */
+    fun addSpoken(text: String) {
+        if (screen != Screen.RECORD) return
+        dictated = true
+        add(text)
+    }
+
     fun move(entry: Entry, section: String) = change(entry) { it.copy(section = section) }
 
     fun rewrite(entry: Entry, text: String) {
@@ -321,7 +329,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         if (!canSave || screen != Screen.REVIEW) return
         store.save(
             patient.id, agreed, entries.toList(), items.toList(), draftId,
-            amends, followUps.toList(), photos.toList(), LocalDate.now().toEpochDay(), author, "${Engines.SPEECH_ID}; ${writer.id}",
+            amends, followUps.toList(), photos.toList(), LocalDate.now().toEpochDay(), author, listOfNotNull(Engines.SPEECH_ID.takeIf { dictated }, writer.id).joinToString("; "),
         )
         logged(if (amends == null) Action.VISIT_SAVED else Action.VISIT_CORRECTED, "#${patient.id}")
         records = load()
@@ -347,6 +355,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         items.addAll(draft.items)
         extracted.addAll(draft.extracted)
         amends = draft.amends
+        dictated = draft.dictated
         followUps.addAll(draft.followUps)
         photos.addAll(draft.photos)
         nextId = (draft.entries.maxOfOrNull { it.id } ?: -1) + 1
@@ -374,6 +383,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         followUps.clear()
         photos.clear()
         amends = null
+        dictated = false
         agreed = false
         mayRecord = false
         selected = null
@@ -397,6 +407,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     fun correct(record: PatientRecord, saved: SavedVisit) {
         clear()
         amends = saved.id
+        dictated = Engines.SPEECH_ID in saved.engine
         agreed = saved.recordingAgreed
         selected = record
         saved.note.forEach { entries.add(Entry(nextId++, it.text, it.section)) }

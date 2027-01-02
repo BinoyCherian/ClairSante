@@ -8,34 +8,28 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - Made-up data only until the steps under "Before real patients" are complete.
 
 ## Done (demo)
-- Record or type, sort sentences under headings, review and confirm items.
-- Patient records and history, stored on the phone.
-
-## Step 1: profiles, languages and unfinished visits (current)
-- Department profiles in `app/src/main/assets/profiles.json`: general medicine and dentistry.
-- Screens in 15 languages; speech language chosen separately. The translations have not been reviewed by native speakers.
-- Sorting sentences and finding items works only for English and French; other sentences go to "To sort".
-- Unfinished visits are kept and can be resumed; sentences can be edited.
-- Settings screen.
-
-## Step 2: daily use (current)
-- Today screen, three-step review, dark mode.
-- PDF visit report to share or save.
-- Departments: nursing, physiotherapy and paediatrics added.
-- App lock with the phone's screen lock; encrypted database.
-- Headings and key words can be edited on the phone.
-
-## Step 2b: records and tools
+- Record (dictate) or type, sort sentences under headings, review and confirm items.
+- Patient records and history, stored encrypted on the phone.
+- Departments: general medicine, dentistry, nursing, physiotherapy and paediatrics, with headings and key words editable on the phone.
+- Screens in 15 languages; speech language chosen separately.
+- Unfinished visits, a Today screen, three-step review and dark mode.
 - Corrections that keep the original, patient editing and merging duplicates.
-- Follow-ups, referral letters and patient instructions, quick phrases, photos.
-- Password-protected backup and restore.
-
-## Step 2c: traceable records
-- Shared documents kept exactly as sent, with date and author.
-- Name and role on confirmed visits; activity log.
+- Follow-ups, referral letters, patient instructions, quick phrases and photos.
+- PDF visit report; shared documents kept exactly as sent, with date and author.
+- Name and role on confirmed visits; activity log; app lock.
+- Password-protected backup and restore, including the activity log.
 - Conflicting allergies and possible duplicates pointed out; medicine status; hospital number marked unverified.
-- One timeline per patient with search.
 - Speech and note writing behind replaceable interfaces.
+
+## Where the demo differs from the design documents
+The design documents describe the target. The demo does not yet do the following.
+- No audio is kept: the phone turns speech into text directly, so a note cannot be checked against a recording or transcript.
+- A refused recording agreement is not recorded, and dictation without the patient present is not offered separately.
+- One user per phone: the name and role are typed, not verified.
+- The activity log records changes and sharing, not who read a record.
+- Local storage is SQLite with SQLCipher, not Room.
+- Sorting sentences and finding items works only for English and French; in other languages sentences go to "To sort".
+- No licence file yet, although ADR-001 intends Apache 2.0.
 
 ## Future: offline speech with Whisper
 - Not built; to be revisited.
@@ -52,7 +46,7 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - Login, roles and administrator-only profile editing.
 
 ## Before real patients
-- Backups, an access log and a security review.
+- A log of who reads a record, managed backups and a security review.
 - INS identity, HDS hosting, data protection and regulatory review.
 - Clinical testing and a signed release.
 

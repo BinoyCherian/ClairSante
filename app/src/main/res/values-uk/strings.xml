@@ -184,4 +184,5 @@
     <string name="engine_line">Підготовлено за допомогою: %1$s</string>
     <string name="patient_name">Ім\'я та прізвище</string>
     <string name="any_known">Будь-яка відома речовина</string>
+    <string name="ai_mention">Частини цього документа надиктовано за допомогою розпізнавання мовлення.</string>
 </resources>
