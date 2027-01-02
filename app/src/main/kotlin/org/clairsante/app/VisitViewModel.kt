@@ -104,6 +104,10 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     var agreed by mutableStateOf(false)
         private set
+    var declined by mutableStateOf(false)
+        private set
+    var alone by mutableStateOf(false)
+        private set
     /** Agreement given for the visit as open now. A resumed or corrected visit asks again before recording. */
     var mayRecord by mutableStateOf(false)
         private set
@@ -153,7 +157,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             val draft = Draft(
                 profile.id, agreed, selected?.patient?.id, entries.toList(), items.toList(), extracted.toSet(),
-                amends, followUps.toList(), photos.toList(), dictated,
+                amends, followUps.toList(), photos.toList(), dictated, declined, alone,
             )
             draftId = store.saveDraft(draftId, draft)
         }
@@ -214,6 +218,21 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
 
     fun agree() {
         agreed = true
+        declined = false
+        mayRecord = true
+        persist()
+    }
+
+    /** Nothing is recorded with this patient; the refusal is kept with the visit. */
+    fun decline() {
+        declined = true
+        mayRecord = false
+        persist()
+    }
+
+    /** The patient is not there to be recorded, so only the professional speaks. */
+    fun dictateAlone() {
+        alone = true
         mayRecord = true
         persist()
     }
@@ -244,6 +263,8 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun show(target: Screen) {
+        // A visit with nothing in it may have been for someone else, so nothing carries over.
+        if (target == Screen.RECORD && entries.isEmpty() && items.isEmpty() && followUps.isEmpty() && photos.isEmpty()) clear()
         screen = target
     }
 
@@ -252,7 +273,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         if (screen != Screen.RECORD) return
         if (entries.isEmpty()) visitProfile = profile
         NoteSorter.sentences(text).forEach {
-            entries.add(Entry(nextId++, it, writer.section(it, profile)))
+            entries.add(Entry(nextId++, it, writer.section(it, profile, speech)))
         }
         persist()
     }
@@ -330,6 +351,7 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         store.save(
             patient.id, agreed, entries.toList(), items.toList(), draftId,
             amends, followUps.toList(), photos.toList(), LocalDate.now().toEpochDay(), author, listOfNotNull(Engines.SPEECH_ID.takeIf { dictated }, writer.id).joinToString("; "),
+            declined, alone,
         )
         logged(if (amends == null) Action.VISIT_SAVED else Action.VISIT_CORRECTED, "#${patient.id}")
         records = load()
@@ -356,6 +378,8 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         extracted.addAll(draft.extracted)
         amends = draft.amends
         dictated = draft.dictated
+        declined = draft.declined
+        alone = draft.alone
         followUps.addAll(draft.followUps)
         photos.addAll(draft.photos)
         nextId = (draft.entries.maxOfOrNull { it.id } ?: -1) + 1
@@ -384,6 +408,8 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         photos.clear()
         amends = null
         dictated = false
+        declined = false
+        alone = false
         agreed = false
         mayRecord = false
         selected = null
@@ -408,6 +434,8 @@ class VisitViewModel(app: Application) : AndroidViewModel(app) {
         clear()
         amends = saved.id
         dictated = Engines.SPEECH_ID in saved.engine
+        declined = saved.declined
+        alone = saved.alone
         agreed = saved.recordingAgreed
         selected = record
         saved.note.forEach { entries.add(Entry(nextId++, it.text, it.section)) }

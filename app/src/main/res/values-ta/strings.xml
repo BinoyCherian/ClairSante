@@ -6,7 +6,7 @@
     <string name="tab_settings">அமைப்புகள்</string>
     <string name="new_visit">புதிய பரிசோதனை</string>
     <string name="start_hint">சிவப்புப் பொத்தானைத் தொட்டு பரிசோதனை விவரங்களைச் சொல்லுங்கள்.</string>
-    <string name="name_hint">நோயாளியின் பெயரைச் சொன்னால், சரிபார்க்கும்போது அவரது பதிவு பரிந்துரைக்கப்படும்.</string>
+    <string name="name_hint">நோயாளியின் பெயரைச் சொன்னால் அவரது பதிவு பரிந்துரைக்கப்படும்.</string>
     <string name="demo_only">டெமோ: கற்பனை நோயாளிகள் மட்டும்.</string>
     <string name="unfinished">முடிக்காத பரிசோதனைகள்</string>
     <string name="resume">தொடர்</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">பதிவு செய்ய ஒப்புதல்</string>
     <string name="agreement_question">நோயாளிக்குத் தெரிவித்து பதிவு செய்ய ஒப்புதல் பெறப்பட்டதா?</string>
     <string name="agreed_yes">ஆம், ஒப்புக்கொண்டார்</string>
-    <string name="no">இல்லை</string>
     <string name="edit">திருத்து</string>
     <string name="edit_sentence">வாக்கியத்தைத் திருத்து</string>
     <string name="save">சேமி</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">பெயர்</string>
     <string name="any_known">அறியப்பட்ட எதுவும்</string>
     <string name="ai_mention">இந்த ஆவணத்தின் சில பகுதிகள் பேச்சறிதல் மூலம் சொல்லிச் சேர்க்கப்பட்டவை.</string>
+    <string name="patient_declined">நோயாளி மறுத்தார்</string>
+    <string name="dictate_alone">நோயாளி இல்லாமல் சொல்லு</string>
+    <string name="dictating_alone">நோயாளி இல்லாமல் சொல்லப்படுகிறது</string>
+    <string name="declined_noted">நோயாளி பதிவு செய்ய மறுத்தார்</string>
+    <string name="alone_noted">நோயாளி இல்லாதபோது சொல்லப்பட்டது</string>
 </resources>

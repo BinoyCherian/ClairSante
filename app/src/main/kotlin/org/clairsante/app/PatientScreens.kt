@@ -144,7 +144,7 @@ fun PatientScreen(visit: VisitViewModel) {
                         if (saved.engine.isNotBlank()) {
                             Text(stringResource(R.string.engine_line, saved.engine), style = MaterialTheme.typography.bodySmall)
                         }
-                        Text(stringResource(if (saved.recordingAgreed) R.string.agreed_noted else R.string.no_agreement))
+                        consentNotes(saved).forEach { Text(stringResource(it)) }
                         saved.note.forEach { Text(it.text) }
                         saved.photos.forEach { Photo(visit, it) }
                         if (!saved.replaced) {

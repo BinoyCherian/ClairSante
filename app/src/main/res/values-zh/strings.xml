@@ -6,7 +6,7 @@
     <string name="tab_settings">设置</string>
     <string name="new_visit">新就诊</string>
     <string name="start_hint">点击红色按钮，口述本次就诊。</string>
-    <string name="name_hint">说出患者姓名，核对时会推荐其档案。</string>
+    <string name="name_hint">说出患者姓名，即会推荐其档案。</string>
     <string name="demo_only">演示版：仅限虚构患者。</string>
     <string name="unfinished">未完成的就诊</string>
     <string name="resume">继续</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">录音同意</string>
     <string name="agreement_question">是否已告知患者并征得其录音同意？</string>
     <string name="agreed_yes">是，已同意</string>
-    <string name="no">否</string>
     <string name="edit">编辑</string>
     <string name="edit_sentence">编辑句子</string>
     <string name="save">保存</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">姓名</string>
     <string name="any_known">任何已知过敏原</string>
     <string name="ai_mention">本文件部分内容通过语音识别口述录入。</string>
+    <string name="patient_declined">患者拒绝</string>
+    <string name="dictate_alone">患者不在场时口述</string>
+    <string name="dictating_alone">正在患者不在场时口述</string>
+    <string name="declined_noted">患者拒绝录音</string>
+    <string name="alone_noted">患者不在场时口述</string>
 </resources>

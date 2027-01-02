@@ -6,7 +6,7 @@
     <string name="tab_settings">Definições</string>
     <string name="new_visit">Nova consulta</string>
     <string name="start_hint">Toque no botão vermelho e dite a consulta.</string>
-    <string name="name_hint">Diga o nome do doente e a ficha será sugerida na revisão.</string>
+    <string name="name_hint">Diga o nome do doente e a ficha será sugerida.</string>
     <string name="demo_only">Demonstração: apenas doentes fictícios.</string>
     <string name="unfinished">Consultas por terminar</string>
     <string name="resume">Retomar</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">Consentimento de gravação</string>
     <string name="agreement_question">O doente foi informado e aceitou a gravação?</string>
     <string name="agreed_yes">Sim, aceitou</string>
-    <string name="no">Não</string>
     <string name="edit">Editar</string>
     <string name="edit_sentence">Editar frase</string>
     <string name="save">Guardar</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">Nome</string>
     <string name="any_known">Qualquer substância conhecida</string>
     <string name="ai_mention">Partes deste documento foram ditadas com reconhecimento de voz.</string>
+    <string name="patient_declined">O doente recusou</string>
+    <string name="dictate_alone">Ditar sem o doente</string>
+    <string name="dictating_alone">Ditado sem o doente</string>
+    <string name="declined_noted">O doente recusou a gravação</string>
+    <string name="alone_noted">Ditado sem o doente presente</string>
 </resources>

@@ -18,6 +18,10 @@ data class Draft(
     val photos: List<Long> = emptyList(),
     /** Some of the note came from speech recognition. */
     val dictated: Boolean = false,
+    /** The patient said no to being recorded. */
+    val declined: Boolean = false,
+    /** The professional dictated with the patient not present. */
+    val alone: Boolean = false,
 ) {
     fun toJson(): String = JSONObject()
         .put("profile", profile)
@@ -45,6 +49,8 @@ data class Draft(
         )
         .put("photos", JSONArray(photos))
         .put("dictated", dictated)
+        .put("declined", declined)
+        .put("alone", alone)
         .toString()
 
     companion object {
@@ -70,6 +76,8 @@ data class Draft(
                 }.orEmpty(),
                 photos = root.optJSONArray("photos")?.let { list -> (0 until list.length()).map(list::getLong) }.orEmpty(),
                 dictated = root.optBoolean("dictated"),
+                declined = root.optBoolean("declined"),
+                alone = root.optBoolean("alone"),
             )
         }
     }

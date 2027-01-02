@@ -42,7 +42,7 @@ object Report {
         add(Block("${record.patient.name} · #${record.patient.id}", 13f, true))
         add(Block(record.patient.birthDate.ifBlank { context.getString(R.string.birth_unknown) }))
         add(Block(DateFormat.getDateTimeInstance().format(Date(visit.savedAt))))
-        add(Block(context.getString(if (visit.recordingAgreed) R.string.agreed_noted else R.string.no_agreement)))
+        consentNotes(visit).forEach { add(Block(context.getString(it))) }
         if (visit.author.isNotBlank()) add(Block(context.getString(R.string.approved_by, visit.author)))
         if (Engines.SPEECH_ID in visit.engine) add(Block(context.getString(R.string.ai_mention), 9f))
         val sections = profiles.flatMap { it.sections }.associateBy { it.id }

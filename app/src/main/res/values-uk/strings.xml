@@ -6,7 +6,7 @@
     <string name="tab_settings">Налаштування</string>
     <string name="new_visit">Новий прийом</string>
     <string name="start_hint">Натисніть червону кнопку та надиктуйте прийом.</string>
-    <string name="name_hint">Назвіть ім\'я пацієнта, і під час перевірки буде запропоновано його картку.</string>
+    <string name="name_hint">Назвіть ім\'я пацієнта, і буде запропоновано його картку.</string>
     <string name="demo_only">Демо: лише вигадані пацієнти.</string>
     <string name="unfinished">Незавершені прийоми</string>
     <string name="resume">Продовжити</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">Згода на запис</string>
     <string name="agreement_question">Чи поінформовано пацієнта і чи погодився він на запис?</string>
     <string name="agreed_yes">Так, погодився</string>
-    <string name="no">Ні</string>
     <string name="edit">Редагувати</string>
     <string name="edit_sentence">Редагувати речення</string>
     <string name="save">Зберегти</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">Ім\'я та прізвище</string>
     <string name="any_known">Будь-яка відома речовина</string>
     <string name="ai_mention">Частини цього документа надиктовано за допомогою розпізнавання мовлення.</string>
+    <string name="patient_declined">Пацієнт відмовився</string>
+    <string name="dictate_alone">Диктувати без пацієнта</string>
+    <string name="dictating_alone">Диктування без пацієнта</string>
+    <string name="declined_noted">Пацієнт відмовився від запису</string>
+    <string name="alone_noted">Надиктовано без пацієнта</string>
 </resources>

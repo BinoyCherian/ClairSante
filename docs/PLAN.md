@@ -20,15 +20,16 @@ ClairSanté is one app for the whole hospital. Differences between jobs are sett
 - Password-protected backup and restore, including the activity log.
 - Conflicting allergies and possible duplicates pointed out; medicine status; hospital number marked unverified.
 - Speech and note writing behind replaceable interfaces.
+- A refused recording agreement is noted; the professional can dictate without the patient.
+- The patient can be chosen as soon as their name is said.
 
 ## Where the demo differs from the design documents
 The design documents describe the target. The demo does not yet do the following.
 - No audio is kept: the phone turns speech into text directly, so a note cannot be checked against a recording or transcript.
-- A refused recording agreement is not recorded, and dictation without the patient present is not offered separately.
 - One user per phone: the name and role are typed, not verified.
 - The activity log records changes and sharing, not who read a record.
 - Local storage is SQLite with SQLCipher, not Room.
-- Sorting sentences and finding items works only for English and French; in other languages sentences go to "To sort".
+- Finding items and follow-ups works only for English and French. Sentences are sorted under headings in all 15 languages, by word lists that no native speaker has reviewed.
 - No licence file yet, although ADR-001 intends Apache 2.0.
 
 ## Future: offline speech with Whisper
@@ -55,4 +56,4 @@ The design documents describe the target. The demo does not yet do the following
 - Speech accuracy on medical French is untested.
 - Custom fields per profile are not built.
 - Native review of translations, above all medical terms.
-- Sorting and item extraction for the other languages.
+- Item extraction for the other languages, and native review of their heading words.

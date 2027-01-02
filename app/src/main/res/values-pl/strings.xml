@@ -6,7 +6,7 @@
     <string name="tab_settings">Ustawienia</string>
     <string name="new_visit">Nowa wizyta</string>
     <string name="start_hint">Dotknij czerwonego przycisku i podyktuj wizytę.</string>
-    <string name="name_hint">Wypowiedz nazwisko pacjenta, a przy sprawdzaniu pojawi się jego kartoteka.</string>
+    <string name="name_hint">Wypowiedz nazwisko pacjenta, a pojawi się jego kartoteka.</string>
     <string name="demo_only">Demo: tylko zmyśleni pacjenci.</string>
     <string name="unfinished">Niedokończone wizyty</string>
     <string name="resume">Wznów</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">Zgoda na nagranie</string>
     <string name="agreement_question">Czy pacjent został poinformowany i zgodził się na nagranie?</string>
     <string name="agreed_yes">Tak, zgodził się</string>
-    <string name="no">Nie</string>
     <string name="edit">Edytuj</string>
     <string name="edit_sentence">Edytuj zdanie</string>
     <string name="save">Zapisz</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">Imię i nazwisko</string>
     <string name="any_known">Wszystkie znane substancje</string>
     <string name="ai_mention">Części tego dokumentu podyktowano z użyciem rozpoznawania mowy.</string>
+    <string name="patient_declined">Pacjent odmówił</string>
+    <string name="dictate_alone">Dyktuj bez pacjenta</string>
+    <string name="dictating_alone">Dyktowanie bez pacjenta</string>
+    <string name="declined_noted">Pacjent odmówił nagrania</string>
+    <string name="alone_noted">Podyktowano bez obecności pacjenta</string>
 </resources>

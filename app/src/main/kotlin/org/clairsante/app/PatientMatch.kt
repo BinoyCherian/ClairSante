@@ -11,6 +11,8 @@ fun patientsHeard(patients: List<Patient>, sentences: List<String>): List<Patien
             val name = NoteSorter.normalise(patient.name)
             val score = when {
                 name.isEmpty() -> 0
+                // Chinese and Japanese are written without spaces between words.
+                name.any(::unspaced) && name.replace(" ", "") in text.replace(" ", "") -> 2
                 " $name " in text -> 2
                 name.split(" ").any { it.length >= 3 && " $it " in text } -> 1
                 else -> 0
@@ -21,3 +23,7 @@ fun patientsHeard(patients: List<Patient>, sentences: List<String>): List<Patien
         .sortedByDescending { it.second }
         .map { it.first }
 }
+
+private fun unspaced(letter: Char) = Character.UnicodeScript.of(letter.code) in listOf(
+    Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA,
+)

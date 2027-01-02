@@ -6,7 +6,7 @@
     <string name="tab_settings">Instellingen</string>
     <string name="new_visit">Nieuw consult</string>
     <string name="start_hint">Tik op de rode knop en dicteer het consult.</string>
-    <string name="name_hint">Noem de naam van de patiënt, dan wordt bij het controleren het dossier voorgesteld.</string>
+    <string name="name_hint">Noem de naam van de patiënt, dan wordt het dossier voorgesteld.</string>
     <string name="demo_only">Demo: alleen verzonnen patiënten.</string>
     <string name="unfinished">Niet-afgeronde consulten</string>
     <string name="resume">Hervatten</string>
@@ -29,7 +29,6 @@
     <string name="agreement_title">Toestemming voor opname</string>
     <string name="agreement_question">Is de patiënt geïnformeerd en akkoord met de opname?</string>
     <string name="agreed_yes">Ja, akkoord</string>
-    <string name="no">Nee</string>
     <string name="edit">Bewerken</string>
     <string name="edit_sentence">Zin bewerken</string>
     <string name="save">Opslaan</string>
@@ -185,4 +184,9 @@
     <string name="patient_name">Naam</string>
     <string name="any_known">Alle bekende stoffen</string>
     <string name="ai_mention">Delen van dit document zijn met spraakherkenning gedicteerd.</string>
+    <string name="patient_declined">Patiënt weigert</string>
+    <string name="dictate_alone">Dicteren zonder de patiënt</string>
+    <string name="dictating_alone">Dicteren zonder de patiënt</string>
+    <string name="declined_noted">Patiënt weigerde de opname</string>
+    <string name="alone_noted">Gedicteerd zonder de patiënt erbij</string>
 </resources>

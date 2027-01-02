@@ -150,6 +150,15 @@ class RecordStoreTest {
         assertEquals(2, store.logEntries().size)
     }
 
+    @Test fun refusalAndDictatingAloneAreKept() {
+        val patient = store.addPatient("Test Patient", "")
+        store.save(patient, false, note, items, declined = true, alone = true)
+        val saved = store.visits(patient).single()
+        assertEquals(false, saved.recordingAgreed)
+        assertEquals(true, saved.declined)
+        assertEquals(true, saved.alone)
+    }
+
     @Test fun deletingRemovesEverything() {
         store.save(store.addPatient("Test Patient", ""), false, note, items)
         store.deleteAll()

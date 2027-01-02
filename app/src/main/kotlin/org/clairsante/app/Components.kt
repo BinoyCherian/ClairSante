@@ -119,6 +119,13 @@ fun statusTitle(status: String): Int? = when (status) {
 @Composable
 fun summary(item: Item): String = describe(LocalContext.current, item)
 
+/** What was noted about recording at a visit. */
+fun consentNotes(visit: SavedVisit): List<Int> = listOfNotNull(
+    R.string.agreed_noted.takeIf { visit.recordingAgreed },
+    R.string.declined_noted.takeIf { visit.declined },
+    R.string.alone_noted.takeIf { visit.alone },
+).ifEmpty { listOf(R.string.no_agreement) }
+
 /** Name, birth date and what is recorded, to check it is the right person. */
 @Composable
 fun PatientFacts(record: PatientRecord) {

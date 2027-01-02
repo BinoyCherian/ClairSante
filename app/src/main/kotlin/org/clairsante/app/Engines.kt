@@ -25,7 +25,7 @@ interface NoteWriter {
     val id: String
     val title: Int
 
-    fun section(sentence: String, profile: Profile): String
+    fun section(sentence: String, profile: Profile, language: String): String
     fun items(sentence: String): List<Item>
     fun followUps(sentence: String): List<Planned>
 }
@@ -34,7 +34,8 @@ object RuleNoteWriter : NoteWriter {
     override val id = "word-rules-1"
     override val title = R.string.engine_rules
 
-    override fun section(sentence: String, profile: Profile) = NoteSorter.sectionFor(sentence, profile)
+    override fun section(sentence: String, profile: Profile, language: String) =
+        NoteSorter.sectionFor(sentence, profile, language)
     override fun items(sentence: String) = Extractor.items(sentence)
     override fun followUps(sentence: String) = FollowUps.planned(sentence)
 }
